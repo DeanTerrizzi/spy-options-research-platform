@@ -75,3 +75,23 @@ def test_the_forward_record_is_judged_once_on_the_patterns_that_passed(tmp_path)
     assert said.endswith("1 held (low_20)")
     verdict = json.loads((tmp_path / ts.VERDICT_FILE).read_text())
     assert verdict["bar"] == 0.025 and [v["held"] for v in verdict["verdicts"]] == [True, False]
+
+
+def test_a_trade_sees_each_timeframe_as_it_stood_when_its_candle_closed():
+    def bars(day, closes):
+        n = len(closes)
+        return pd.DataFrame({"open": closes, "high": closes, "low": closes, "close": closes,
+                             "start": [5 * k for k in range(n)], "day": day})  # fmt: skip
+
+    five = pd.concat([bars("2026-11-19", [1.0, 2, 3, 4]), bars("2026-11-20", [3.0, 2, 1, 0.5])],
+                     ignore_index=True)  # fmt: skip
+    intraday = {k: five for k in ("1m", "15m", "1h")} | {"5m": five}
+    days = pd.DataFrame({"day": ["2026-11-19", "2026-11-20"], "open": [1.0, 3], "high": [4.0, 3],
+                         "low": [1.0, 0.5], "close": [4.0, 0.5]})  # fmt: skip
+    trades = pd.DataFrame({"day": ["2026-11-20"] * 3, "minute": [0.5, 10.0, 9.9],
+                           "direction": [1, 1, 1], "move": [0.0, 0.0, 0.0]})  # fmt: skip
+    seen = ts.at_entry(trades, intraday, days)["5m"]
+    # early on, the session before's last bar (three closes up); at 10:00 the bar that ended then
+    # (two down, the third not yet); at 9.9 minutes that bar hasn't ended
+    assert seen["up_streak"].tolist() == [True, False, False]
+    assert ts.AGREE_TRIED == 28

@@ -992,7 +992,12 @@ an NR7 day, an up streak, a 20-day high or an up trend; bigger after a down stre
 The seventh is a 1-minute lean under a cent. No pattern on any timeframe told SPY's next bar
 usefully, or a session's straightness, and no weekly or monthly pattern held. The six are kept
 forward from 2026-11-24 (the evening step "keep the day-before patterns' forward record") and
-judged once at 250 sessions. It only measures.
+judged once at 250 sessions. Round 2 (`--agree`, written first): do the minute history's entries
+since 2023 go further their way when a directional pattern (trend, streak, 20-bar high or low,
+RSI) on any of seven timeframes agrees with them? It ran 28 tests, and on 2023-2024 none reached
+0.05 / 28. The nearest, trades with the 1- and 5-minute move, were +$0.025 to +$0.05 of SPY, about
+$1 to $2.50 a contract. The check ran with none, so 2025-2026 stay unspent for them. It only
+measures.
 
 ## Sitting out a day
 

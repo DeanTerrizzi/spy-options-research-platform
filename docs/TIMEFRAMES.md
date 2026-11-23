@@ -174,3 +174,26 @@ round counts: following the pattern or fading it. That's 4 pairs × 7 timeframes
 check runs once, on 2025 to 2026-11-20, at the same bar and the same way round, with fewer than 10
 clusters a side too few. Those years have been used to judge the strategies themselves, so a pass
 is evidence, then a forward record. Nothing changes how the bot trades on this alone.
+
+### Round 2 explored (2026-11-23): no finalist, so nothing checked
+
+On 2023-2024 none of the 28 tests reached the bar (0.05 / 28 = 0.00179). Each figure is the
+average dollars SPY went the trades' way by their exits:
+
+| Timeframe and pattern | Trades it agreed with | Trades it opposed | Difference | p |
+|---|---|---|---|---|
+| 1-minute trend | +$0.016 (149,908) | −$0.009 (37,352) | +$0.025 | 0.0018 |
+| 5-minute streak | +$0.019 (42,844) | −$0.018 (23,285) | +$0.037 | 0.0029 |
+| 5-minute RSI | +$0.036 (29,296) | −$0.012 (8,687) | +$0.048 | 0.0098 |
+| 5-minute 20-bar high or low | +$0.024 (53,304) | −$0.010 (19,865) | +$0.034 | 0.010 |
+| The other 24 | | | | 0.011 to 1 |
+
+The nearest ones all say the same small thing: on 1 and 5 minutes, a trade going the way SPY was
+just moving went a little further its way than one going against it. At +$0.025 to +$0.05 of SPY,
+that's about $1 to $2.50 a contract, under what a round trip costs. On an hour, a day, a week or
+a month nothing came near. RSI on weeks and months had fewer than 10 months a side, too few to
+judge.
+
+With no finalist the check ran with none (`agree-check.json`), so 2025-2026 stay unspent for
+these tests. The strategies already have a 30-minute trend filter of their own (`htf_filter`).
+Nothing here suggests a timeframe filter would turn their trades around.

@@ -304,6 +304,131 @@ def judge_forward(data_dir: Path, rows: list[dict], passed: list[dict]) -> str:
     return f"the day-before patterns judged on {len(rows)} sessions: {len(held)} held ({names})"
 
 
+# --- round 2: a pattern that agrees with a trade (docs/TIMEFRAMES.md, written first) ---
+
+PAIRS = {"trend": ("trend_up", "trend_down"), "streak": ("up_streak", "down_streak"),
+         "extreme": ("high_20", "low_20"), "rsi": ("rsi_high", "rsi_low")}  # fmt: skip
+AGREE_FRAMES = ("1m", "5m", "15m", "1h", "day", "week", "month")
+AGREE_TRIED = len(PAIRS) * len(AGREE_FRAMES)
+AGREE_EXPLORE = (date(2023, 1, 1), date(2024, 12, 31))
+AGREE_CHECK = (date(2025, 1, 1), date(2026, 11, 20))
+AGREE_EXPLORE_FILE = FOLDER / "agree-explore.json"
+AGREE_CHECK_FILE = FOLDER / "agree-check.json"
+
+
+def entries(data_dir: Path) -> pd.DataFrame:
+    """Every entry the minute history keeps: its day, minute after 9:30 (its candle's close),
+    direction and SPY's move its way by the exit, in dollars."""
+    from spy0dte import edge
+    from spy0dte.models import ET
+
+    parts = []
+    for path in sorted((data_dir / edge.LEARN_DIR).glob("*.npz")):
+        z = np.load(path, allow_pickle=False)
+        t = pd.to_datetime(z["time"], unit="s", utc=True).tz_convert(ET)
+        parts.append(pd.DataFrame({
+            "day": path.stem, "minute": ((t.hour * 60 + t.minute - 570) + t.second / 60).to_numpy(),
+            "direction": z["direction"].astype(int), "move": z["move"].astype(float),
+        }))  # fmt: skip
+    return pd.concat(parts, ignore_index=True)
+
+
+def at_entry(trades: pd.DataFrame, intraday: dict[str, pd.DataFrame],
+             days: pd.DataFrame) -> dict[str, dict[str, np.ndarray]]:  # fmt: skip
+    """Each frame's flags as they stood when each entry's candle closed: an intraday frame's last
+    bar finished by then (the session before's last, early on), the day before, and the last
+    week and month finished."""
+    out = {}
+    order = {d: i for i, d in enumerate(sorted(set(days["day"])))}
+    trade_day = np.array([order.get(d, -1) for d in trades["day"]])
+    for key, size in tf.INTRADAY.items():
+        bars = intraday[key]
+        flags = _flags(bars)
+        # each bar's end as one sortable number (session, then minutes): the last bar ended by
+        # an entry's moment is the one before it, in that session or the one before
+        ends = np.array([order[d] for d in bars["day"]]) * 10_000 + bars["start"].to_numpy() + size
+        moment = trade_day * 10_000 + trades["minute"].to_numpy()
+        index = np.searchsorted(ends, moment, side="right") - 1
+        ok = (trade_day >= 0) & (index >= 0)
+        out[key] = {n: np.where(ok, f[np.clip(index, 0, None)], False) for n, f in flags.items()}
+    known = before_the_open(days)
+    row = {d: i for i, d in enumerate(days["day"])}
+    at = np.array([row.get(d, -1) for d in trades["day"]])
+    for key in ("day", "week", "month"):
+        out[key] = {n: np.where(at >= 0, f[np.clip(at, 0, None)], False)
+                    for n, f in known[key].items()}  # fmt: skip
+    return out
+
+
+def agree_tests(data_dir: Path, years: str) -> list[dict]:
+    """The 28 tests of round 2 on its explore or check years."""
+    intraday, days = _spy(data_dir)
+    trades = entries(data_dir)
+    span = AGREE_EXPLORE if years == "explore" else AGREE_CHECK
+    trades = trades[_in(trades["day"], span)].reset_index(drop=True)
+    flags = at_entry(trades, intraday, days)
+    move = trades["move"].to_numpy()
+    call = trades["direction"].to_numpy() > 0
+    clusters = {"day": trades["day"].to_numpy(), "month": trades["day"].str[:7].to_numpy()}
+    out = []
+    for frame in AGREE_FRAMES:
+        by = clusters["month" if frame in ("week", "month") else "day"]
+        for pair, (up, down) in PAIRS.items():
+            agrees = (call & flags[frame][up]) | (~call & flags[frame][down])
+            opposes = (call & flags[frame][down]) | (~call & flags[frame][up])
+            either = agrees | opposes
+            test = {"frame": frame, "pair": pair}
+            test |= compare(move[either], agrees[either], by[either])
+            test["p"] = round(test["p"], 6)
+            test["finalist"] = test["p"] < ALPHA / AGREE_TRIED
+            out.append(test)
+    return out
+
+
+def explore_agree(data_dir: Path) -> dict:
+    found = agree_tests(data_dir, "explore")
+    result = {"tried": AGREE_TRIED, "bar": ALPHA / AGREE_TRIED, "tests": found,
+              "finalists": [t for t in found if t["finalist"]]}  # fmt: skip
+    path = data_dir / AGREE_EXPLORE_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(result, indent=1))
+    return result
+
+
+def check_agree(data_dir: Path) -> dict:
+    path = data_dir / AGREE_CHECK_FILE
+    if path.exists():
+        raise SystemExit(f"The check has run already ({path}): it's never run again.")
+    explored = json.loads((data_dir / AGREE_EXPLORE_FILE).read_text())
+    finalists = {(t["frame"], t["pair"]): t for t in explored["finalists"]}
+    checked = []
+    if finalists:
+        for t in agree_tests(data_dir, "check"):
+            if (was := finalists.get((t["frame"], t["pair"]))) is None:
+                continue
+            same = np.sign(t.get("difference", 0)) == np.sign(was["difference"])
+            checked.append(t | {"explored": was, "passed": bool(t["finalist"] and same)})
+    result = {"tried": AGREE_TRIED, "bar": ALPHA / AGREE_TRIED, "checked": checked,
+              "passed": [c for c in checked if c["passed"]]}  # fmt: skip
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(result, indent=1))
+    return result
+
+
+def agree_words(result: dict) -> str:
+    rows = result.get("tests") or result.get("checked") or []
+    lines = [f"{len(rows)} {'tests' if 'tests' in result else 'checked'}, bar {result['bar']:.5f}"]
+    for t in sorted(rows, key=lambda t: t["p"]):
+        lines.append(
+            f"  {t['frame']:<5} {t['pair']:<8} agree {t['n_flagged']:>7,} oppose "
+            f"{t['n_other']:>7,}  agree ${t.get('flagged_mean', 0):+.3f} oppose "
+            f"${t.get('other_mean', 0):+.3f}  diff {t.get('difference', 0):+.3f} p {t['p']:.2g}"
+            + ("  FINALIST" if t.get("finalist") else "")
+            + (("  passed" if t["passed"] else "  failed") if "passed" in t else "")
+        )
+    return "\n".join(lines)
+
+
 def words(result: dict) -> str:
     lines = []
     if "tests" in result:
@@ -330,8 +455,13 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Patterns on every timeframe, judged.")
     parser.add_argument("--explore", action="store_true")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--agree", action="store_true", help="round 2: patterns and trades")
     parser.add_argument("--data", type=Path, default=Path("data"))
     args = parser.parse_args()
+    if args.agree:
+        done = check_agree(args.data) if args.check else explore_agree(args.data)
+        print(agree_words(done))
+        return
     print(words(check(args.data) if args.check else explore(args.data)))
 
 

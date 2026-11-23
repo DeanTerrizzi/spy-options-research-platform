@@ -185,7 +185,8 @@ Each one written down before looking, judged walk-forward, confirmed on years no
     and patterns on each one. Of 143 tests, the day before's patterns told the session's size
     (smaller after a quiet or rising day, bigger after a falling one), held on 2021-2026, and are
     kept forward until about November 2027. Nothing told the next bar usefully or how straight a
-    session runs.
+    session runs. Round 2: no timeframe's pattern agreeing with a trade made it go meaningfully
+    further its way (the nearest, about $1 to $2.50 a contract on 1 and 5 minutes, short of the bar).
 
 ## Step 4: real money, carefully (only once the bar is met)
 
