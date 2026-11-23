@@ -1,0 +1,1754 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SPY 0DTE Bot</title>
+  <link rel="stylesheet" href="app.css">
+  <script>
+    // In the Mac window (the app adds ?app=1), leave room for the traffic-light buttons.
+    if (new URLSearchParams(location.search).has("app")) document.documentElement.classList.add("native");
+  </script>
+</head>
+<body>
+  <aside class="sidebar">
+    <div class="sidebar-top" data-drag>
+      <div class="brand">
+        <svg class="brand-mark" viewBox="0 0 64 64" aria-hidden="true">
+          <defs><linearGradient id="mark" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#2f80e0"/><stop offset="1" stop-color="#0f3566"/></linearGradient></defs>
+          <rect width="64" height="64" rx="15" fill="url(#mark)"/>
+          <g stroke-linecap="round" stroke-width="2.4">
+            <line x1="17" y1="30" x2="17" y2="48" stroke="#ff9b9b"/><rect x="14" y="33" width="6" height="11" rx="1.5" fill="#ff9b9b"/>
+            <line x1="27" y1="26" x2="27" y2="44" stroke="#fff"/><rect x="24" y="29" width="6" height="11" rx="1.5" fill="#fff"/>
+            <line x1="37" y1="19" x2="37" y2="38" stroke="#fff"/><rect x="34" y="22" width="6" height="12" rx="1.5" fill="#fff"/>
+            <line x1="47" y1="13" x2="47" y2="31" stroke="#fff"/><rect x="44" y="16" width="6" height="11" rx="1.5" fill="#fff"/>
+          </g>
+        </svg>
+        <div>
+          <div class="brand-name">SPY Bot</div>
+          <div class="brand-sub">0DTE · paper trading</div>
+        </div>
+      </div>
+    </div>
+
+    <nav aria-label="Views">
+      <button class="nav-item active" data-view="today">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M3 12h4l3-8 4 16 3-8h4"/></svg>
+        <span>Today</span><kbd>⌘1</kbd>
+      </button>
+      <button class="nav-item" data-view="yesterday">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 1 0 2.6-6.4L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l3 2"/></svg>
+        <span>Yesterday</span>
+      </button>
+      <button class="nav-item" data-view="scanner">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7"/><path d="m21 21-5.5-5.5"/><path d="M6.5 11h1.8l1.2-2.6 1.8 5 1.2-2.4h1.5"/></svg>
+        <span>Scanner</span>
+      </button>
+      <button class="nav-item" data-view="performance">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 15 4-5 3 3 6-7"/></svg>
+        <span>Performance</span><kbd>⌘2</kbd>
+      </button>
+      <button class="nav-item" data-view="calculator">
+        <svg class="icon" viewBox="0 0 24 24"><rect x="5" y="2.5" width="14" height="19" rx="2.5"/><path d="M8.5 6.5h7v3h-7z"/><path d="M8.6 13.5h.01M12 13.5h.01M15.4 13.5h.01M8.6 17.5h.01M12 17.5h.01M15.4 17.5h.01"/></svg>
+        <span>Calculator</span>
+      </button>
+      <button class="nav-item" data-view="strategies">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 2 2 7l10 5 10-5-10-5Z"/><path d="m2 17 10 5 10-5"/><path d="m2 12 10 5 10-5"/></svg>
+        <span>Strategies</span><kbd>⌘3</kbd>
+      </button>
+      <button class="nav-item" data-view="kinds">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v18M3 12h18"/><circle cx="7" cy="7.5" r="1.6"/><circle cx="17" cy="6.5" r="1.6"/><circle cx="16" cy="17" r="1.6"/><circle cx="8.5" cy="16" r="1.6"/></svg>
+        <span>Big &amp; ordinary days</span>
+      </button>
+      <button class="nav-item" data-view="swing">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M2 16c3 0 3-8 6-8s3 8 6 8 3-8 6-8h2"/><path d="M2 21h20"/></svg>
+        <span>Swing trades</span>
+      </button>
+      <button class="nav-item" data-view="research">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.5L4.5 19a1.5 1.5 0 0 0 1.3 2.3h12.4a1.5 1.5 0 0 0 1.3-2.3L14 9.5V3"/><path d="M7 15h10"/></svg>
+        <span>Exit lab</span><kbd>⌘4</kbd>
+      </button>
+      <button class="nav-item" data-view="conditions">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path d="M1 14h6M9 8h6M17 16h6"/></svg>
+        <span>Conditions</span><kbd>⌘5</kbd>
+      </button>
+      <button class="nav-item" data-view="learning">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v2M12 19v2M5 12H3M21 12h-2"/><rect x="7" y="7" width="10" height="10" rx="2"/><path d="M10 10h4v4h-4z"/><path d="m5.6 5.6 1.4 1.4M17 17l1.4 1.4M5.6 18.4 7 17M17 7l1.4-1.4"/></svg>
+        <span>Machine learning</span><kbd>⌘6</kbd>
+      </button>
+      <button class="nav-item" data-view="news">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 22h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2H8a2 2 0 0 0-2 2v16a2 2 0 0 1-2 2Zm0 0a2 2 0 0 1-2-2v-9c0-1.1.9-2 2-2h2"/><path d="M18 14h-8M15 18h-5M10 6h8v4h-8z"/></svg>
+        <span>News</span><kbd>⌘7</kbd>
+      </button>
+      <button class="nav-item" data-view="data">
+        <svg class="icon" viewBox="0 0 24 24"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/><path d="M3 12c0 1.66 4 3 9 3s9-1.34 9-3"/></svg>
+        <span>Data &amp; service</span><kbd>⌘8</kbd>
+      </button>
+      <div class="nav-rule" role="presentation"></div>
+      <button class="nav-item" data-view="glossary">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20V3H6.5A2.5 2.5 0 0 0 4 5.5v14Z"/><path d="M4 19.5A2.5 2.5 0 0 0 6.5 22H20v-5"/><path d="M8.5 8h7M8.5 12h5"/></svg>
+        <span>Glossary</span><kbd>⌘9</kbd>
+      </button>
+      <button class="nav-item" data-view="changes">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/></svg>
+        <span>What's new</span><kbd>⌘0</kbd>
+      </button>
+      <button class="nav-item" data-view="messages">
+        <svg class="icon" viewBox="0 0 24 24"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 8 3 8H3s3-1 3-8"/><path d="M10.3 20a2 2 0 0 0 3.4 0"/></svg>
+        <span>Messages</span>
+      </button>
+      <button class="nav-item" data-view="help">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M9.3 9.2a2.8 2.8 0 0 1 5.4 1c0 1.9-2.7 2.3-2.7 4"/><path d="M12 17.3h.01"/></svg>
+        <span>Help</span><kbd>⌘?</kbd>
+      </button>
+    </nav>
+
+    <div class="sidebar-foot">
+      <div class="market" id="market">
+        <div class="market-row"><span class="dot" id="market-dot"></span><span id="market-state">Market</span></div>
+        <div class="market-detail" id="market-detail"></div>
+        <div class="session-bar hidden" id="session-bar"><i id="session-fill"></i></div>
+      </div>
+      <div class="bot-status" aria-live="polite">
+        <span class="dot" id="bot-dot"></span><span id="bot-state">Checking the bot…</span>
+      </div>
+      <div class="clock" id="clock"></div>
+      <button class="link-button updated hidden" id="updated" title="Every change to the bot, in plain English"></button>
+    </div>
+  </aside>
+
+  <main id="main">
+    <div class="banner hidden" id="banner" role="alert"></div>
+
+    <!-- Today -->
+    <section id="view-today" class="view active">
+      <header class="view-head" data-drag>
+        <div class="head-text">
+          <h1 id="today-title">Today</h1>
+          <div class="subtitle" id="today-sub"></div>
+        </div>
+        <div class="toolbar">
+          <span class="live hidden" id="live">Live</span>
+          <div class="stepper">
+            <button class="icon-button" id="day-prev" title="Previous trading day (⌘[)" aria-label="Previous trading day">
+              <svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg></button>
+            <input type="date" id="day" aria-label="Day">
+            <button class="icon-button" id="day-next" title="Next trading day (⌘])" aria-label="Next trading day">
+              <svg class="icon" viewBox="0 0 24 24"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+          <button class="button subtle hidden" id="day-today">Today</button>
+        </div>
+      </header>
+      <div class="view-body">
+        <div class="tour-offer hidden" id="tour-offer">
+          <div><b>New here, or back after a while?</b> <span class="muted">A two-minute tour says what each page is for.</span></div>
+          <div class="tour-offer-buttons">
+            <button class="button subtle" id="tour-later">Not now</button>
+            <button class="button" id="tour-start">Take the tour</button>
+          </div>
+        </div>
+        <section class="plan hidden" id="plan" aria-labelledby="plan-title">
+          <div class="plan-head">
+            <div class="plan-heading">
+              <div class="eyebrow" id="plan-eyebrow"></div>
+              <h2 id="plan-title"></h2>
+              <div class="plan-sub" id="plan-sub"></div>
+              <button class="link-button plan-coming hidden" id="plan-coming" title="Everything the app is waiting for, with dates: on the Performance page"></button>
+            </div>
+            <button class="ready-pill" id="plan-ready" title="Show the checks"></button>
+            <button class="button subtle compact" id="plan-toggle" aria-expanded="true" aria-controls="plan-body">
+              <svg class="icon" viewBox="0 0 24 24"><path d="m18 15-6-6-6 6"/></svg><span>Hide</span></button>
+          </div>
+          <div class="plan-strip hidden" id="plan-strip"></div>
+          <div class="plan-body" id="plan-body">
+            <div class="card plan-card" id="plan-checks-card">
+              <div class="card-head"><h2 data-term="checklist">Ready to trade</h2><span class="muted small" id="plan-checked"></span></div>
+              <ul class="readiness" id="plan-checks"></ul>
+            </div>
+            <div class="card plan-card">
+              <div class="card-head"><h2 id="plan-night-title">Overnight</h2><span class="muted small" id="plan-night-time"></span></div>
+              <div id="plan-night"></div>
+            </div>
+            <div class="card plan-card">
+              <div class="card-head"><h2>Levels to watch</h2><span class="muted small" id="plan-levels-note"></span></div>
+              <div class="ladder" id="plan-levels"></div>
+            </div>
+            <div class="card plan-card hidden" id="plan-forecast-card">
+              <div class="card-head"><h2 data-term="day-forecast">The day's odds</h2><span class="muted small" id="plan-forecast-note"></span></div>
+              <div id="plan-forecast"></div>
+            </div>
+            <div class="card plan-card wide hidden" id="plan-event-odds-card">
+              <div class="card-head"><h2 data-term="event-odds">Event odds</h2><span class="muted small" id="plan-event-odds-note"></span></div>
+              <div id="plan-event-odds"></div>
+            </div>
+            <div class="card plan-card wide">
+              <div class="card-head"><h2>The day's calendar</h2><span class="muted small" id="plan-events-note"></span></div>
+              <div id="plan-events"></div>
+            </div>
+            <div class="card plan-card">
+              <div class="card-head"><h2 id="plan-strategies-title">Set to trade</h2><button class="button subtle compact" id="plan-change">Change</button></div>
+              <div id="plan-strategies"></div>
+            </div>
+          </div>
+        </section>
+
+        <div class="tiles">
+          <div class="tile hero">
+            <div class="tile-label" data-term="pnl">Net P&amp;L <span class="muted">· after fees</span></div>
+            <div class="tile-main">
+              <div class="tile-value" id="t-pnl">–</div>
+              <svg class="spark" id="t-spark" viewBox="0 0 160 48" preserveAspectRatio="none" aria-hidden="true"></svg>
+            </div>
+            <div class="tile-note" id="t-pnl-note"></div>
+          </div>
+          <div class="tile">
+            <div class="tile-label">Trades</div>
+            <div class="tile-value" id="t-trades">–</div>
+            <div class="split hidden" id="t-split"><i class="win"></i><i class="loss"></i></div>
+            <div class="tile-note" id="t-trades-note"></div>
+          </div>
+          <div class="tile">
+            <div class="tile-label" data-term="win-rate">Win rate</div>
+            <div class="tile-value" id="t-win">–</div>
+            <div class="tile-note" id="t-win-note"></div>
+          </div>
+          <div class="tile">
+            <div class="tile-label">Strategies</div>
+            <div class="tile-value" id="t-strats">–</div>
+            <div class="tile-note clamp" id="t-strats-note"></div>
+          </div>
+        </div>
+
+        <section class="card markets-card hidden" id="markets-card" aria-labelledby="markets-title">
+          <div class="card-head"><h2 id="markets-title">Beside SPY</h2><span class="muted small">The day's move, and who's been in a hurry</span></div>
+          <div class="markets-row" id="markets-row"></div>
+          <ul class="markets-reading" id="markets-reading"></ul>
+        </section>
+
+        <div class="card chart-card">
+          <div class="card-head">
+            <div class="price-head">
+              <h2>SPY</h2>
+              <span class="price" id="spy-last"></span>
+              <span class="change" id="spy-change"></span>
+              <span class="badge hidden" id="session-badge">Pre-market</span>
+            </div>
+            <div class="card-tools">
+              <div class="popover-wrap">
+                <button class="button subtle compact" id="studies-button" aria-haspopup="true" aria-expanded="false">
+                  <svg class="icon" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3M1 14h6M9 8h6M17 16h6"/></svg>
+                  Studies<span class="count" id="studies-count"></span>
+                </button>
+                <div class="popover hidden" id="studies-menu" role="menu" aria-label="Studies"></div>
+              </div>
+              <div class="segmented small" id="interval" role="group" aria-label="Candle size">
+                <button data-minutes="1" class="active">1m</button>
+                <button data-minutes="5">5m</button>
+                <button data-minutes="15">15m</button>
+              </div>
+            </div>
+          </div>
+          <div class="legend">
+            <span class="key"><i class="swatch up"></i>Up</span>
+            <span class="key"><i class="swatch down"></i>Down</span>
+            <span class="key"><i class="line-key"></i>VWAP</span>
+            <span class="key"><b class="marker-key">▲</b>Buy <b class="marker-key">▼</b>Sell</span>
+            <span class="key hidden" id="levels-key"><i class="study-key slow"></i>Key levels</span>
+            <span class="study-keys" id="study-keys"></span>
+          </div>
+          <div class="chart-wrap">
+            <div id="chart" class="chart"></div>
+            <div class="ohlc" id="ohlc"></div>
+            <div class="lower hidden" id="lower">
+              <div class="lower-readout" id="lower-readout"></div>
+              <div id="lower-chart" class="lower-chart"></div>
+            </div>
+            <div id="chart-empty" class="empty hidden">
+              <svg class="icon big" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-5"/></svg>
+              <div class="empty-title" id="chart-empty-title">No candles for this day</div>
+              <div id="chart-empty-note">The bot records SPY from 9:20 AM on trading days.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="card flush hidden" id="positions-card">
+          <div class="card-head padded"><h2>Open positions</h2><div class="muted small" id="positions-note"></div></div>
+          <table class="table">
+            <thead><tr><th>Strategy</th><th>Option</th><th class="num">Opened</th><th class="num">Held</th>
+              <th class="num" title="Per share: what it cost (or the credit taken in), and what closing it would get now">Entry → now</th>
+              <th class="num" title="What closing it now would make (the bid for what's held, the ask to buy back what's sold), before the fees to close">Open P&amp;L</th></tr></thead>
+            <tbody id="position-rows"></tbody>
+          </table>
+        </div>
+
+        <div class="card flush">
+          <div class="card-head padded"><h2>Strategies</h2><div class="muted small" id="strategy-count"></div></div>
+          <table class="table">
+            <thead><tr><th>Strategy</th><th class="num">Trades</th><th class="num">Won</th><th class="num">Win rate</th>
+              <th class="num">Fees</th><th class="num">Net P&amp;L</th><th>Position</th></tr></thead>
+            <tbody id="strategy-rows"></tbody>
+          </table>
+          <div id="strategy-empty" class="empty hidden">
+            <div class="empty-title">No paper trades this day</div>
+            <div id="strategy-empty-note">Trades show up here as the bot makes them.</div>
+          </div>
+        </div>
+
+        <div class="card flush">
+          <div class="card-head padded"><h2>Trades</h2>
+            <div class="card-tools"><span class="muted small">Click a trade to replay it</span>
+              <select class="small-select" id="trade-filter" aria-label="Show the trades of"></select></div></div>
+          <table class="table">
+            <thead><tr><th>Time</th><th>Strategy</th><th>Option</th>
+              <th class="num">Held</th><th class="num">P&amp;L</th></tr></thead>
+            <tbody id="trade-rows"></tbody>
+          </table>
+          <div id="trade-empty" class="empty hidden"><div class="empty-title">No completed trades</div></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Performance -->
+    <section id="view-performance" class="view">
+      <header class="view-head" data-drag>
+        <div class="head-text">
+          <h1>Performance</h1>
+          <div class="subtitle" id="perf-sub">The paper trading record</div>
+        </div>
+        <div class="toolbar">
+          <select class="small-select jump" data-jump aria-label="Jump to a section of this page"><option value="">Jump to…</option></select>
+          <select class="small-select wide" id="perf-strategy" aria-label="Which strategy"></select>
+        </div>
+      </header>
+      <div class="view-body">
+        <div class="run-pick hidden" id="perf-run-row">
+          <div class="segmented small" id="perf-run" role="group" aria-label="Which days">
+            <button data-run="all" title="Every day the bot has paper traded, whatever code it ran">Every day</button>
+            <button data-run="run" title="Only the days since the trading code last changed: one run, under one code">This run</button>
+          </div>
+          <span class="muted small" id="perf-run-note"></span>
+        </div>
+        <div class="tiles">
+          <div class="tile hero"><div class="tile-label" data-term="pnl">Net P&amp;L <span class="muted">· after fees</span></div><div class="tile-value" id="p-pnl">–</div><div class="tile-note" id="p-pnl-note"></div></div>
+          <div class="tile"><div class="tile-label" data-term="win-rate">Win rate</div><div class="tile-value" id="p-win">–</div><div class="tile-note" id="p-win-note"></div></div>
+          <div class="tile"><div class="tile-label" data-term="profit-factor">Profit factor</div><div class="tile-value" id="p-pf">–</div><div class="tile-note" id="p-pf-note"></div></div>
+          <div class="tile"><div class="tile-label" data-term="drawdown">Worst drawdown</div><div class="tile-value" id="p-dd">–</div><div class="tile-note" id="p-dd-note"></div></div>
+        </div>
+        <div class="card">
+          <div class="stats six" id="p-stats"></div>
+        </div>
+        <section class="card ready-card" id="ready-card" aria-labelledby="ready-title">
+          <div class="card-head">
+            <div><h2 id="ready-title" data-term="ready-bar">Ready for real money?</h2>
+              <div class="muted small" id="ready-sub"></div></div>
+            <span class="ready-pill" id="ready-pill"></span>
+          </div>
+          <ul class="readiness" id="ready-lines"></ul>
+          <form class="ready-form" id="ready-form">
+            <label class="field" for="ready-money">Start with
+              <span class="money-field"><span aria-hidden="true">$</span><input id="ready-money" type="number" min="1" step="50" inputmode="decimal" required></span></label>
+            <label class="field" for="ready-loss">Stop for good after losing
+              <span class="money-field"><span aria-hidden="true">$</span><input id="ready-loss" type="number" min="1" step="50" inputmode="decimal" required></span></label>
+            <button class="button subtle" type="submit" id="ready-save">Save my limits</button>
+            <span class="muted small" id="ready-note" role="status"></span>
+          </form>
+        </section>
+        <section class="card flush hidden" id="ahead-card" aria-labelledby="ahead-title">
+          <div class="card-head padded"><div><h2 id="ahead-title">What happens when</h2>
+            <div class="muted small">What the app is waiting for, soonest first, if every trading day from now is recorded. A date that slips means a day was missed.</div></div></div>
+          <table class="table" id="ahead-table">
+            <thead><tr><th>After the close on</th><th>What</th><th class="num">So far</th></tr></thead>
+            <tbody id="ahead-rows"></tbody>
+          </table>
+          <p class="table-note hidden" id="ahead-note"></p>
+        </section>
+        <section class="card week-card" id="week-card" aria-labelledby="week-title">
+          <div class="card-head">
+            <div><h2 id="week-title">The week</h2><div class="muted small" id="week-headline"></div></div>
+            <div class="card-tools week-nav">
+              <button class="icon-button" id="week-prev" title="The week before" aria-label="The week before">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+              <span class="muted small" id="week-label"></span>
+              <button class="icon-button" id="week-next" title="The week after" aria-label="The week after">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+              <button class="button subtle small-button" id="week-report" title="This week on one page, to print or keep as a PDF">
+                <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8Z"/><path d="M14 3v5h5M9 13h6M9 17h6"/></svg>On a page</button>
+            </div>
+          </div>
+          <div class="week-grid" id="week-grid"></div>
+        </section>
+        <div class="card">
+          <div class="card-head"><h2 data-term="equity-curve">Equity curve</h2><div class="muted small">Running total after each trade, after fees</div></div>
+          <div id="p-equity" class="chart small-chart"></div>
+          <div id="p-equity-empty" class="empty hidden"><div class="empty-title">No paper trades yet</div></div>
+          <p class="chart-note hidden" id="p-equity-note"></p>
+        </div>
+        <div class="card flush" id="recon-card">
+          <div class="card-head padded"><div><h2 data-term="reconcile">Live against the backtest</h2>
+            <div class="muted small">Each night the day's live paper trades are matched with the backtest of the same day: they should nearly agree</div></div></div>
+          <p class="recon-summary" id="recon-summary"></p>
+          <table class="table hidden" id="recon-table">
+            <thead><tr><th>Strategy</th><th class="num">Days</th><th class="num">Live</th><th class="num">Backtest</th>
+              <th class="num">Difference</th><th class="num" title="Trades in both, of the live trades">Matched</th><th>Only in one</th></tr></thead>
+            <tbody id="recon-rows"></tbody>
+          </table>
+        </div>
+        <div class="card flush" id="costs-card">
+          <div class="card-head padded"><div><h2 data-term="costs">Where the money goes</h2>
+            <div class="muted small">Each paper trade priced at the midpoint between bid and ask (the idea itself), then what crossing the spread and fees took from it</div></div></div>
+          <div class="stats costs-flow" id="costs-flow"></div>
+          <p class="recon-summary" id="costs-summary"></p>
+          <table class="table hidden" id="costs-table">
+            <thead><tr><th>Strategy</th><th class="num">Trades</th><th class="num" data-term="midpoint">At the midpoint</th>
+              <th class="num" data-term="spread">Spread</th><th class="num">Fees</th><th class="num">Net</th>
+              <th class="num" title="Spread and fees, per trade">Costs a trade</th></tr></thead>
+            <tbody id="costs-rows"></tbody>
+          </table>
+          <table class="table hidden" id="costs-greeks">
+            <thead><tr id="costs-greeks-head"></tr></thead>
+            <tbody id="costs-greeks-rows"></tbody>
+          </table>
+          <p class="table-note hidden" id="costs-greeks-note"></p>
+          <div class="costs-by hidden" id="costs-by">
+            <table class="table" id="costs-price">
+              <thead><tr><th>By the option's price</th><th class="num">Trades</th>
+                <th class="num" title="What a trade made buying and selling at the midpoint, on average, before any cost">At the midpoint</th>
+                <th class="num" title="The same trade after the spread and fees, on average">After costs</th>
+                <th class="num" title="The spread and fees as a share of how far a trade's result at the midpoint was from zero, on average">Costs take</th></tr></thead>
+              <tbody id="costs-price-rows"></tbody>
+            </table>
+            <table class="table" id="costs-hold">
+              <thead><tr><th>By the time it was held</th><th class="num">Trades</th>
+                <th class="num" title="What a trade made buying and selling at the midpoint, on average, before any cost">At the midpoint</th>
+                <th class="num" title="The same trade after the spread and fees, on average">After costs</th>
+                <th class="num" title="The spread and fees as a share of how far a trade's result at the midpoint was from zero, on average">Costs take</th></tr></thead>
+              <tbody id="costs-hold-rows"></tbody>
+            </table>
+          </div>
+          <p class="table-note hidden" id="costs-by-note"></p>
+        </div>
+        <div class="card flush hidden" id="ideas-card">
+          <div class="card-head padded"><div><h2>Cheaper ways to trade the day trades</h2>
+            <div class="muted small" id="ideas-sub"></div></div></div>
+          <table class="table" id="ideas-table">
+            <thead><tr><th>Way</th><th class="num">Days</th><th class="num">Trades</th>
+              <th class="num" title="The day trades' result a day this way, against as they trade now">A day, against now</th>
+              <th class="num" title="Days this way did better, and worse, than as they trade now">Better / worse</th><th>Verdict</th></tr></thead>
+            <tbody id="ideas-rows"></tbody>
+          </table>
+          <p class="table-note" id="ideas-note"></p>
+        </div>
+        <div class="card flush hidden" id="real-card">
+          <div class="card-head padded"><div><h2 data-term="real-prices">The years at real option prices</h2>
+            <div class="muted small" id="real-sub"></div></div></div>
+          <table class="table" id="real-table">
+            <thead><tr><th>Strategies</th><th class="num">How many</th><th class="num">Trades</th>
+              <th class="num">A trade</th><th class="num">A day</th>
+              <th class="num" title="Days the group made money">Green days</th><th class="num">Worst day</th></tr></thead>
+            <tbody id="real-rows"></tbody>
+          </table>
+          <table class="table" id="real-variant-table">
+            <thead><tr><th>Cutting losses, for the option buyers</th>
+              <th class="num" title="The option buyers' result a day this way, against their own exits">A day, against their own</th>
+              <th class="num" title="Days this way did better, and worse, than their own exits">Better / worse</th>
+              <th class="num" title="Days the option buyers made money this way">Green days</th><th>Verdict</th></tr></thead>
+            <tbody id="real-variant-rows"></tbody>
+          </table>
+          <p class="table-note" id="real-note"></p>
+        </div>
+        <div class="card" id="acct-card">
+          <div class="card-head acct-head">
+            <div><h2 data-term="one-account">One account</h2>
+              <div class="muted small">What a single real account following the bot would have made: each option bought once, a limit on positions held, the $200 daily loss limit, and strategies chosen from earlier days only</div></div>
+            <div class="card-tools">
+              <div class="segmented small" id="acct-mode" role="group" aria-label="Which strategies it follows">
+                <button data-mode="all" title="Every strategy">Every strategy</button>
+                <button data-mode="skip-losers" title="Every strategy but those the report card grades losing">Skip losers</button>
+                <button data-mode="picks" title="The picker's top 3 by recent results">Automatic picks</button>
+              </div>
+              <div class="segmented small" id="acct-open" role="group" aria-label="Positions held at once">
+                <button data-n="1" title="One position at a time">1</button><button data-n="2" title="Two positions at a time">2</button><button data-n="4" title="Four positions at a time">4</button>
+              </div>
+            </div>
+          </div>
+          <div class="tiles five acct-tiles">
+            <div class="tile inset"><div class="tile-label" data-term="pnl">Net P&amp;L</div><div class="tile-value" id="a-pnl">–</div><div class="tile-note" id="a-pnl-note"></div></div>
+            <div class="tile inset"><div class="tile-label">A day</div><div class="tile-value" id="a-day">–</div><div class="tile-note" id="a-day-note"></div></div>
+            <div class="tile inset"><div class="tile-label" data-term="green-day">Green days</div><div class="tile-value" id="a-green">–</div><div class="tile-note" id="a-green-note"></div></div>
+            <div class="tile inset"><div class="tile-label" data-term="drawdown">Worst drawdown</div><div class="tile-value" id="a-dd">–</div><div class="tile-note">from a high, in dollars</div></div>
+            <div class="tile inset"><div class="tile-label">Trades taken</div><div class="tile-value" id="a-taken">–</div><div class="tile-note" id="a-taken-note"></div></div>
+          </div>
+          <div class="svg-chart short" id="acct-chart"></div>
+          <p class="muted small acct-note" id="acct-note"></p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Calendar</h2><div class="muted small">Each trading day's P&amp;L</div></div>
+          <div class="calendar" id="p-calendar"></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><h2>By time of day</h2><div class="muted small">When trades were opened, New York time</div></div><div class="svg-chart" id="p-hour"></div></div>
+          <div class="card"><div class="card-head"><h2>By how long they were held</h2></div><div class="svg-chart" id="p-hold"></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card"><div class="card-head"><h2>By weekday</h2></div><div class="svg-chart" id="p-weekday"></div></div>
+          <div class="card"><div class="card-head"><h2>Calls, puts, and spreads</h2></div><div class="svg-chart" id="p-direction"></div></div>
+        </div>
+        <div class="card flush">
+          <div class="card-head padded"><h2>By strategy</h2></div>
+          <table class="table">
+            <thead><tr><th>Strategy</th><th class="num">Trades</th><th class="num">Win rate</th><th class="num" title="Dollars won per dollar lost">Profit factor</th>
+              <th class="num">Avg hold</th><th class="num">Net P&amp;L</th></tr></thead>
+            <tbody id="p-strategies"></tbody>
+          </table>
+        </div>
+        <div class="card flush">
+          <div class="card-head padded"><h2>Recent trades</h2><div class="muted small">The last 60 · click one to replay it</div></div>
+          <table class="table">
+            <thead><tr><th>Day</th><th>Time</th><th>Strategy</th><th>Option</th><th class="num">Held</th><th class="num">P&amp;L</th></tr></thead>
+            <tbody id="p-trades"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- Strategies -->
+    <section id="view-calculator" class="view">
+      <header class="view-head" data-drag>
+        <div class="head-text">
+          <h1>Calculator</h1>
+          <div class="subtitle" id="calc-sub">What a sum of money would have become, trading the strategies you choose over the days you choose</div>
+        </div>
+        <div class="toolbar">
+          <span class="segmented small" id="calc-source" role="group" aria-label="Results from">
+            <button data-source="replay" class="active" title="Every day since January 2023, replayed through the bot's own engine at the options' real prices">Since 2023</button>
+            <button data-source="paper" title="What the bot's own paper trading did, day by day">Paper trading</button>
+          </span>
+          <select class="small-select jump" data-jump aria-label="Jump to a section of this page"><option value="">Jump to…</option></select>
+        </div>
+      </header>
+      <div class="view-body">
+        <section class="card calc-ask" aria-labelledby="calc-ask-title">
+          <div class="card-head">
+            <div><h2 id="calc-ask-title">What to try</h2>
+              <div class="muted small">Change anything and the numbers below follow</div></div>
+            <div class="calc-chosen"><span id="calc-chosen">–</span><button class="button subtle compact" id="calc-choose">Choose…</button></div>
+          </div>
+          <div class="calc-fields">
+            <label class="field" for="calc-amount">Starting money
+              <span class="money-field"><span aria-hidden="true">$</span><input id="calc-amount" type="number" min="0.01" max="100000000" step="any" inputmode="decimal"></span></label>
+            <label class="field" for="calc-contracts">Contracts a trade
+              <span class="money-field narrow"><input id="calc-contracts" type="number" min="1" max="100" step="1" inputmode="numeric"></span></label>
+            <div class="field">As the account changes
+              <span class="segmented small" id="calc-grow" role="group" aria-label="As the account changes">
+                <button data-grow="0" title="The same number of contracts on every trade">Stay the same</button>
+                <button data-grow="1" title="More contracts as the account grows, fewer as it shrinks">Grow with it</button>
+              </span>
+            </div>
+            <label class="field" for="calc-stop">Stop for good after losing
+              <span class="money-field"><span aria-hidden="true">$</span><input id="calc-stop" type="number" min="0.01" step="any" inputmode="decimal" placeholder="Never"></span></label>
+          </div>
+          <div class="calc-fields">
+            <div class="field">Days
+              <div class="calc-days">
+                <span class="segmented small" id="calc-span" role="group" aria-label="Which days">
+                  <button data-span="1m">1 month</button><button data-span="3m">3 months</button><button data-span="6m">6 months</button><button data-span="ytd">This year</button><button data-span="1y">1 year</button><button data-span="2y">2 years</button><button data-span="all">All</button>
+                </span>
+                <div class="calc-range" title="Only days with data can be chosen">
+                  <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>
+                  <button type="button" class="calc-date" id="calc-first" aria-haspopup="dialog" aria-expanded="false" aria-controls="calc-calendar">–</button>
+                  <span class="calc-range-to" aria-hidden="true">to</span>
+                  <button type="button" class="calc-date" id="calc-last" aria-haspopup="dialog" aria-expanded="false" aria-controls="calc-calendar">–</button>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="calc-cal hidden" id="calc-calendar" role="dialog" aria-label="Choose a day"></div>
+          <div class="calc-summary" id="calc-note" role="status"></div>
+        </section>
+
+        <div class="note calc-alert hidden" id="calc-stopped" role="status"></div>
+
+        <div class="tiles six calc-tiles">
+          <div class="tile"><div class="tile-label">Ending balance</div><div class="tile-value" id="calc-end">–</div><div class="tile-note" id="calc-end-note"></div></div>
+          <div class="tile"><div class="tile-label">Made</div><div class="tile-value" id="calc-made">–</div><div class="tile-note" id="calc-made-note"></div></div>
+          <div class="tile"><div class="tile-label"><span data-term="drawdown">Worst drop</span></div><div class="tile-value" id="calc-drop">–</div><div class="tile-note" id="calc-drop-note"></div></div>
+          <div class="tile"><div class="tile-label"><span data-term="green-day">Green days</span></div><div class="tile-value" id="calc-green">–</div><div class="tile-note" id="calc-green-note"></div></div>
+          <div class="tile"><div class="tile-label">Trades</div><div class="tile-value" id="calc-trades">–</div><div class="tile-note" id="calc-trades-note"></div></div>
+          <div class="tile"><div class="tile-label">Holding <span data-term="spy">SPY</span> instead</div><div class="tile-value" id="calc-spy">–</div><div class="tile-note" id="calc-spy-note"></div></div>
+        </div>
+
+        <section class="card calc-results" aria-labelledby="calc-chart-title">
+          <div class="card-head">
+            <div><h2 id="calc-chart-title">The account, day by day</h2>
+              <div class="muted small" id="calc-chart-sub">The balance at each day's close, against the same money held in SPY</div></div>
+          </div>
+          <div class="calc-chart-top">
+            <div class="legend" id="calc-legend"></div>
+            <div class="calc-readout" id="calc-readout" aria-live="off"></div>
+          </div>
+          <div class="calc-chart" id="calc-chart"></div>
+          <div class="calc-empty hidden" id="calc-chart-empty"></div>
+          <div class="calc-facts" id="calc-facts"></div>
+        </section>
+
+        <section class="card calc-results" aria-labelledby="calc-months-title">
+          <div class="card-head">
+            <div><h2 id="calc-months-title">Month by month</h2>
+              <div class="muted small" id="calc-months-sub">What each month made, and each year against the balance it began with</div></div>
+          </div>
+          <div class="calc-months-wrap"><div class="calc-months" id="calc-months"></div></div>
+        </section>
+
+        <section class="card flush" id="calc-strategies-card" aria-labelledby="calc-strategies-title">
+          <div class="card-head padded score-head">
+            <div><h2 id="calc-strategies-title">The strategies</h2>
+              <div class="muted small" id="calc-strategies-sub"></div></div>
+            <div class="card-tools">
+              <span class="segmented small" id="calc-show" role="group" aria-label="Which to list">
+                <button data-show="all" class="active">Every one</button><button data-show="chosen">Chosen</button><button data-show="left">Left out</button>
+              </span>
+              <select class="small-select" id="calc-family" aria-label="Family"><option value="">All families</option></select>
+              <label class="search">
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" id="calc-find" placeholder="Find" aria-label="Find a strategy" autocomplete="off" spellcheck="false">
+              </label>
+            </div>
+          </div>
+          <div class="calc-pick">
+            <span class="calc-pick-label">Choose</span>
+            <button class="button subtle compact" id="calc-all">All</button>
+            <button class="button subtle compact" id="calc-none">None</button>
+            <button class="button subtle compact" id="calc-before">The 10 best of the days before</button>
+            <span class="muted small calc-pick-note" id="calc-pick-note"></span>
+          </div>
+          <dl class="calc-key" id="calc-key"></dl>
+          <table class="table calc-table sortable" id="calc-table">
+            <thead><tr>
+              <th class="check-col"><input type="checkbox" id="calc-check-all" aria-label="Choose every strategy listed"></th>
+              <th data-key="name">Strategy</th>
+              <th class="num" data-key="trades" title="Its trades over these days, on its own">Trades</th>
+              <th class="num calc-won-col" data-key="won" title="How many of its trades made money, after fees">Won</th>
+              <th class="num" data-key="account" title="What its trades added to this account: only the ones the money paid for, at the contracts it could pay for">In this account</th>
+              <th class="num" data-key="pnl" title="What it made by itself over these days at your contracts a trade, as if money were no object">On its own</th>
+              <th class="num calc-before-col" data-key="before" title="What it made on its own over as many trading days just before these">The days before</th>
+            </tr></thead>
+            <tbody id="calc-rows"></tbody>
+          </table>
+        </section>
+
+        <section class="card" aria-labelledby="calc-how-title">
+          <div class="card-head"><h2 id="calc-how-title">How this is counted</h2></div>
+          <ul class="kinds-how calc-how" id="calc-how"></ul>
+        </section>
+      </div>
+    </section>
+      </div>
+    </section>
+
+    <section id="view-strategies" class="view">
+      <header class="view-head" data-drag>
+        <div class="head-text">
+          <h1>Strategies</h1>
+          <div class="subtitle" id="strategies-sub"></div>
+        </div>
+        <div class="toolbar">
+          <select class="small-select jump" data-jump aria-label="Jump to a section of this page"><option value="">Jump to…</option></select>
+          <button class="button" id="new-strategy" title="Build your own strategy from indicators, filters, and exits">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>New strategy</button>
+        </div>
+      </header>
+      <div class="view-body">
+        <div class="card picks-card">
+          <div class="picks-summary">
+            <div class="picks-count" id="picks-count">–</div>
+            <div class="picks-text">
+              <div class="picks-title"><span id="picks-title">Trading next</span> <span class="badge" id="picks-method"></span></div>
+              <div class="muted small" id="picks-note"></div>
+            </div>
+            <button class="button subtle hidden" id="picks-all" title="Paper trade every strategy, each in its own account, including ones added later">Trade every strategy</button>
+            <button class="button subtle hidden" id="picks-auto">Back to automatic</button>
+          </div>
+          <div class="chips" id="picks"></div>
+        </div>
+
+        <section class="card report-card" id="report-card" aria-labelledby="report-title">
+          <div class="card-head">
+            <div>
+              <h2 id="report-title" data-term="report-card">Report card</h2>
+              <div class="muted small">Each strategy graded on its average day across every recorded day, allowing for luck</div>
+            </div>
+            <div class="card-tools">
+              <span class="muted small" id="skip-label">Skip the losers</span>
+              <div class="segmented small" id="skip-mode" role="group" aria-labelledby="skip-label">
+                <button data-mode="auto" title="Skip them once the walk-forward check shows it helps">Auto</button>
+                <button data-mode="on" title="Skip them from the next start, proven or not">On</button>
+                <button data-mode="off" title="Trade every strategy">Off</button>
+              </div>
+            </div>
+          </div>
+          <div class="grade-counts" id="grade-counts"></div>
+          <p class="report-check" id="report-check"></p>
+          <p class="report-check hidden" id="candles-check"></p>
+        </section>
+
+        <section class="card flush hidden" id="overlap-card" aria-labelledby="overlap-title">
+          <div class="card-head padded">
+            <div>
+              <h2 id="overlap-title" data-term="look-alikes">How many separate ideas?</h2>
+              <div class="muted small" id="overlap-sub"></div>
+            </div>
+            <div class="card-tools">
+              <button class="link-button muted-link" id="overlap-toggle" aria-expanded="false" aria-controls="overlap-table"></button>
+            </div>
+          </div>
+          <p class="recon-summary" id="overlap-summary"></p>
+          <table class="table hidden" id="overlap-table">
+            <thead><tr>
+              <th title="The member most like the rest of its group, chosen without looking at what any of them made">Stands for the group</th>
+              <th>Its look-alikes</th>
+              <th class="num" title="The share of their trades that had a counterpart in another of the group: the same way round, held at the same time">In common</th>
+              <th class="num">Trades</th>
+              <th class="num" title="The same option bought in the same minute counted once">Different ones</th>
+            </tr></thead>
+            <tbody id="overlap-rows"></tbody>
+          </table>
+          <p class="table-note hidden" id="overlap-note"></p>
+        </section>
+
+        <section class="card flush hidden" id="winners-card" aria-labelledby="winners-title">
+          <div class="card-head padded">
+            <div>
+              <h2 id="winners-title">Do past winners keep winning?</h2>
+              <div class="muted small" id="winners-sub"></div>
+            </div>
+            <div class="card-tools">
+              <button class="link-button muted-link" id="winners-toggle" aria-expanded="false" aria-controls="winners-table"></button>
+            </div>
+          </div>
+          <p class="recon-summary" id="winners-summary"></p>
+          <table class="table hidden" id="winners-table">
+            <thead><tr>
+              <th>Looking back</th><th class="num">Test days</th>
+              <th class="num" title="What the picks made on the day they were picked for, on average, after costs">Its picks, a day</th>
+              <th title="The picks' days graded as the report card grades a strategy's, allowing for the memories tried">Grade</th>
+              <th class="num" id="winners-random" title="What as many strategies picked without looking made on the same days"></th>
+              <th class="num" title="The picks against as many trades of the same kind (scalp or day trade) picked at random that day">Trade for trade</th>
+              <th>Picked most</th>
+            </tr></thead>
+            <tbody id="winners-rows"></tbody>
+          </table>
+          <p class="table-note hidden" id="winners-note"></p>
+        </section>
+
+        <section class="card flush hidden" id="premium-card" aria-labelledby="premium-title">
+          <div class="card-head padded">
+            <div>
+              <h2 id="premium-title">Do option sellers get paid?</h2>
+              <div class="muted small" id="premium-sub"></div>
+            </div>
+            <div class="card-tools">
+              <button class="link-button muted-link" id="premium-toggle" aria-expanded="false" aria-controls="premium-table"></button>
+            </div>
+          </div>
+          <p class="recon-summary" id="premium-summary"></p>
+          <table class="table hidden" id="premium-table">
+            <thead><tr>
+              <th>What's measured</th><th class="num">Days</th>
+              <th class="num" title="A typical day's move, as the options priced it">Priced in</th>
+              <th class="num" title="A typical day's move, as it came">Happened</th>
+              <th class="num" title="The share of what the options were paid for that movement that the movement didn't take back">Sellers kept</th>
+              <th class="num" title="The days SPY moved more than the options priced">Moved more</th>
+              <th>Kept, by year</th>
+            </tr></thead>
+            <tbody id="premium-rows"></tbody>
+          </table>
+          <p class="table-note hidden" id="premium-note"></p>
+        </section>
+
+        <div class="card flush">
+          <div class="card-head padded score-head">
+            <div>
+              <h2 data-term="scoreboard">Scoreboard</h2>
+              <div class="muted small" id="score-days"></div>
+            </div>
+            <div class="card-tools">
+              <label class="search">
+                <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+                <input type="search" id="filter" placeholder="Filter" aria-label="Filter strategies" autocomplete="off" spellcheck="false">
+              </label>
+              <select class="small-select" id="family-filter" aria-label="Family">
+                <option value="">All families</option>
+              </select>
+              <div class="segmented small" id="style-filter" role="group" aria-label="Style">
+                <button data-style="" class="active">All</button>
+                <button data-style="scalp">Scalps</button>
+                <button data-style="day">Day trades</button>
+                <button data-style="spread">Spreads</button>
+              </div>
+            </div>
+          </div>
+          <table class="table sortable" id="scoreboard">
+            <thead><tr>
+              <th class="check-col"><input type="checkbox" id="check-all" aria-label="Check every strategy shown" title="Check every strategy shown"></th>
+              <th data-key="name">Strategy</th><th data-key="family">Family</th><th data-key="style">Style</th><th data-key="grade_rank">Grade</th><th data-key="candles_day" title="Its entries replayed on every saved day of minute candles: what SPY did for them, as an option's estimated result">Candles</th>
+              <th data-key="pnl" class="num">Net P&amp;L</th><th class="bar-col" aria-label="P&amp;L bar"></th>
+              <th data-key="trades" class="num">Trades</th><th data-key="win_rate" class="num">Win rate</th>
+              <th data-key="green_days" class="num">Green days</th><th class="go-col"></th></tr></thead>
+            <tbody id="score-rows"></tbody>
+          </table>
+          <div id="score-empty" class="empty hidden">
+            <div class="empty-title">No scoreboard yet</div>
+            <div>It fills in after each close, or run <code>uv run spy0dte-scoreboard</code>.</div>
+          </div>
+          <div id="filter-empty" class="empty hidden"><div class="empty-title">No strategies match</div></div>
+        </div>
+      </div>
+      <div class="action-bar hidden" id="picks-bar" role="region" aria-label="Unsaved picks">
+        <div><b id="picks-bar-count"></b> <span class="muted" id="picks-bar-note">checked · trading them starts at the next 9:20 AM start</span></div>
+        <button class="button subtle" id="picks-discard">Discard</button>
+        <button class="button" id="picks-save">Trade the checked strategies</button>
+      </div>
+    </section>
+
+    <!-- One strategy -->
+    <section id="view-strategy" class="view">
+      <header class="view-head" data-drag>
+        <div class="head-text">
+          <button class="back" id="back">
+            <svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Strategies</button>
+          <div class="title-row"><h1 id="s-name"></h1><span class="badge" id="s-style"></span><span class="badge" id="s-family"></span></div>
+        </div>
+        <div class="toolbar">
+          <button class="button subtle hidden" id="s-edit">Edit</button>
+          <button class="button subtle" id="s-paper" title="Its live paper trades, on the Performance page">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M8 6h13M8 12h13M8 18h13"/><path d="M3 6h.01M3 12h.01M3 18h.01"/></svg>Paper trades</button>
+          <button class="button subtle" id="s-conditions" title="When its trades have worked, by every fact at entry">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M4 21v-7M4 10V3M12 21v-9M12 8V3M20 21v-5M20 12V3"/><path d="M1 14h6M9 8h6M17 16h6"/></svg>Conditions</button>
+          <button class="button subtle" id="s-chart" title="Turn on the chart studies for the indicators this strategy uses">
+            <svg class="icon" viewBox="0 0 24 24"><path d="M3 3v18h18"/><path d="m7 14 4-4 4 4 5-5"/></svg>See it on the chart</button>
+          <label class="check-pill" title="Trade it from the next start">
+            <input type="checkbox" id="s-trade"> Trading next
+          </label>
+        </div>
+      </header>
+      <div class="view-body">
+        <div class="about">
+          <p class="lede" id="s-summary"></p>
+          <p class="muted" id="s-about"></p>
+          <p class="grade-note hidden" id="s-grade"></p>
+          <p class="grade-note hidden" id="s-alike"></p>
+        </div>
+        <div class="tiles">
+          <div class="tile"><div class="tile-label" data-term="pnl">Net P&amp;L <span class="muted">· scoreboard</span></div><div class="tile-value" id="k-pnl">–</div><div class="tile-note" id="k-pnl-note"></div></div>
+          <div class="tile"><div class="tile-label">Trades</div><div class="tile-value" id="k-trades">–</div><div class="tile-note" id="k-trades-note"></div></div>
+          <div class="tile"><div class="tile-label" data-term="win-rate">Win rate</div><div class="tile-value" id="k-win">–</div><div class="tile-note" id="k-win-note"></div></div>
+          <div class="tile"><div class="tile-label" data-term="green-day">Green days</div><div class="tile-value" id="k-green">–</div><div class="tile-note" id="k-green-note"></div></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2>Settings</h2></div>
+            <dl id="s-settings" class="facts"></dl>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Day by day</h2><div class="muted small">Net P&amp;L on each scored day</div></div>
+            <div id="s-daily" class="chart small-chart"></div>
+            <div id="s-daily-empty" class="empty hidden"><div class="empty-title">No scored days yet</div></div>
+          </div>
+        </div>
+        <div class="card lab">
+          <div class="card-head">
+            <div class="title-row">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M9 3h6M10 3v6.5L4.5 19a1.5 1.5 0 0 0 1.3 2.3h12.4a1.5 1.5 0 0 0 1.3-2.3L14 9.5V3"/><path d="M7 15h10"/></svg>
+              <h2>Backtest lab</h2>
+            </div>
+            <div class="muted small">Replays every recorded day with the options you pick</div>
+          </div>
+          <div class="lab-options">
+            <label class="field">Risk
+              <select id="o-risk"><option value="">As is</option><option value="low">Low risk</option><option value="high">High risk</option></select></label>
+            <label class="field">Target
+              <select id="o-target"><option value="">As is</option><option value="0.5">0.5 : 1</option><option value="1">1 : 1</option><option value="1.5">1.5 : 1</option><option value="2">2 : 1</option><option value="3">3 : 1</option><option value="5">5 : 1</option><option value="100">No target</option></select></label>
+            <label class="field">Stop size
+              <select id="o-stop"><option value="">As is</option><option value="0.5">0.5x</option><option value="0.75">0.75x</option><option value="1.5">1.5x</option><option value="2">2x</option></select></label>
+            <label class="field">Longest hold
+              <select id="o-hold"><option value="">As is</option><option value="5">5 min</option><option value="10">10 min</option><option value="20">20 min</option><option value="30">30 min</option><option value="60">1 hour</option><option value="390">All day</option></select></label>
+            <label class="field">Trailing stop
+              <select id="o-trail"><option value="">As is</option><option value="0">Off</option><option value="0.5">0.5× risk</option><option value="1">1× risk</option><option value="1.5">1.5× risk</option><option value="2">2× risk</option></select></label>
+            <label class="field">Hours
+              <select id="o-hours"><option value="">All day</option><option value="open">First hour</option><option value="morning">Morning</option><option value="no-lunch">Skip lunch</option><option value="afternoon">Afternoon</option></select></label>
+            <label class="field">VIX regime
+              <select id="o-regime"><option value="">Any day</option><option value="calm">Calm days</option><option value="stressed">Stressed days</option></select></label>
+            <label class="field">Debit spread
+              <select id="o-debit"><option value="">Off</option><option value="1">$1 wide</option><option value="2">$2 wide</option><option value="3">$3 wide</option></select></label>
+            <label class="switch"><input type="checkbox" id="o-mid"><i></i>Midpoint entries</label>
+            <label class="switch" title="Skip calls while the average stock (RSP) is down on the day, and puts while it's up. Recorded from 9/30/2026."><input type="checkbox" id="o-breadth"><i></i>With the average stock</label>
+            <button class="button" id="run"><span class="spinner"></span><span class="run-label">Run backtest</span></button>
+          </div>
+          <div id="lab-status" class="lab-status muted small"></div>
+          <div id="lab-result" class="hidden">
+            <div class="tiles five">
+              <div class="tile inset"><div class="tile-label" data-term="pnl">Net P&amp;L</div><div class="tile-value" id="r-pnl"></div><div class="tile-note" id="r-prev"></div></div>
+              <div class="tile inset"><div class="tile-label">Trades</div><div class="tile-value" id="r-trades"></div><div class="tile-note" id="r-fees"></div></div>
+              <div class="tile inset"><div class="tile-label" data-term="win-rate">Win rate</div><div class="tile-value" id="r-win"></div></div>
+              <div class="tile inset"><div class="tile-label">Reward to risk</div><div class="tile-value" id="r-wl"></div><div class="tile-note" id="r-wl-note"></div></div>
+              <div class="tile inset"><div class="tile-label" data-term="drawdown">Worst drawdown</div><div class="tile-value" id="r-dd"></div></div>
+            </div>
+            <div class="section-label">Cumulative P&amp;L, trade by trade</div>
+            <div id="r-equity" class="chart small-chart"></div>
+            <div class="section-label">Trades</div>
+            <div class="scroll-table">
+              <table class="table">
+                <thead><tr><th>Opened</th><th>Option</th><th class="num">Held</th><th class="num">P&amp;L</th></tr></thead>
+                <tbody id="r-trades-rows"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Strategy builder -->
+    <section id="view-builder" class="view">
+      <header class="view-head" data-drag>
+        <div class="head-text">
+          <button class="back" id="builder-back">
+            <svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Strategies</button>
+          <h1 id="builder-title">Build a strategy</h1>
+        </div>
+        <div class="toolbar">
+          <button class="button subtle hidden" id="builder-delete">Delete</button>
+          <button class="button subtle" id="builder-test"><span class="spinner"></span><span class="run-label">Backtest</span></button>
+          <button class="button" id="builder-save">Save strategy</button>
+        </div>
+      </header>
+      <div class="view-body">
+        <p class="lede" id="builder-rules"></p>
+        <div class="card">
+          <div class="builder-names">
+            <label class="field grow">Name
+              <span class="prefixed"><span class="prefix">my-</span><input id="b-name" placeholder="trend-rider" autocomplete="off" spellcheck="false"></span></label>
+            <label class="field grow2"><span>Description <span class="muted">(optional)</span></span>
+              <input id="b-description" class="text-input" placeholder="What it's for, in your words" autocomplete="off"></label>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head">
+            <div><h2>Enter when all of these agree</h2>
+              <div class="muted small">It enters the moment they start agreeing (not on every candle while they do). Choose 1 to 5.</div></div>
+            <div class="muted small" id="b-count"></div>
+          </div>
+          <div class="vote-grid" id="b-votes"></div>
+        </div>
+        <div class="grid-2">
+          <div class="card">
+            <div class="card-head"><h2>Filters</h2></div>
+            <div class="builder-fields">
+              <div class="field">Candles <span class="segmented small" id="b-candles"></span></div>
+              <div class="field">Direction <span class="segmented small" id="b-direction"></span></div>
+              <label class="field">Hours <select id="b-hours"></select></label>
+              <label class="field">VIX regime <select id="b-regime"></select></label>
+              <label class="field">Trades a day, at most <select id="b-trades"></select></label>
+              <label class="field">Strike <select id="b-strike"></select></label>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Exits</h2><div class="muted small">Tip: the exit lab shows which work for similar strategies</div></div>
+            <div class="builder-fields">
+              <label class="field">Target <select id="b-target"></select></label>
+              <label class="field">Stop size <select id="b-stop"></select></label>
+              <label class="field">Longest hold <select id="b-hold"></select></label>
+              <label class="field">Trailing stop <select id="b-trail"></select></label>
+            </div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Backtest</h2><div class="muted small" id="b-status">Try it on every recorded day before saving it.</div></div>
+          <div id="b-result" class="hidden">
+            <div class="tiles five">
+              <div class="tile inset"><div class="tile-label" data-term="pnl">Net P&amp;L</div><div class="tile-value" id="b-pnl"></div><div class="tile-note" id="b-prev"></div></div>
+              <div class="tile inset"><div class="tile-label">Trades</div><div class="tile-value" id="b-trades-n"></div></div>
+              <div class="tile inset"><div class="tile-label" data-term="win-rate">Win rate</div><div class="tile-value" id="b-win"></div></div>
+              <div class="tile inset"><div class="tile-label">Reward to risk</div><div class="tile-value" id="b-wl"></div></div>
+              <div class="tile inset"><div class="tile-label" data-term="drawdown">Worst drawdown</div><div class="tile-value" id="b-dd"></div></div>
+            </div>
+            <div class="section-label">Cumulative P&amp;L, trade by trade</div>
+            <div id="b-equity" class="chart small-chart"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Exit lab -->
+    <!-- Swing trades -->
+    <section id="view-scanner" class="view">
+      <header class="view-head" data-drag>
+        <div class="head-text">
+          <h1>Scanner</h1>
+          <div class="subtitle" id="scan-sub">Stocks with news of their own, by how far they've moved since it came out</div>
+        </div>
+        <div class="toolbar">
+          <label class="search">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="scan-search" placeholder="Find a ticker or word" aria-label="Find a ticker or a word in the news" autocomplete="off" spellcheck="false">
+          </label>
+          <span class="segmented small" id="scan-show" role="group" aria-label="Which stocks">
+            <button data-show="all" class="active">All</button>
+            <button data-show="jolts">Jolts only</button>
+          </span>
+          <select class="small-select" id="scan-day" aria-label="Which day"></select>
+          <select class="small-select jump" data-jump aria-label="Jump to a section of this page"><option value="">Jump to…</option></select>
+        </div>
+      </header>
+      <div class="view-body">
+        <div class="note neutral" id="scan-note"></div>
+        <div class="tiles scan-tiles">
+          <div class="tile"><div class="tile-label">Stocks watched</div><div class="tile-value" id="scan-watched">–</div><div class="tile-note">$10 or more, a million shares a day</div></div>
+          <div class="tile"><div class="tile-label"><span data-term="own-news">News of their own</span></div><div class="tile-value" id="scan-own">–</div><div class="tile-note" id="scan-own-note"></div></div>
+          <div class="tile"><div class="tile-label"><span data-term="jolt">Jolts</span></div><div class="tile-value" id="scan-jolts">–</div><div class="tile-note" id="scan-jolts-note"></div></div>
+          <div class="tile"><div class="tile-label">Moved most</div><div class="tile-value" id="scan-top">–</div><div class="tile-note clamp" id="scan-top-note"></div></div>
+        </div>
+
+        <section class="card flush" aria-labelledby="scan-list-title">
+          <div class="card-head padded">
+            <div><h2 id="scan-list-title">Stocks with news</h2><div class="muted small" id="scan-list-sub"></div></div>
+          </div>
+          <div class="scan-kinds" id="scan-kinds" role="group" aria-label="Kind of news"></div>
+          <table class="table scan-table">
+            <thead><tr>
+              <th>Stock</th><th class="scan-when-col">News</th><th class="num">Price</th>
+              <th class="num scan-close-col">Since close</th><th class="num">Since news</th>
+              <th class="scan-moved-col"><span data-term="atr">Moved</span></th>
+              <th class="num scan-option-col">Call</th><th class="num scan-option-col">Put</th>
+            </tr></thead>
+            <tbody id="scan-rows"></tbody>
+          </table>
+        </section>
+
+        <section class="card" aria-labelledby="scan-research-title">
+          <div class="card-head"><div><h2 id="scan-research-title">Does trading on it pay?</h2><div class="muted small">The test of buying these options on a jolt, at real prices over the years</div></div></div>
+          <div class="scan-research" id="scan-research"></div>
+        </section>
+
+        <section class="card" aria-labelledby="scan-how-title">
+          <div class="card-head"><h2 id="scan-how-title">How the scanner works</h2></div>
+          <ul class="kinds-how" id="scan-how"></ul>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-kinds" class="view">
+      <header class="view-head" data-drag>
+        <div class="head-text">
+          <h1>Big &amp; ordinary days</h1>
+          <div class="subtitle" id="kinds-sub">Which strategies make money on SPY's biggest days, which on the rest, and which on both</div>
+        </div>
+        <div class="toolbar">
+          <span class="segmented small" id="kinds-span" role="group" aria-label="Which days">
+            <button data-span="all" class="active">Since 2023</button>
+            <button data-span="fresh">New days</button>
+          </span>
+          <select class="small-select jump" data-jump aria-label="Jump to a section of this page"><option value="">Jump to…</option></select>
+        </div>
+      </header>
+      <div class="view-body">
+        <div class="note neutral" id="kinds-note"></div>
+        <div class="tiles five kinds-tiles">
+          <div class="tile"><div class="tile-label">Days sorted</div><div class="tile-value" id="kinds-days">–</div><div class="tile-note" id="kinds-days-note"></div></div>
+          <button class="tile kinds-tile" data-group="both"><div class="tile-label"><i class="kinds-mark both"></i>Good on both</div><div class="tile-value" id="kinds-n-both">–</div><div class="tile-note">big days and ordinary days</div></button>
+          <button class="tile kinds-tile" data-group="big"><div class="tile-label"><i class="kinds-mark big"></i>Good on big days</div><div class="tile-value" id="kinds-n-big">–</div><div class="tile-note">and lost on the rest</div></button>
+          <button class="tile kinds-tile" data-group="ordinary"><div class="tile-label"><i class="kinds-mark ordinary"></i>Good on ordinary days</div><div class="tile-value" id="kinds-n-ordinary">–</div><div class="tile-note">and lost on the big ones</div></button>
+          <button class="tile kinds-tile" data-group="neither"><div class="tile-label"><i class="kinds-mark neither"></i>Good on neither</div><div class="tile-value" id="kinds-n-neither">–</div><div class="tile-note">lost on both kinds</div></button>
+        </div>
+
+        <section class="card" aria-labelledby="kinds-map-title">
+          <div class="card-head">
+            <div>
+              <h2 id="kinds-map-title">The map</h2>
+              <div class="muted small" id="kinds-map-sub">Each dot is a strategy: across, what it made on <span data-term="day-kinds">ordinary days</span>; up, on big days</div>
+            </div>
+          </div>
+          <div class="kinds-map svg-chart" id="kinds-map"></div>
+          <p class="chart-note" id="kinds-map-note"></p>
+        </section>
+
+        <div class="kinds-grid" id="kinds-groups"></div>
+
+        <section class="card hidden" id="kinds-few-card" aria-labelledby="kinds-few-title">
+          <div class="card-head"><div><h2 id="kinds-few-title">Not sorted yet</h2><div class="muted small" id="kinds-few-sub"></div></div></div>
+          <div class="kinds-few" id="kinds-few"></div>
+        </section>
+
+        <section class="card" aria-labelledby="kinds-days-title">
+          <div class="card-head">
+            <div>
+              <h2 id="kinds-days-title">The days</h2>
+              <div class="muted small" id="kinds-strip-sub">How far SPY went each day, high to low against its open</div>
+            </div>
+          </div>
+          <div class="kinds-legend" id="kinds-legend"></div>
+          <div class="kinds-strip svg-chart" id="kinds-strip"></div>
+          <div class="kinds-years" id="kinds-years"></div>
+        </section>
+
+        <section class="card" aria-labelledby="kinds-how-title">
+          <div class="card-head"><h2 id="kinds-how-title">How to read this</h2></div>
+          <ul class="kinds-how" id="kinds-how"></ul>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-swing" class="view">
+      <header class="view-head" data-drag>
+        <div class="head-text">
+          <h1>Swing trades</h1>
+          <div class="subtitle" id="swing-sub">Trades held for days: the rules over SPY's years, and on paper as options and in shares</div>
+        </div>
+        <div class="toolbar">
+          <select class="small-select jump" data-jump aria-label="Jump to a section of this page"><option value="">Jump to…</option></select>
+        </div>
+      </header>
+      <div class="view-body">
+        <div class="note" id="swing-note">Nothing here trades: the bot trades same-day options only. Each rule decides at 3:55 PM from what was known then. The swing desk books what it would have done at the real prices of the option recorded that day, and the shares desk what nine rules that buy SPY after a fall would have done with $10,000 of its shares each.</div>
+        <div class="tiles">
+          <div class="tile"><div class="tile-label">Closed trades</div><div class="tile-value" id="sw-closed">–</div><div class="tile-note" id="sw-closed-note"></div></div>
+          <div class="tile"><div class="tile-label"><span data-term="pnl">P&amp;L</span> <span class="muted">· after costs</span></div><div class="tile-value" id="sw-pnl">–</div><div class="tile-note">at real option prices</div></div>
+          <div class="tile"><div class="tile-label">Open now</div><div class="tile-value" id="sw-open">–</div><div class="tile-note clamp" id="sw-open-note"></div></div>
+          <div class="tile"><div class="tile-label">Rules ahead of <span data-term="luck">luck</span></div><div class="tile-value" id="sw-beyond">–</div><div class="tile-note" id="sw-beyond-note"></div></div>
+        </div>
+
+        <section class="card flush" aria-labelledby="sw-desk-title">
+          <div class="card-head padded">
+            <div>
+              <h2 id="sw-desk-title">The <span data-term="swing-desk">swing desk</span></h2>
+              <div class="muted small" id="sw-desk-sub"></div>
+            </div>
+          </div>
+          <table class="table" id="sw-desk-table">
+            <thead><tr><th>Rule</th><th>Since</th><th class="num">Closed</th><th class="num">Won</th><th class="num"><span data-term="pnl">P&amp;L</span></th><th>Open now</th></tr></thead>
+            <tbody id="sw-desk-rows"></tbody>
+          </table>
+          <div id="sw-desk-empty" class="empty hidden"><div class="empty-title">Not kept yet</div><div>The evening run starts the swing desk after the next close.</div></div>
+        </section>
+
+        <section class="card flush" aria-labelledby="sw-trades-title">
+          <div class="card-head padded">
+            <div>
+              <h2 id="sw-trades-title">Its trades</h2>
+              <div class="muted small">Bought at the ask and sold at the bid at 3:55 PM, less $1.24 of fees a contract; one still open is worth its latest bid</div>
+            </div>
+          </div>
+          <table class="table" id="sw-trades-table">
+            <thead><tr><th>Rule</th><th>Bought</th><th><span data-term="month-out">Option</span></th><th class="num">Paid</th><th>Sold</th><th class="num">Got</th><th class="num" title="SPY's move from the buy, the trade's way">SPY's move</th><th class="num"><span data-term="pnl">P&amp;L</span></th></tr></thead>
+            <tbody id="sw-trade-rows"></tbody>
+          </table>
+          <div id="sw-trades-empty" class="empty hidden"><div class="empty-title">No trade yet</div><div>The rules trade a few times a month between them: a trade shows here the evening a rule makes it.</div></div>
+        </section>
+
+        <section class="card flush" aria-labelledby="sw-shares-title">
+          <div class="card-head padded">
+            <div>
+              <h2 id="sw-shares-title">The <span data-term="shares-desk">shares desk</span></h2>
+              <div class="muted small" id="sw-shares-sub"></div>
+            </div>
+          </div>
+          <table class="table" id="sw-shares-table">
+            <thead><tr><th>Rule</th><th class="num">Closed</th><th class="num">Won</th><th class="num"><span data-term="pnl">P&amp;L</span></th>
+              <th class="num" title="Dollars a trade beyond the same $10,000 held as long from any day of the record"><span data-term="against-chance">Against chance</span></th><th>Open now</th></tr></thead>
+            <tbody id="sw-shares-rows"></tbody>
+          </table>
+          <p class="table-note" id="sw-shares-note"></p>
+          <div id="sw-shares-empty" class="empty hidden"><div class="empty-title">Not kept yet</div><div>The evening run starts the shares desk after the next close. Its record begins with Monday, November 23.</div></div>
+        </section>
+
+        <section class="card flush" aria-labelledby="sw-share-trades-title">
+          <div class="card-head padded">
+            <div>
+              <h2 id="sw-share-trades-title">Its trades in shares</h2>
+              <div class="muted small">Whole shares of $10,000, bought a cent above SPY's 3:55 PM price and sold a cent below it, less the SEC's and FINRA's fees on the sale; one still open is worth its latest price</div>
+            </div>
+          </div>
+          <table class="table" id="sw-share-trades-table">
+            <thead><tr><th>Rule</th><th>Bought</th><th class="num">Shares</th><th>Sold</th><th class="num" title="SPY's move from the buy">SPY's move</th><th class="num"><span data-term="pnl">P&amp;L</span></th>
+              <th class="num" title="Beyond the same $10,000 held as long from any day of the record"><span data-term="against-chance">Against chance</span></th></tr></thead>
+            <tbody id="sw-share-trade-rows"></tbody>
+          </table>
+          <div id="sw-share-trades-empty" class="empty hidden"><div class="empty-title">No trade yet</div><div>The nine rules traded about 68 times a year between them on 2016 to 2026: a trade shows here the evening a rule makes it.</div></div>
+        </section>
+
+        <section class="card flush" aria-labelledby="sw-rules-title">
+          <div class="card-head padded">
+            <div>
+              <h2 id="sw-rules-title">The rules over the years</h2>
+              <div class="muted small" id="sw-rules-sub"></div>
+            </div>
+          </div>
+          <table class="table" id="sw-rules-table">
+            <thead><tr><th>Rule</th><th class="num">Trades</th><th class="num" title="Trades that went the rule's way">Went its way</th>
+              <th class="num" title="SPY's move a trade, beyond holding as long at random"><span data-term="against-chance">Against chance</span></th>
+              <th class="num" title="As a month-out option, dollars a contract beyond the same option held as long at random: an estimate">As an option</th><th>Verdict</th></tr></thead>
+            <tbody id="sw-rule-rows"></tbody>
+          </table>
+          <p class="table-note" id="sw-rules-note"></p>
+        </section>
+
+        <section class="card flush" aria-labelledby="sw-cal-title">
+          <div class="card-head padded"><h2 id="sw-cal-title">Option prices: the estimate against real ones</h2></div>
+          <p class="recon-summary" id="sw-cal-text"></p>
+        </section>
+      </div>
+    </section>
+
+    <section id="view-conditions" class="view">
+      <header class="view-head" data-drag>
+        <div class="head-text">
+          <h1>Conditions</h1>
+          <div class="subtitle" id="cond-sub">When trades have worked, by everything known at the entry</div>
+        </div>
+        <div class="toolbar">
+          <select class="small-select wide" id="cond-scope" aria-label="Which strategies"></select>
+        </div>
+      </header>
+      <div class="view-body">
+        <div class="card">
+          <div class="card-head"><h2>Findings</h2><span class="muted small" id="cond-count"></span></div>
+          <ul class="findings" id="cond-findings"></ul>
+          <p class="muted small cond-how">Each group of trades is compared with the other trades on the same days (so a good day doesn't flatter one group), judged by days rather than trades, allowing for luck across every comparison made, and must point the same way in the earlier and the later half of the days. A finding is a lead to test with a backtest, not a rule to follow: groups overlap, and strategies trade differently.</p>
+        </div>
+        <div class="card cond-card" id="times-card">
+          <div class="card-head">
+            <div>
+              <h2><span data-term="times-of-day">Times of day</span> over the years</h2>
+              <div class="muted small" id="times-sub">Every entry since 2023 by the half hour it went in</div>
+            </div>
+            <div class="card-tools wrap">
+              <span class="segmented small" id="times-scope" role="group" aria-label="Which strategies">
+                <button data-scope="all" class="active">Every strategy</button>
+                <button data-scope="scalp">Scalps</button>
+                <button data-scope="day">Day trades</button>
+              </span>
+              <span class="segmented small" id="times-lens" role="group" aria-label="Which exits">
+                <button data-lens="own" class="active">Their own exits</button>
+                <button data-lens="all day">Held all day</button>
+              </span>
+            </div>
+          </div>
+          <div class="cond-rows" id="times-rows"></div>
+          <p class="times-said" id="times-said"></p>
+          <p class="muted small cond-hint" id="times-note"></p>
+        </div>
+        <div class="cond-grid" id="cond-grid"></div>
+      </div>
+    </section>
+
+    <section id="view-research" class="view">
+      <header class="view-head" data-drag>
+        <div class="head-text">
+          <h1>Exit lab</h1>
+          <div class="subtitle" id="research-sub">How the entries would have done with other targets, stops, and holds</div>
+        </div>
+        <div class="toolbar">
+          <select class="small-select wide" id="research-scope" aria-label="Which strategies"></select>
+        </div>
+      </header>
+      <div class="view-body">
+        <div class="note hidden" id="research-note"></div>
+        <div class="tiles">
+          <div class="tile"><div class="tile-label">As is <span class="muted">· their own exits</span></div><div class="tile-value" id="x-asis">–</div><div class="tile-note" id="x-asis-note"></div></div>
+          <div class="tile"><div class="tile-label">Best exit found</div><div class="tile-value" id="x-best">–</div><div class="tile-note clamp" id="x-best-note"></div></div>
+          <div class="tile"><div class="tile-label" title="Each day, the exit that did best on the days before it: a check that choosing exits works on days it wasn't chosen from">Chosen day by day</div><div class="tile-value" id="x-walk">–</div><div class="tile-note" id="x-walk-note"></div></div>
+          <div class="tile"><div class="tile-label">Signals</div><div class="tile-value" id="x-signals">–</div><div class="tile-note" id="x-signals-note"></div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head">
+            <div>
+              <h2>Reward : risk and stop size</h2>
+              <div class="muted small" id="heat-caption"></div>
+            </div>
+            <div class="card-tools wrap">
+              <label class="inline-field">Hold
+                <span class="segmented small" id="heat-hold" role="group" aria-label="Longest hold"></span></label>
+              <label class="inline-field">Trailing
+                <span class="segmented small" id="heat-trail" role="group" aria-label="Trailing stop"></span></label>
+              <span class="segmented small" id="heat-metric" role="group" aria-label="Show">
+                <button data-metric="pnl" class="active">Total</button>
+                <button data-metric="per">Per trade</button>
+                <button data-metric="win">Win rate</button>
+              </span>
+            </div>
+          </div>
+          <div class="heatmap" id="heatmap"></div>
+          <div class="muted small heat-key">Rows: the stop, in times the strategy's own. Columns: the target, as reward : risk. Blue made money, red lost; ★ marks the best with 5+ trades. Click a cell to see it below.</div>
+        </div>
+
+        <div class="grid-2 even">
+          <div class="card">
+            <div class="card-head"><h2>How long to hold</h2><div class="muted small" id="hold-caption"></div></div>
+            <div class="svg-chart" id="hold-chart"></div>
+          </div>
+          <div class="card column">
+            <div class="card-head"><h2>How far trades went</h2><div class="muted small">In risks: 1 is the stop's distance</div></div>
+            <div class="svg-chart" id="path-chart"></div>
+            <div class="muted small chart-caption" id="best-time-caption">Minutes from entry to its best price, by the close</div>
+            <div class="svg-chart short" id="best-time-chart"></div>
+          </div>
+        </div>
+
+        <div class="card flush">
+          <div class="card-head padded"><h2>Best exits</h2><div class="muted small">With at least 5 trades</div></div>
+          <table class="table">
+            <thead><tr><th>#</th><th>Exit</th><th class="num">Trades</th><th class="num">Win rate</th>
+              <th class="num">Per trade</th><th class="num">Avg hold</th><th class="num">Total</th><th></th></tr></thead>
+            <tbody id="best-rows"></tbody>
+          </table>
+          <div id="best-empty" class="empty hidden"><div class="empty-title">Not enough trades yet</div><div>Each exit needs at least 5 trades to be ranked.</div></div>
+        </div>
+        <section class="card flush hidden" id="rr-card" aria-labelledby="rr-title">
+          <div class="card-head padded">
+            <div>
+              <h2 id="rr-title"><span data-term="reward-risk">Targets</span>, <span data-term="trailing-stop">trailing stops</span> and time limits over the years</h2>
+              <div class="muted small" id="rr-sub"></div>
+            </div>
+          </div>
+          <p class="recon-summary" id="rr-said"></p>
+          <div class="costs-by" id="rr-styles"></div>
+          <table class="table" id="rr-table">
+            <thead><tr><th>Strategy</th><th class="num">Trades</th>
+              <th class="num" title="A trade with the strategy's own exits, after costs">Its own exits</th>
+              <th title="The exit that did best over all the years: hindsight, since one of sixteen always looks best by luck">Best, in hindsight</th>
+              <th class="num" title="Each strategy's exit chosen from the months before only, then traded: a day, against its own exits">Chosen from the past</th>
+              <th class="num" title="A trailing stop 1R behind SPY's best price, against none at the same targets: a day">Trailing 1R</th>
+              <th class="num" title="A trailing stop 1.5R behind SPY's best price, against none at the same targets: a day">Trailing 1.5R</th>
+              <th class="num" title="No target, held to the 3:45 PM flatten (its own stop and trailing stop kept), against its own exits: a day">Held all day</th></tr></thead>
+            <tbody id="rr-rows"></tbody>
+          </table>
+          <p class="table-note" id="rr-note"></p>
+        </section>
+        <p class="credits">An estimate from replaying each entry signal: within about 5% of full backtests on the days checked. Confirm an exit in a strategy's backtest lab before trusting it.</p>
+      </div>
+    </section>
+
+    <!-- News -->
+    <section id="view-news" class="view">
+      <header class="view-head" data-drag>
+        <div class="head-text">
+          <h1>News</h1>
+          <div class="subtitle">The morning briefing, this week's calendar, and market headlines</div>
+        </div>
+      </header>
+      <div class="view-body">
+        <div class="grid-2">
+          <div class="column">
+            <div class="card">
+              <div class="card-head"><h2>Morning briefing</h2><div class="muted small" id="briefing-time"></div></div>
+              <div id="briefing"></div>
+            </div>
+            <div class="card">
+              <div class="card-head"><h2>Sharp moves today</h2><div class="muted small">0.25% or more within 5 minutes</div></div>
+              <ul id="moves" class="list"></ul>
+            </div>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>Economic calendar</h2><div class="muted small">This week, medium and high impact</div></div>
+            <div id="events"></div>
+          </div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Market headlines</h2><div class="muted small">Mood score from −1 bearish to +1 bullish</div></div>
+          <ul id="headlines" class="list"></ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- Data -->
+    <!-- Machine learning -->
+    <section id="view-learning" class="view">
+      <header class="view-head" data-drag>
+        <div class="head-text">
+          <h1>Machine learning</h1>
+          <div class="subtitle">A model that learns from every strategy's trades which setups tend to lose</div>
+        </div>
+        <div class="toolbar">
+          <select class="small-select jump" data-jump aria-label="Jump to a section of this page"><option value="">Jump to…</option></select>
+          <div class="segmented small" id="ml-mode" role="group" aria-label="How the model is used">
+            <button data-mode="shadow" title="The model gives its opinion on every entry; every trade is still taken">Shadow</button>
+            <button data-mode="on" title="The model skips the entries it expects to lose">On</button>
+          </div>
+        </div>
+      </header>
+      <div class="view-body">
+        <div class="card ml-hero">
+          <div class="ml-hero-top">
+            <div>
+              <div class="eyebrow" id="ml-phase"></div>
+              <div class="ml-headline" id="ml-headline"></div>
+              <div class="muted" id="ml-sub"></div>
+            </div>
+          </div>
+          <div class="ml-meters">
+            <div><div class="ml-meter-label"><span>Days recorded</span><b id="ml-days"></b></div><div class="meter"><i id="ml-days-bar"></i></div></div>
+            <div><div class="ml-meter-label"><span>Trades to learn from</span><b id="ml-trades"></b></div><div class="meter"><i id="ml-trades-bar"></i></div></div>
+          </div>
+          <ol class="ml-steps" id="ml-steps"></ol>
+        </div>
+
+        <section class="card flush hidden" id="edge-card" aria-labelledby="edge-title">
+          <div class="card-head padded">
+            <div>
+              <h2 id="edge-title">The search for an edge, on the years of candles</h2>
+              <div class="muted small" id="edge-sub"></div>
+            </div>
+            <div class="card-tools">
+              <button class="link-button muted-link" id="edge-toggle" aria-expanded="false" aria-controls="edge-table"></button>
+            </div>
+          </div>
+          <p class="recon-summary" id="edge-summary"></p>
+          <table class="table hidden" id="edge-table">
+            <thead><tr>
+              <th>How its forecasts are traded</th>
+              <th class="num" title="Of all the entries on the test days, the share its forecast let through">Entries let in</th>
+              <th class="num">Trades</th>
+              <th class="num" title="An average trade, after costs">A trade</th>
+              <th class="num" title="An average test day, after costs">A day</th>
+              <th title="Its days graded as the report card grades a strategy's, allowing for everything tried">Grade</th>
+              <th class="num" title="Against as many trades of the same kind (scalp or day trade) picked at random that day">Trade for trade</th>
+            </tr></thead>
+            <tbody id="edge-rows"></tbody>
+          </table>
+          <p class="table-note hidden" id="edge-note"></p>
+        </section>
+
+        <div class="card">
+          <div class="card-head"><h2 data-term="walk-forward">Does it help? The walk-forward test</h2><span class="muted small" id="ml-wf-note"></span></div>
+          <div id="ml-wf"></div>
+        </div>
+
+        <div class="card">
+          <div class="card-head"><h2 data-term="shadow-mode">Do its chances mean anything? Its live opinions</h2><span class="muted small" id="ml-live-sub"></span></div>
+          <div id="ml-live"></div>
+        </div>
+
+        <div class="grid-2 even">
+          <div class="card column">
+            <div class="card-head"><h2>What it learned</h2><span class="muted small" id="ml-model-note"></span></div>
+            <ul class="ml-rules" id="ml-rules"></ul>
+          </div>
+          <div class="card">
+            <div class="card-head"><h2>What it looks at</h2><span class="muted small" id="ml-features-note"></span></div>
+            <ul class="ml-features" id="ml-features"></ul>
+          </div>
+        </div>
+
+        <div class="card flush">
+          <div class="card-head padded"><h2 id="ml-shadow-title">Its opinion on each trade</h2><span class="muted small" id="ml-shadow-note"></span></div>
+          <div class="ml-shadow-summary" id="ml-shadow-summary"></div>
+          <table class="table">
+            <thead><tr><th>Time</th><th>Strategy</th><th>Option</th><th>The model</th><th class="num">Win chance</th>
+              <th class="num" title="The model's expected profit for the trade">Expected</th><th class="num">Result</th></tr></thead>
+            <tbody id="ml-shadow-rows"></tbody>
+          </table>
+          <div class="empty hidden" id="ml-shadow-empty"><div class="empty-title">No opinions yet</div><div id="ml-shadow-empty-note"></div></div>
+        </div>
+      </div>
+    </section>
+
+    <section id="view-data" class="view">
+      <header class="view-head" data-drag>
+        <div class="head-text">
+          <h1>Data &amp; service</h1>
+          <div class="subtitle">The background service that records the market and paper trades</div>
+        </div>
+        <div class="toolbar">
+          <select class="small-select jump" data-jump aria-label="Jump to a section of this page"><option value="">Jump to…</option></select>
+        </div>
+      </header>
+      <div class="view-body">
+        <div class="card">
+          <div class="service-head">
+            <div class="status-mark" id="svc-mark"></div>
+            <div class="service-text">
+              <div class="service-title" id="svc-title"></div>
+              <div class="muted" id="svc-detail"></div>
+            </div>
+            <div class="actions">
+              <button class="button subtle hidden" id="svc-stop">Stop for today</button>
+              <button class="button hidden" id="svc-resume">Resume today</button>
+            </div>
+          </div>
+          <dl id="service" class="facts ruled"></dl>
+        </div>
+        <div class="card hidden" id="track-card">
+          <div class="card-head"><div><h2>Track record</h2>
+            <div class="muted small">Each trading day at a glance: was the market recorded from open to close, here and on the backup recorder, did the evening's work get done, and how good is the day's data</div></div></div>
+          <p class="track-summary" id="track-summary"></p>
+          <div class="track-scroll"><table class="track" id="track"></table></div>
+          <div class="track-legend muted small" aria-hidden="true">
+            <span><i class="track-mark ok"></i>All there</span><span><i class="track-mark warn"></i>Part missing</span><span><i class="track-mark bad"></i>Missing or failed</span><span><i class="track-mark none"></i>No record of it</span>
+          </div>
+        </div>
+        <div class="card flush" id="nightly-card">
+          <div class="card-head padded"><div><h2 data-term="evening-run">The evening run</h2>
+            <div class="muted small">After the close the bot scores the day, picks tomorrow's strategies and does its housekeeping: each step, how long it took, and anything that went wrong</div></div>
+            <div class="card-tools"><button class="link-button muted-link hidden" id="nightly-toggle" aria-expanded="false" aria-controls="nightly-table"></button></div></div>
+          <p class="recon-summary" id="nightly-summary"></p>
+          <div class="run-strip hidden" id="nightly-strip"></div>
+          <table class="table hidden" id="nightly-table">
+            <thead><tr><th>Step</th><th class="num">Took</th><th>What happened</th></tr></thead>
+            <tbody id="nightly-rows"></tbody>
+          </table>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Recorded today</h2><div class="muted small">Everything the bot saved for later testing</div></div>
+          <div class="stats" id="coverage"></div>
+          <ul id="coverage-problems" class="checklist"></ul>
+        </div>
+        <div class="card flush" id="backup-card">
+          <div class="card-head padded"><div><h2 data-term="backup-recorder">Backup recorder</h2>
+            <div class="muted small">A second machine recording the same data; each night your Mac fills its own gaps from it, and its own data always comes first</div></div></div>
+          <p class="recon-summary" id="backup-summary"></p>
+          <p class="recon-summary hidden" id="backup-device"></p>
+          <table class="table hidden" id="backup-table">
+            <thead><tr><th>Day</th><th class="num">Mac</th><th class="num">Backup</th><th class="num" title="The largest difference in SPY's price, minute by minute, where both recorded">Agreement</th><th>Filled from the backup</th></tr></thead>
+            <tbody id="backup-rows"></tbody>
+          </table>
+        </div>
+        <div class="card flush" id="quality-card">
+          <div class="card-head padded"><div><h2 data-term="data-quality">Data quality</h2>
+            <div class="muted small">Each finished day checked for gaps, impossible or jumping prices, and stale option quotes: tuning will rest on these days</div></div></div>
+          <p class="recon-summary" id="quality-summary"></p>
+          <table class="table hidden" id="quality-table">
+            <thead><tr><th>Day</th><th>Grade</th><th class="num" title="Minutes of the session with a SPY quote">SPY</th>
+              <th class="num" title="Minutes when the call and put nearest SPY's price both had a quote in the last 2 minutes">Options near the money</th>
+              <th class="num" title="The session's 5-second candles">Candles</th><th>Found</th></tr></thead>
+            <tbody id="quality-rows"></tbody>
+          </table>
+        </div>
+        <div class="card flush" id="safe-copy-card">
+          <div class="card-head padded"><div><h2 data-term="safe-copy">Safe copy</h2>
+            <div class="muted small">Each night, the data that can't be recorded again is copied off this Mac's disk</div></div></div>
+          <p class="recon-summary" id="safe-copy-summary"></p>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Disk space</h2><div class="muted small" id="storage-total"></div></div>
+          <div class="storage" id="storage"></div>
+        </div>
+        <div class="card">
+          <div class="card-head"><h2>Today's log</h2><div class="muted small">Last 15 lines</div></div>
+          <pre id="log" class="log"></pre>
+        </div>
+        <p class="credits">Charts by <a href="https://www.tradingview.com/" target="_blank" rel="noopener">TradingView</a> Lightweight Charts™, © TradingView, Inc.</p>
+      </div>
+    </section>
+
+    <!-- Glossary -->
+    <section id="view-glossary" class="view">
+      <header class="view-head" data-drag>
+        <div class="head-text">
+          <h1>Glossary</h1>
+          <div class="subtitle" id="glossary-sub">Every term the app uses, in plain words</div>
+        </div>
+        <div class="toolbar">
+          <label class="search">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="glossary-search" placeholder="Find a term" aria-label="Find a term" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+      </header>
+      <div class="view-body">
+        <div id="glossary-list"></div>
+        <div class="empty hidden" id="glossary-empty"><div class="empty-title">No term matches</div><div class="muted">Try part of a word, or clear the search.</div></div>
+      </div>
+    </section>
+
+    <!-- What's new -->
+    <section id="view-changes" class="view">
+      <header class="view-head" data-drag>
+        <div class="head-text">
+          <h1>What's new</h1>
+          <div class="subtitle" id="changes-sub">Every change to the bot, newest first</div>
+        </div>
+        <div class="toolbar">
+          <div class="segmented small" id="changes-filter" role="group" aria-label="Which changes">
+            <button data-filter="all" class="active">Everything</button>
+            <button data-filter="trading" title="Changes to the code that decides trades: results before and after one aren't one run">How it trades</button>
+          </div>
+        </div>
+      </header>
+      <div class="view-body">
+        <div class="card"><p class="changes-lead" id="changes-lead"></p></div>
+        <div id="changes-list"></div>
+      </div>
+    </section>
+
+    <!-- The week on one page, to print or keep as a PDF -->
+    <section id="view-report" class="view">
+      <header class="view-head" data-drag>
+        <div class="head-text">
+          <button class="back" id="report-back">
+            <svg class="icon" viewBox="0 0 24 24"><path d="m15 18-6-6 6-6"/></svg>Performance</button>
+          <div class="title-row"><h1>The week on a page</h1></div>
+        </div>
+        <div class="toolbar">
+          <button class="icon-button" id="report-prev" title="The week before" aria-label="The week before">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+          <span class="muted small" id="report-label"></span>
+          <button class="icon-button" id="report-next" title="The week after" aria-label="The week after">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+          <button class="button" id="report-print">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/></svg>Print or save as PDF</button>
+        </div>
+      </header>
+      <div class="view-body">
+        <article class="report" id="report" aria-live="polite"></article>
+      </div>
+    </section>
+
+    <!-- Messages: everything the bot has told you -->
+    <section id="view-messages" class="view">
+      <header class="view-head" data-drag>
+        <div class="head-text">
+          <h1>Messages</h1>
+          <div class="subtitle" id="messages-sub">Everything the bot has told you, newest first</div>
+        </div>
+        <div class="toolbar">
+          <div class="segmented small" id="messages-filter" role="group" aria-label="Which messages">
+            <button data-filter="all" class="active">Everything</button>
+            <button data-filter="matters" title="Only the ones that asked something of you: alerts and failures, not the day's news">Needed you</button>
+          </div>
+        </div>
+      </header>
+      <div class="view-body">
+        <div class="card"><p class="changes-lead" id="messages-lead"></p></div>
+        <div id="messages-list"></div>
+      </div>
+    </section>
+
+    <!-- Help: what to do when... -->
+    <section id="view-help" class="view">
+      <header class="view-head" data-drag>
+        <div class="head-text">
+          <h1>What to do when…</h1>
+          <div class="subtitle" id="help-sub">Every alert, email and warning the bot can send, and the steps to take</div>
+        </div>
+        <div class="toolbar">
+          <button class="button subtle" id="help-tour" title="Each page of the app in a sentence or two, one after another">Take the tour</button>
+          <label class="search">
+            <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+            <input type="search" id="help-search" placeholder="Find a message" aria-label="Find a message" autocomplete="off" spellcheck="false">
+          </label>
+        </div>
+      </header>
+      <div class="view-body">
+        <div id="help-list"></div>
+        <div class="empty hidden" id="help-empty"><div class="empty-title">Nothing here matches</div><div class="muted">Try a word from the message you got, or clear the search.</div></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="tour hidden" id="tour" role="dialog" aria-labelledby="tour-title" aria-describedby="tour-text">
+    <div class="tour-step" id="tour-step"></div>
+    <div class="tour-title" id="tour-title"></div>
+    <p class="tour-text" id="tour-text" aria-live="polite"></p>
+    <div class="tour-buttons">
+      <button class="button subtle" id="tour-end">End the tour</button>
+      <span class="tour-gap"></span>
+      <button class="button subtle" id="tour-back">Back</button>
+      <button class="button" id="tour-next">Next</button>
+    </div>
+  </div>
+  <div class="toasts" id="toasts" aria-live="polite"></div>
+  <div class="modal hidden" id="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div class="modal-card">
+      <div class="modal-title" id="modal-title"></div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-actions">
+        <button class="button subtle" id="modal-cancel">Cancel</button>
+        <button class="button" id="modal-ok">OK</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal replay-wrap hidden" id="replay" role="dialog" aria-modal="true" aria-labelledby="replay-title">
+    <div class="replay-card" tabindex="-1">
+      <div class="replay-head">
+        <div class="replay-heading">
+          <div class="replay-title" id="replay-title">Trade replay</div>
+          <div class="replay-sub" id="replay-sub"></div>
+        </div>
+        <div class="replay-tools">
+          <div class="replay-nav hidden" id="replay-nav" role="group" aria-label="Step through the trades">
+            <button class="icon-button" id="replay-prev" title="Earlier trade (←)" aria-label="Earlier trade">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
+            <span class="replay-count" id="replay-count"></span>
+            <button class="icon-button" id="replay-next" title="Later trade (→)" aria-label="Later trade">
+              <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg></button>
+          </div>
+          <div class="segmented small" id="replay-view" role="group" aria-label="Show">
+            <button class="active" data-view="pnl">Profit and loss</button>
+            <button data-view="price" id="replay-price-tab">Option price</button>
+          </div>
+          <button class="icon-button" id="replay-close" title="Close (Esc)" aria-label="Close">
+            <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="replay-body" id="replay-body">
+        <div class="tiles five replay-tiles">
+          <div class="tile inset"><div class="tile-label">Result</div><div class="tile-value" id="rp-result">–</div><div class="tile-note" id="rp-result-note"></div></div>
+          <div class="tile inset"><div class="tile-label">Best while open</div><div class="tile-value" id="rp-best">–</div><div class="tile-note" id="rp-best-note"></div></div>
+          <div class="tile inset"><div class="tile-label">Worst while open</div><div class="tile-value" id="rp-worst">–</div><div class="tile-note" id="rp-worst-note"></div></div>
+          <div class="tile inset"><div class="tile-label">Held 15 min longer</div><div class="tile-value" id="rp-later">–</div><div class="tile-note" id="rp-later-note"></div></div>
+          <div class="tile inset"><div class="tile-label">Held to the close</div><div class="tile-value" id="rp-close">–</div><div class="tile-note" id="rp-close-note"></div></div>
+        </div>
+        <div class="replay-legend" id="replay-legend"></div>
+        <div class="replay-chart" id="replay-chart"></div>
+        <div class="replay-pane-label"><span>SPY</span><span class="muted" id="replay-spy-note"></span></div>
+        <div class="replay-spy" id="replay-spy"></div>
+        <table class="table replay-fills">
+          <thead><tr><th>Time</th><th>Order</th><th class="num">Price</th><th class="num">Fees</th></tr></thead>
+          <tbody id="replay-fills"></tbody>
+        </table>
+        <div class="replay-foot">
+          <p class="muted">Closing is valued the way the simulated broker fills: sell at the bid, buy at the ask, less the trade's fees. Nothing here is re-simulated: it's the recorded quotes.</p>
+          <button class="button subtle" id="replay-show">Show on the main chart</button>
+        </div>
+      </div>
+      <div class="replay-message hidden" id="replay-message"></div>
+    </div>
+  </div>
+
+  <div class="palette-wrap hidden" id="palette" role="dialog" aria-modal="true" aria-label="Go to anything">
+    <div class="palette">
+      <label class="palette-search">
+        <svg class="icon" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg>
+        <input id="palette-input" placeholder="Go to a page or strategy, or run a command…" autocomplete="off" spellcheck="false">
+        <kbd>esc</kbd>
+      </label>
+      <div class="palette-list" id="palette-list" role="listbox"></div>
+    </div>
+  </div>
+
+  <div class="modal hidden" id="keys" role="dialog" aria-modal="true" aria-labelledby="keys-title">
+    <div class="modal-card">
+      <div class="modal-title" id="keys-title">Keyboard shortcuts</div>
+      <dl class="keys">
+        <dt><kbd>⌘K</kbd></dt><dd>Go to anything: a page, a strategy, a command</dd>
+        <dt><kbd>⌘1</kbd> – <kbd>⌘8</kbd></dt><dd>Today, Performance, Strategies, Exit lab, Conditions, Machine learning, News, Data</dd>
+        <dt><kbd>⌘9</kbd> <kbd>⌘0</kbd></dt><dd>Glossary, What's new</dd>
+        <dt><kbd>⌘?</kbd></dt><dd>Help: what to do when the bot tells you something</dd>
+        <dt><kbd>⌘R</kbd></dt><dd>Refresh now</dd>
+        <dt><kbd>⌘[</kbd> <kbd>⌘]</kbd> or <kbd>←</kbd> <kbd>→</kbd></dt><dd>Previous or next trading day (Today)</dd>
+        <dt><kbd>⌘F</kbd> or <kbd>/</kbd></dt><dd>Filter strategies</dd>
+        <dt><kbd>←</kbd> <kbd>→</kbd></dt><dd>In a trade replay: the earlier or later trade</dd>
+        <dt><kbd>Esc</kbd></dt><dd>Close a menu or dialog, clear the filter</dd>
+        <dt><kbd>?</kbd></dt><dd>This list</dd>
+      </dl>
+      <div class="modal-actions"><button class="button" id="keys-done">Done</button></div>
+    </div>
+  </div>
+
+  <script src="vendor/lightweight-charts.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

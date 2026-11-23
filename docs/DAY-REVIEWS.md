@@ -1,0 +1,273 @@
+# Day reviews
+
+A look back at a trading day from every side: the market, the forecast, the bot's running, its
+paper trades, live against the backtest, and what else could have been done. The newest day is
+first. Each day's numbers are kept in `data/reviews/DAY.json`, read from what the bot and the
+evening run already saved (none typed by hand).
+
+**How to read "could have done better":** a *like for like* line replays the same recording
+through the same backtest with one thing changed. A *hindsight* line uses something known only at
+the close: it describes the day, it isn't a rule. A review never changes a rule. An idea from one
+day is tested over the years, and on days it hasn't seen, before anything trades it.
+
+## Tuesday, November 17, 2026: a sell-off ahead of Nvidia's results, +$10,781
+
+### The market
+
+SPY opened at $738.39, a little under Monday's close ($740.04), and moved little for half an hour.
+From about 10:00 it fell 1.5% in 84 minutes, to $728.88 by 10:54, with chip shares leading (SMH
+−3.8% in that stretch). It spent the rest of the day sliding in steps, with four bounces of 0.6 to
+0.8%, reached its low at $727.00 around 3:00 PM, and closed at $732.38, down 1.04% on the day.
+- **The story:** AI and chips again. Nvidia reported after the close ("Wall Street falls, Nasdaq down
+  over 1% as caution prevails ahead of Nvidia results"), with headlines about its CEO's resignation
+  and US chip curbs; a Fed member said "four more rate hikes may be needed". Of the session's
+  headlines, 84 were about AI and chips and 55 about earnings, against 3 or fewer for every other
+  theme.
+- **How far it moved:** 1.72% from low to high, 1.34 times the usual. It ran 1.25 times what the
+  same-day straddle at 9:46 had priced: that straddle, bought at the ask for $5.46, sold for $6.97
+  at 3:45, **+$149: a day that paid** (docs/SURPRISE-DAYS.md).
+
+### Why it fell so fast (asked the same evening)
+
+The sharp part wasn't at 10:00: from 10:00 to 10:30 SPY slid $3.40 (0.45%) on ordinary volume. The
+fall came at **10:31:40**, when 92,000 shares were sold in five seconds, ten times the usual, and SPY
+dropped $9 (1.2%) in 23 minutes on three to seven times the volume.
+
+- **No headline at that moment.** Nothing published between 10:25 and 10:35 in any feed the bot
+  reads (the market feeds, CNBC, Investing.com, and the stories tagged with one stock) would move
+  the market: the nearest were CNBC's "Jensen Huang to appear before House panels Dec. 1"
+  (10:22) and stories about software shares sliding (10:37). The bot's sharp-move alert at 10:32
+  found no headline either.
+- **A level gave way.** At 10:31:40 SPY went through three levels within 70 cents: the low before
+  the open ($735.71), the pivot S1 ($735.47) and the put wall ($735, the strike with the most put
+  open interest). It went on through the straddle's expected low ($732.84) and S2 ($730.89).
+- **Dealers were short gamma.** Their net gamma at 9:45 was negative (−627), with SPY under the
+  flip ($742.66): then they hedge by selling as SPY falls, which speeds a fall up.
+- **The ground was ready.** It was the second down day (11/16: −1.88%). Chip shares had been sold
+  since the open (Micron −8%, Dell and Lam Research −7%, Nvidia without its CEO, reporting after
+  the close). From 10:29 to 10:53 everything fell at once: chips first and most (SMH −2.6%, Micron
+  and AMD −4%), Nasdaq −1.7%, small caps, banks and bitcoin (−2.5%), while VIX futures rose 7%
+  and Treasuries, gold and the yen rose: money leaving risk.
+
+On the 36 recorded days, the 20 with dealers short gamma at 9:45 paid 10 times (range 1.41 times
+the usual), the 16 long gamma 5 times (1.03). The years said the same lean (docs/SURPRISE-DAYS.md:
+high gamma at the open goes with fewer paying days) and found it no better than luck at telling a
+paying day. And the strategy that trades such a break, pivot-breakout, made +$374 today and lost
+over 2023-2026 (docs/REPORT-2023-2026.md): most breaks of a level don't run.
+
+### Nothing said it in the morning
+
+| Reading | What it said | What came |
+|---|---|---|
+| The 9:12 forecast | quiet 70%, choppy 17%, trend 13% | a big day |
+| The 9:45 big-day flag | 28%: "usual" | the rest of the day was big |
+| The options at 9:45 | the straddle at 0.57 of its usual | ran 1.25 times it |
+| The night (S&P futures) | −0.25%, its biggest half hour 0.5% | no overnight alert (below 1%) |
+| Volume before the open | 0.69 of usual | |
+
+The 30 futures kept overnight (the first night with all of them) were mostly quiet: the Dow's
+futures fell 0.9% (Home Depot reported before the open), oil rose 1.8%, VIX futures fell 1.9%;
+currencies, Treasuries and bitcoin moved less than on the four nights before. Only five nights are
+kept, so that's a description, not a reading.
+
+### The bot
+
+Awake and on the charger at 8:00 AM; it started at 9:20 and ran the whole day. It went on battery
+at 3:46 PM (91%) and finished. Data graded **good** (candles 5 seconds late, as usual). The evening
+run did all 35 steps in 32 minutes, its first keeping of the 30 futures among them.
+
+### The paper trades
+
+98 of the 137 strategies traded, 161 times, for **+$10,781**; 71 trades won. The spread cost $301
+and fees $219.
+
+| Sorted by | Trades | Won | Result |
+|---|---|---|---|
+| **Puts bought 10:00 to 10:29** | **41** | **40** | **+$11,818** |
+| Every other trade | 120 | 31 | −$1,037 |
+| Puts held to the day's end | 45 | 36 | +$11,704 |
+| Puts that reached a target | 25 | 24 | +$2,750 |
+| Puts stopped out | 34 | 0 | −$2,053 |
+| Calls (all) | 47 | 6 | −$1,794 |
+| Entered 9:30 to 9:59 | 18 | 0 | −$833 |
+| Entered from 11:00 on | 60 | 11 | −$2,232 |
+| Credit spreads | 7 | 3 | −$61 |
+
+**Why it made money, in one line:** when SPY broke under its opening range and VWAP at 10:00, 40
+strategies, most of them trend-followers, bought puts within the next half hour (22 of them by
+10:06), and most of them were set,
+by their chosen exits, to hold with no target until the close. SPY never came back. Everything else
+(the first half hour, the bounces bought with calls, the afternoon's entries) lost a little.
+
+### The lesson from the years: the bot is about 22 straddles
+
+Every day since 10/28 that paid (the straddle at 9:46 worth more at 3:45) was green for the bot,
+and every day that didn't was red: 15 of 15. So the years were asked the same, over 963 days at
+real option prices (2023-01-03 to 2026-11-13, the 116 replayable strategies at the exits they
+trade now, docs/REPORT-2023-2026.md's replay):
+
+- The bot was green on **81% of the days that paid** and **8% of the rest**, in every year (agreeing
+  85 to 92% of days).
+- Day by day, its result moved with one straddle bought at 9:46 and sold at 3:45 (correlation
+  0.82) as if it held **22 of them**. What's left over is **−$12 a day, give or take $123**: nothing.
+  22 straddles would have lost $162,000 over those days; the bot lost $174,000.
+- On the 15 live days the bot did better than 22 straddles by $2,700 a day (give or take $1,100),
+  most of it on the days SPY went one way (10/30, 11/2, 11/9, today). 15 days are too few to say
+  that's more than luck, and the years show nothing of the kind.
+
+**What it says:** "why did today make money?" has the same answer as on every green day: SPY went
+further than its options had priced, early and one way, and the trend-followers held on. The
+choice among strategies changes little; the kind of day decides. So the one question that would
+change the result is the one the research keeps asking: telling a paying day early. Today none of
+the readings did: they all said quiet.
+
+### Live against the backtest
+
+Live made $2,482 more than the backtest (+$10,780 against +$8,298; 136 trades matched, $167
+apart). Most of it is one minute: ten strategies (orb-5, orb-30, orb-30-day, orb-htf and six
+combos) bought the 737 put at 10:06:05 live and didn't in the backtest, and those puts were held to
+the close.
+
+**The cause (found 2026-11-20): one second, the backtest's on purpose.** The backtest saw the same
+setup and sent the same order (orb-30: the 737 put, limit $2.35); it never filled. Live, the 10:05
+candle reached the bot at about 10:06:05, its order could fill from about 10:06:05.3, and the
+put's next quote came at 10:06:05.43 at $2.32 / $2.33: filled. The backtest assumes a candle comes
+a second later than that (`LIVE_BAR_DELAY`, 6 seconds, so it never acts sooner than the live bot
+could), so its order could fill only from 10:06:06.25, and an order fills only on a quote that
+comes after that. The feed sends an option's quote about every 1.5 seconds (the recorder keeps
+every one), and the next, at 10:06:07, asked $2.38; SPY kept falling, and the order lapsed after
+its 10 seconds. The same as trend-day-rider on 11/9 (below).
+
+It cuts both ways: over the 29 days that can be compared (to 2026-11-20, that day's session
+unfinished), live made $2,141 less than the backtest, about $74 a day, with 390 entries only live
+(nearly all at 5 or 6 seconds past the minute) and 311 only in the backtest (at 6 to 8). A quick
+move after a candle helps live when the trade then works (11/5, 11/17) and hurts when it doesn't
+(11/19). The backtest isn't kinder or harsher overall, so the one-second margin stays as it is.
+
+## Monday, November 9, 2026: an up-trend day, +$9,842
+
+### The market
+
+SPY made its low in the first minute (9:30 AM, $741.02). It climbed nearly all day to $755.42 at
+3:15 PM and closed at $753.00, up 1.47% from the open. It bounced back from last week's AI
+sell-off. Nvidia slid at the open on news of a probe of its CEO, and the rest of the market rose
+anyway.
+- **How far it moved:** 1.94% from low to high, more than on 94% of days since 2023.
+- **A trend day:** by the rule in docs/TREND-DAYS.md (written down before), today was an
+  up-trend day. SPY opened at 7% of the way up the day's range and closed at 83%. The range,
+  $14.39, beat the 14-day average of $9.82. These figures come from Alpaca's minute candles.
+
+### The morning forecast (9:12 AM)
+
+| | Forecast | What came |
+|---|---|---|
+| Kind of day | quiet 30%, choppy 50%, trend 21% | a trend day |
+| Direction | up, 63% | up |
+| Range | $12.28 | $14.39 |
+
+The size and the direction were right; the kind of day wasn't. In the forecast's own past, the
+days it gave a 20 to 40% chance of a trend turned out to be trend days 19% of the time.
+
+### The bot
+
+- **Awake and running:** the Mac was awake and on the charger at 8:00 AM. The bot started at
+  9:20, ran the whole day, and logged no errors.
+- **The charger:** it came off at 2:33 PM. The battery was at 100%, the alert went out, and the
+  bot finished the day on battery.
+- **Following SPY's price:** on the recorder's first day of following SPY to new strikes, it added
+  22 options (strikes $757 to $767) at 12:09 PM, as SPY passed $752.
+- **The data:** graded **good**. SPY's quotes and the near-the-money options were complete, and
+  candles came 5 seconds late, as on every recent day.
+- **The evening run:** 32 steps, all done, in 97 minutes. It was longer than usual because the
+  morning's code change meant every past day was scored again.
+
+### The paper trades
+
+78 of the 122 strategies traded, 143 times in all, for **+$9,842**; 63 trades won. Priced at the
+midpoint between bid and ask, the same trades made +$10,227. The difference went on the
+spread ($195) and fees ($190).
+
+| Sorted by | Trades | Won | Result |
+|---|---|---|---|
+| Calls (bets on up) | 97 | 49 | +$10,533 |
+| Puts (bets on down) | 40 | 11 | −$638 |
+| Credit spreads | 6 | 3 | −$53 |
+| Held to the day's end | 39 | 37 | +$10,832 |
+| Reached the target | 21 | 20 | +$879 |
+| Stopped out | 75 | 1 | −$2,037 |
+| Entered 9:30 AM to noon | 95 | 53 | +$9,839 |
+| Entered from noon on | 48 | 10 | +$4 |
+| Held over an hour | 47 | 40 | +$11,233 |
+| Held under an hour | 96 | 23 | −$1,391 |
+| Exit chosen from its past: no target | 76 | 38 | +$9,784 |
+| Exit chosen from its past: 1:1 | 27 | 10 | −$233 |
+| Own exits, 2:1, 3:1 | 40 | 15 | +$292 |
+
+A few strategies to watch:
+- **The 24 trend-day winners** (TREND-DAYS.md): 17 of them traded, 23 trades, +$4,103.
+  That's $178 a trade, against $48 a trade for the rest.
+- **TradingView ports:** rolling-profile made +$312. The DeMARK, sr-bounce and sr-break ports
+  lost a little; Wyckoff didn't trade.
+- **Dean's Strategy:** +$196.
+
+### Live against the backtest
+
+The nightly backtest replays the same recording through the same code. It matched 137 of the
+141 trades it could compare. On those matched trades, live came out $15 worse in all.
+
+The biggest difference was **trend-day-rider**: +$318 live, no trade in the backtest. Live, its
+10:30 candle arrived at 10:30:05, and the order filled at the $1.76 ask. The backtest assumes
+candles arrive a second later, on purpose, so it never flatters. By then the ask was $1.79,
+above its $1.78 limit, and the order went unfilled.
+
+### The event cards and the machine learning
+
+- **The event cards:** three today, and one leaned right.
+  - 9:35 AM jump, no headline: leaned wrong.
+  - 10:00 AM wholesale inventories: leaned right.
+  - 2:39 PM jump, tagged inflation: leaned wrong.
+
+  One in three, as their history said: on past days a card's lean was a coin flip.
+- **The machine-learning filter** (recipe 3): it gave every trade about the same chance, so it
+  took them all. It can't tell better trades from worse yet.
+
+### Could we have done better?
+
+**Like for like.** The same recording, through the same backtest:
+- **The strategies' own exits instead of the chosen ones:** 262 trades, +$3,164, against
+  +$9,644 for the chosen exits. The chosen exits mostly hold to the close, and today that made
+  $6,480 more.
+- **Since the chosen exits began (10/28):** the four days SPY moved more than on 85% of days made
+  +$79,196. The five other days lost $25,461. Today was one of the four.
+
+**Hindsight** (known only at the close):
+- **Every option trade held to 3:45 PM, no stop:** +$13,222 instead of +$9,895.
+  - The stops cost $3,195.
+  - Calls that were stopped out would have made +$5,247 held.
+  - Puts that were stopped out would have lost $4,080.
+
+  On ordinary days, wider stops or none lose more (the 11/5 cut-losses test; the 10/29 search of
+  1,476 settings).
+- **Calls only:** +$10,533. The puts bet against the day's trend. Trading only with the 30-minute
+  trend was among the settings searched on 10/29, and it didn't pay over the years.
+- **Mornings only:** +$9,839 on 95 trades; the afternoon broke even. Over the years, no half hour
+  of the day pays after costs (11/4).
+- **Only the trend-day winners:** +$4,103 on 23 trades. But each of them lost more on the other
+  days than it made on trend days, and a trend day can't be told early yet. Today the forecast
+  gave a trend 21%, and the 11:00 AM rule spots 44 of 159 trend days.
+
+**What it says:** today was the kind of day the bot's present setup is made for. SPY went far
+one way, and the strategies that followed it held to the close. Each "better" above is the trend
+day itself, seen from the close. Each has been tried over the years, and each lost on the other
+days. What would help is knowing such a day early: that's the open question in
+docs/DAY-TYPES.md.
+
+**The forward test's six, on this day** (replayed; their test counts from 11/10):
+exhaustion-9-pairs-day +$192 and rolling-profile-pairs-day +$278. The other four didn't trade.
+
+### Already in the statistics
+
+The evening run added today to the scoreboard, the report card and picks, the minute history and
+its trend-day sorting, the real-price replay, the cost ideas, the machine learning's records, the
+event cards' record, and the forecast's training. This review adds the record
+`data/reviews/2026-11-09.json`.

@@ -1,0 +1,76 @@
+[project]
+name = "spy0dte"
+version = "0.1.0"
+description = "Automated scalping bot for 0DTE SPY options: backtest, paper trade, then live."
+readme = "README.md"
+authors = [
+    { name = "Dean Terrizzi", email = "11674389+DeanTerrizzi@users.noreply.github.com" }
+]
+requires-python = ">=3.12"
+dependencies = [
+    "fastapi>=0.141.1",
+    "pywebview>=6.2.1",
+    "scikit-learn>=1.9.1",
+    "tastytrade>=13.2.3",
+    "uvicorn[standard]>=0.54.0",
+]
+
+[build-system]
+requires = ["uv_build>=0.12.19,<0.13.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "httpx>=0.28.1",
+    "ipykernel>=7.3.0",
+    "pytest>=9.1.1",
+    "ruff>=0.16.9",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+[project.scripts]
+spy0dte-record = "spy0dte.recorder:main"
+spy0dte-backtest = "spy0dte.backtest:main"
+spy0dte-compare = "spy0dte.backtest:compare_main"
+spy0dte-synth = "spy0dte.synthetic:main"
+spy0dte-paper = "spy0dte.paper:main"
+spy0dte-daily = "spy0dte.daily:main"
+spy0dte-report = "spy0dte.report:main"
+spy0dte-learn = "spy0dte.ml:main"
+spy0dte-hours = "spy0dte.timeofday:main"
+spy0dte-events = "spy0dte.news:main"
+spy0dte-headlines = "spy0dte.headlines:main"
+spy0dte-briefing = "spy0dte.overnight:main"
+spy0dte-moves = "spy0dte.moves:main"
+spy0dte-scoreboard = "spy0dte.scoreboard:main"
+spy0dte-research = "spy0dte.research:main"
+spy0dte-history = "spy0dte.history:main"
+spy0dte-fresh-years = "spy0dte.fresh_years:main"
+spy0dte-winners = "spy0dte.winners:main"
+spy0dte-premium = "spy0dte.premium:main"
+spy0dte-edge = "spy0dte.edge:main"
+spy0dte-pick = "spy0dte.picker:main"
+spy0dte-report-card = "spy0dte.report_card:main"
+spy0dte-conditions = "spy0dte.conditions:main"
+spy0dte-reconcile = "spy0dte.reconcile:main"
+spy0dte-portfolio = "spy0dte.portfolio:main"
+spy0dte-weekly = "spy0dte.weekly:main"
+spy0dte-backup = "spy0dte.backup:main"
+spy0dte-safe-copy = "spy0dte.safe_copy:main"
+spy0dte-ready = "spy0dte.readiness:main"
+spy0dte-overlap = "spy0dte.overlap:main"
+spy0dte-nightly = "spy0dte.nightly:main"
+spy0dte-changes = "spy0dte.changes:main"
+spy0dte-menubar = "spy0dte.app.menubar:main"
+spy0dte-quality = "spy0dte.quality:main"
+spy0dte-costs = "spy0dte.costs:main"
+spy0dte-app = "spy0dte.app:main"
+spy0dte-public = "spy0dte.public_copy:main"

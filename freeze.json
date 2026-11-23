@@ -1,0 +1,6 @@
+{
+ "since": "2026-10-01",
+ "until": "2026-10-14",
+ "code": "dc996ea64ce0",
+ "why": "So the recorded days stay comparable until the mid-October review: a change to the trading code rescores every past day and makes that day's live results no match for its backtest."
+}

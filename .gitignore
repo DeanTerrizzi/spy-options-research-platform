@@ -1,0 +1,29 @@
+# Python-generated files
+__pycache__/
+*.py[oc]
+build/
+dist/
+wheels/
+*.egg-info
+
+# Virtual environments
+.venv
+
+# Secrets: API keys and account credentials never go in git
+.env
+*.env
+
+# Market data is large and licensed; keep it out of git
+data/
+*.parquet
+*.dbn
+*.dbn.zst
+
+# Notebooks and OS clutter
+.ipynb_checkpoints/
+.DS_Store
+
+# Credential notes saved as text files
+*OAuth*.txt
+*oauth*.txt
+*secret*.txt

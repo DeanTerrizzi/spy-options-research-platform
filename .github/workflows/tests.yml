@@ -1,0 +1,37 @@
+# Runs the checks on GitHub's own machine every time code is pushed, from a clean copy:
+# a commit that breaks something gets a red cross next to it (and an email) instead of
+# being found out days later. A green tick means the formatting, the lint and every test
+# passed on Linux, with nothing but what's in the repository.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# A newer push makes an older run pointless.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  tests:
+    # A named version, not "latest": that label moves to a new Ubuntu on GitHub's own date
+    # (to 26 on Oct 19, 2026), and the machine the tests run on should change when we choose.
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v7
+      - name: Install uv (it installs the Python the project asks for)
+        uses: astral-sh/setup-uv@v10.2.0
+      - name: Install exactly what uv.lock says
+        run: uv sync --locked
+      - name: Formatting and lint
+        run: |
+          uv run ruff format --check .
+          uv run ruff check .
+      - name: Tests
+        run: uv run pytest -q
