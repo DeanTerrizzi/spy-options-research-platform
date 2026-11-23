@@ -963,6 +963,19 @@ out quiet days' trades (a day-level effect the big-day flag's forward test judge
 it kept about broke even; the after-a-loss rules are biased both ways, as once_a_day.py found.
 It only measures.
 
+## Sitting out a day
+
+`sit_out.py` (2026-11-23, the owner, after a +4.9% gap and a choppy session lost $7,728: "red
+flags from the past" to sit days out; docs/SIT-OUT.md). Described first on the days since 2016:
+a gap's size says nothing about how straight the session runs (rank correlation 0.06), and the
+strategies did better after big gaps. Straightness from 9:45 to 3:45 decides the bot's day
+(choppiest fifth 1% green, straightest 91%). The morning forecast's "choppy" lean went with
+better days. Its rule, fixed before it ran: no new entries from 10:46 on days the 10:30 trend
+chance (the live facts, walk-forward) is in the lowest fifth of the 250 forecasts before. It's
+judged against leaving out as many random days' late trades. On 2023-2024 it wasn't ahead of
+chance (p 0.096), so the check wasn't run and 2025-2026 stay unspent for it (`TRIED` counts the
+18 looked at). It only measures. A new sit-out rule is judged on days to come.
+
 ## Big and ordinary days
 
 `day_kinds.py` (2026-11-14, the owner: a tab "that keeps growing as time goes on" separating the

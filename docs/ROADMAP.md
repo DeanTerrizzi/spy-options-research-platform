@@ -175,6 +175,11 @@ Each one written down before looking, judged walk-forward, confirmed on years no
    2026-11-16 and records their options; the test of trading on it (docs/STOCK-NEWS.md, written
    first) is downloading ThetaData's prices of those stocks' options since 2020 before the
    subscription ends, then explores 2023-2024.
+10. Days to sit out (2026-11-23, the owner, after a 4.9% gap and a choppy day lost $7,728;
+    docs/SIT-OUT.md). A big gap doesn't foretell a choppy day. How straight the session runs
+    decides the bot's day, and nothing tried tells it ahead. A 10:30 rule (sit out the rest of a
+    day with little chance of a trend) wasn't ahead of chance on 2023-2024, so it wasn't checked.
+    Sitting out days the 9:45 flag calls quiet is the forward test that remains.
 
 ## Step 4: real money, carefully (only once the bar is met)
 

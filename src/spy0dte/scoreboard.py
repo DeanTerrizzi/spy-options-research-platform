@@ -46,7 +46,7 @@ NOT_TRADING = {
     "picker.py", "portfolio.py", "premium.py", "public_copy.py",
     "quality.py", "readiness.py", "reconcile.py", "report.py", "report_card.py", "research.py",
     "real_prices.py", "reward_risk.py",
-    "safe_copy.py", "shares_desk.py", "swing.py", "swing_picks.py", "thetadata.py",
+    "safe_copy.py", "shares_desk.py", "sit_out.py", "swing.py", "swing_picks.py", "thetadata.py",
     "scoreboard.py", "synthetic.py", "the_one.py", "timeofday.py", "weekly.py", "winners.py",
 }  # fmt: skip
 
