@@ -70,3 +70,40 @@ bot trades on this study alone.
 Whether the strategies' own trades do better when a pattern agrees with them. The real-price
 replay keeps each trade's result, not whether it was a call or a put, so this needs the entries'
 directions first. It's a later round with its own plan.
+
+## Explored (2026-11-23)
+
+Of the 143 tests, 18 were finalists on the exploring years (p under 0.05 / 143):
+
+- **Five tell their own timeframe's next bar, all at 1 and 5 minutes, and all the same way:**
+  after closes in a row, a new 20-bar low or RSI under 30, the next bar leans back. A 1-minute
+  down streak was followed by +0.0012% on average. That's under a cent on SPY, and part of it is
+  the bid and ask taking turns at the minute's last trade. Nothing on an hour, a day, a week or a
+  month told the next bar.
+- **Thirteen tell how big the session runs, none how straight.** The day before matters most. The
+  sessions after these days ran smaller, as logged ranges against the usual:
+  - after an NR7 day: −0.22;
+  - after three or more higher closes: −0.20;
+  - after a close at the highest of 20 days: −0.24;
+  - after an up trend: −0.13.
+
+  The sessions after these days ran bigger:
+  - after three or more lower closes: +0.45;
+  - after a close at the lowest of 20 days: +0.58;
+  - after RSI under 30: +0.85.
+
+  Some weekly and monthly patterns came out too.
+- **None of the 33 patterns known before the open told how straight the session runs.** That's
+  the one that decides the bot's day.
+
+**Made stricter after the explore**, which the rules allow only that way:
+- **The flaw.** The plan counted each session alone. But a session's size is like its
+  neighbors', and a week's or month's pattern covers every session in it, so that count
+  understates the doubt.
+- **The fix.** A question-2 finalist must also pass with each month's sessions counted together,
+  at the same bar.
+- **Too few to judge.** Any comparison with fewer than 10 separate clusters on either side counts
+  as too few.
+
+With that count, five finalists stay under the bar on the exploring years: all the day-before
+patterns above except RSI under 30 (too few months) and the up trend.

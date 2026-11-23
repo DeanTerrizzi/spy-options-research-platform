@@ -1,0 +1,272 @@
+"""Patterns on every timeframe, judged (docs/TIMEFRAMES.md, its plan written first; 2026-11-23, the
+owner: "research on every single time frame ... from 1 minute charts to monthly charts and yearly
+charts").
+
+The Every timeframe card's eleven patterns (`timeframes.flags_of`), two questions, 143 tests:
+1. Does a pattern tell its own timeframe's next bar? The next bar's change after a flagged bar
+   against after any other: 1, 5 and 15 minutes, an hour and a day from SPY's minutes since 2016
+   (an intraday bar's next in the same session; a session's bars one cluster), weeks and months
+   from the S&P 500's closes since 1975.
+2. Does a pattern on the last finished day, week or month before a session tell how big (its
+   range from 9:45 to 3:45 against the 20 sessions before, logged) or how straight (its net move
+   over the distance travelled minute by minute) the session runs?
+
+Each test explores on the earlier years (`EXPLORE`) and, only if its p is under 0.05 / `TRIED`
+there, is checked once on the later ones (`--check`, refused once run): a pass needs the same
+bar and the same sign. Made stricter after the explore (2026-11-23, said in docs/TIMEFRAMES.md):
+a session's size is like its neighbors', and a week's or month's pattern covers all its
+sessions, so question 2 must also pass with a month's sessions counted together (`strict_p`).
+It only measures: nothing trades on it.
+
+    uv run python -m spy0dte.timeframe_study --explore | --check
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+from datetime import date
+from pathlib import Path
+
+import numpy as np
+import pandas as pd
+
+from spy0dte import timeframes as tf
+
+TRIED = 143
+ALPHA = 0.05
+OWN_FRAMES = ("1m", "5m", "15m", "1h", "day", "week", "month")
+BEFORE_FRAMES = ("day", "week", "month")
+TARGETS = ("size", "straightness")
+SPY_EXPLORE = (date(2016, 1, 1), date(2020, 12, 31))
+SPY_CHECK = (date(2021, 1, 1), date(2026, 11, 20))
+SPX_EXPLORE = (date(1975, 1, 1), date(2000, 12, 31))
+SPX_CHECK = (date(2001, 1, 1), date(2026, 11, 20))
+WINDOW = (15, 375)  # minutes after 9:30: 9:45 to 3:45
+USUAL_OF = 20
+MIN_CLUSTERS = 10  # fewer separate clusters on either side: too few to judge
+FOLDER = Path("research") / "timeframe-study"
+EXPLORE_FILE = FOLDER / "explore.json"
+CHECK_FILE = FOLDER / "check.json"
+
+
+def compare(values: np.ndarray, flagged: np.ndarray, cluster: np.ndarray) -> dict:
+    """Flagged against the rest: the difference of means, its standard error with each cluster's
+    values counted together, and the two-sided p."""
+    ok = ~np.isnan(values)
+    v, f, c = values[ok], flagged[ok], pd.factorize(cluster[ok])[0]
+    out = {"n_flagged": int(f.sum()), "n_other": int((~f).sum())}
+    if out["n_flagged"] < 2 or out["n_other"] < 2:
+        return out | {"p": 1.0}
+    means, variances = [], []
+    for group in (f, ~f):
+        sums = np.bincount(c[group], weights=v[group], minlength=c.max() + 1)
+        counts = np.bincount(c[group], minlength=c.max() + 1)
+        clusters = int((counts > 0).sum())
+        if clusters < MIN_CLUSTERS:  # a spread from a handful of clusters says nothing
+            return out | {"p": 1.0, "clusters": clusters}
+        m = sums.sum() / counts.sum()
+        means.append(m)
+        spread = ((sums - m * counts) ** 2).sum() / counts.sum() ** 2
+        variances.append(float(spread) * clusters / (clusters - 1))
+    d = means[0] - means[1]
+    se = math.sqrt(variances[0] + variances[1])
+    z = d / se if se else 0.0
+    return out | {
+        "flagged_mean": round(float(means[0]), 5),
+        "other_mean": round(float(means[1]), 5),
+        "difference": round(float(d), 5),
+        "z": round(z, 3),
+        "p": float(math.erfc(abs(z) / math.sqrt(2))),
+    }
+
+
+# --- the bars ---
+
+
+def _spy(data_dir: Path) -> tuple[dict[str, pd.DataFrame], pd.DataFrame]:
+    """SPY's intraday bars by timeframe (with each one's session) and its sessions (OHLC, and
+    the 9:45-to-3:45 size and straightness)."""
+    frames: dict[str, list] = {k: [] for k in tf.INTRADAY}
+    sessions = []
+    for path in tf._minute_files(data_dir):
+        m = tf._session_minutes(path)
+        if m is None:
+            continue
+        day = path.stem
+        win = m[(m["minute"] >= WINDOW[0]) & (m["minute"] <= WINDOW[1])]
+        whole = len(win) and win["minute"].iloc[-1] >= WINDOW[1] - 1
+        path_len = win["close"].diff().abs().sum() if whole else np.nan
+        sessions.append({
+            "day": day, "open": m.open.iloc[0], "high": m.high.max(), "low": m.low.min(),
+            "close": m.close.iloc[-1],
+            "range": (win.high.max() - win.low.min()) / m.open.iloc[0] if whole else np.nan,
+            "straightness": abs(win.close.iloc[-1] - win.close.iloc[0]) / path_len
+            if whole and path_len else np.nan,
+        })  # fmt: skip
+        for key, size in tf.INTRADAY.items():
+            bars = tf.intraday_bars(m, size)
+            bars["day"] = day
+            frames[key].append(bars)
+    days = pd.DataFrame(sessions)
+    usual = days["range"].shift(1).rolling(USUAL_OF, min_periods=USUAL_OF // 2).median()
+    days["size"] = np.log(days["range"] / usual)
+    return {k: pd.concat(v, ignore_index=True) for k, v in frames.items()}, days
+
+
+def _flags(bars: pd.DataFrame) -> dict[str, np.ndarray]:
+    return tf.flags_of(*(bars[k].to_numpy(dtype=float) for k in ("open", "high", "low", "close")))
+
+
+def _in(days: pd.Series, span: tuple[date, date]) -> np.ndarray:
+    d = pd.to_datetime(days).dt.date
+    return ((d >= span[0]) & (d <= span[1])).to_numpy()
+
+
+def _own(bars: pd.DataFrame, cluster: np.ndarray, grouped: bool) -> tuple[dict, np.ndarray]:
+    c = bars["close"].to_numpy(dtype=float)
+    change = tf._next_change(c, cluster if grouped else None)
+    return _flags(bars), change
+
+
+def tests(data_dir: Path, years: str) -> list[dict]:
+    """Every test of the plan on its explore ("explore") or check ("check") years."""
+    out = []
+    intraday, days = _spy(data_dir)
+    spy_span = SPY_EXPLORE if years == "explore" else SPY_CHECK
+    spx_span = SPX_EXPLORE if years == "explore" else SPX_CHECK
+    # 1. a pattern and its own timeframe's next bar
+    for key in tf.INTRADAY:
+        bars = intraday[key]
+        group = pd.factorize(bars["day"])[0]
+        flags, change = _own(bars, group, grouped=True)
+        inside = _in(bars["day"], spy_span)
+        for name, flag in flags.items():
+            out.append({"question": "own", "frame": key, "pattern": name, "target": "next bar"}
+                       | compare(change[inside], flag[inside], group[inside]))  # fmt: skip
+    flags, change = _own(days, np.arange(len(days)), grouped=False)
+    inside = _in(days["day"], spy_span)
+    for name, flag in flags.items():
+        test = {"question": "own", "frame": "day", "pattern": name, "target": "next bar"}
+        out.append(test | compare(change[inside], flag[inside], np.arange(inside.sum())))
+    spx_days, spx = tf.spx_closes(data_dir)
+    for key in ("week", "month"):
+        bars = tf.period_bars(spx_days, spx, key).iloc[:-1]
+        flags, change = _own(bars, np.arange(len(bars)), grouped=False)
+        inside = _in(bars["last"], spx_span)
+        for name, flag in flags.items():
+            alone = np.arange(inside.sum())
+            test = {"question": "own", "frame": key, "pattern": name, "target": "next bar"}
+            out.append(test | compare(change[inside], flag[inside], alone))
+    # 2. a pattern known before the open and the session after it
+    known = before_the_open(days)
+    inside = _in(days["day"], spy_span)
+    months = days["day"].str[:7].to_numpy()[inside]
+    for key, flags in known.items():
+        for name, flag in flags.items():
+            for target in TARGETS:
+                values = days[target].to_numpy(dtype=float)
+                test = {"question": "before", "frame": key, "pattern": name, "target": target}
+                test |= compare(values[inside], flag[inside], np.arange(inside.sum()))
+                # stricter (added after the explore, 2026-11-23): a session's size is like its
+                # neighbors', and a week's or month's pattern covers all its sessions, so the
+                # sessions of one month counted together as well
+                test["strict_p"] = round(compare(values[inside], flag[inside], months)["p"], 6)
+                out.append(test)
+    for t in out:
+        t["p"] = round(t["p"], 6)
+        t["finalist"] = t["p"] < ALPHA / TRIED
+    return out
+
+
+def before_the_open(days: pd.DataFrame) -> dict[str, dict[str, np.ndarray]]:
+    """Each session's patterns known before its open: the day before's, and the last finished
+    week's and month's (from SPY's own closes)."""
+    out = {}
+    daily = _flags(days)
+    out["day"] = {k: np.concatenate([[False], v[:-1]]) for k, v in daily.items()}
+    when = [date.fromisoformat(d) for d in days["day"]]
+    closes = days["close"].to_numpy(dtype=float)
+    for key in ("week", "month"):
+        bars = tf.period_bars(when, closes, key)
+        flags = _flags(bars)
+        period = tf.PERIOD_KEY[key]
+        index = {period(b): i for i, b in enumerate(bars["last"])}
+        out[key] = {}
+        for name, flag in flags.items():
+            # the session's own period is still going: the one before it is the last finished
+            out[key][name] = np.array([index[period(d)] > 0 and bool(flag[index[period(d)] - 1])
+                                       for d in when])  # fmt: skip
+    return out
+
+
+def explore(data_dir: Path) -> dict:
+    found = tests(data_dir, "explore")
+    result = {"tried": TRIED, "bar": ALPHA / TRIED, "tests": found,
+              "finalists": [t for t in found if t["finalist"]]}  # fmt: skip
+    path = data_dir / EXPLORE_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(result, indent=1))
+    return result
+
+
+def _key(t: dict) -> tuple:
+    return t["question"], t["frame"], t["pattern"], t["target"]
+
+
+def check(data_dir: Path) -> dict:
+    """The finalists, once, on the checking years: the same bar and the same sign."""
+    path = data_dir / CHECK_FILE
+    if path.exists():
+        raise SystemExit(f"The check has run already ({path}): it's never run again.")
+    explored = json.loads((data_dir / EXPLORE_FILE).read_text())
+    finalists = {_key(t): t for t in explored["finalists"]}
+    checked = []
+    if finalists:
+        for t in tests(data_dir, "check"):
+            if (was := finalists.get(_key(t))) is None:
+                continue
+            same = np.sign(t.get("difference", 0)) == np.sign(was["difference"])
+            strict = t.get("strict_p", 0.0) < ALPHA / TRIED
+            checked.append(t | {"explored": was, "passed": bool(t["finalist"] and same and strict)})
+    result = {"tried": TRIED, "bar": ALPHA / TRIED, "checked": checked,
+              "passed": [c for c in checked if c["passed"]]}  # fmt: skip
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps(result, indent=1))
+    return result
+
+
+def words(result: dict) -> str:
+    lines = []
+    if "tests" in result:
+        lines.append(f"{len(result['tests'])} tests, {len(result['finalists'])} under "
+                     f"{result['bar']:.6f}:")  # fmt: skip
+        for t in sorted(result["tests"], key=lambda t: t["p"])[:25]:
+            lines.append(
+                f"  {t['question']:<6} {t['frame']:<5} {t['pattern']:<11} {t['target']:<12} "
+                f"flagged {t['n_flagged']:>8,} diff {t.get('difference', 0):+.5f} "
+                f"z {t.get('z', 0):+.2f} p {t['p']:.2g}"
+                + (f" strict {t['strict_p']:.2g}" if "strict_p" in t else "")
+                + ("  FINALIST" if t["finalist"] else "")
+            )
+    if "checked" in result:
+        lines.append(f"{len(result['checked'])} checked, {len(result['passed'])} passed.")
+        for t in result["checked"]:
+            strict = f" strict {t['strict_p']:.2g}" if "strict_p" in t else ""
+            lines.append(f"  {_key(t)}: diff {t.get('difference', 0):+.5f} p {t['p']:.2g}{strict} "
+                         f"{'passed' if t['passed'] else 'failed'}")  # fmt: skip
+    return "\n".join(lines)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description="Patterns on every timeframe, judged.")
+    parser.add_argument("--explore", action="store_true")
+    parser.add_argument("--check", action="store_true")
+    parser.add_argument("--data", type=Path, default=Path("data"))
+    args = parser.parse_args()
+    print(words(check(args.data) if args.check else explore(args.data)))
+
+
+if __name__ == "__main__":
+    main()
