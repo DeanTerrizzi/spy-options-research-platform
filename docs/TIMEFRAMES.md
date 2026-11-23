@@ -143,3 +143,34 @@ and its straightness: the evening step "keep the day-before patterns' forward re
 (`timeframe_study.forward`). It's judged once, at its 250th session (about November 2027). A
 pattern holds if it's under 0.05 / 6 both ways of counting and leans the same way. This rule was
 written after the check, before any of its days.
+
+## Round 2: a pattern that agrees with a trade (plan, written 2026-11-23 before its numbers)
+
+At the owner's "sure", after round 1: do the strategies' trades go better when a timeframe's
+pattern points the same way as the trade?
+
+**The trades.** Every entry the minute history keeps since 2023 (`data/history/learn/`): its
+direction, the moment its candle closed, and how far SPY went its way by the strategy's own exit,
+in dollars (`move`). SPY's dollars, not an option's price: an option near the money moves about
+half as many dollars a share, so a difference of $0.10 of SPY is about $5 a contract. Both sides
+of each comparison pay the same costs, so they cancel out of it.
+
+**The patterns.** The four of the eleven that point a way, each as a pair: up or down trend,
+three or more closes up or down, a 20-bar high or low, and RSI 70 or over, or 30 or under. They're
+read on seven timeframes as they stood when the trade's candle closed:
+- 1, 5 and 15 minutes and an hour: the last bar finished by then;
+- a day: the day before;
+- a week or a month: the last one finished, from SPY's own closes.
+
+**The test.** For each pair and timeframe, compare the trades the pattern agrees with against
+those it opposes, by the average of `move`:
+- *agrees*: a call with the up side, or a put with the down side;
+- *opposes*: a call with the down side, or a put with the up side.
+
+The same day's trades are counted together, and for weeks and months the same month's. Either way
+round counts: following the pattern or fading it. That's 4 pairs × 7 timeframes = 28 tests.
+
+**Explore, then check once.** Explore on 2023-2024. A finalist has p under 0.05 / 28 there. The
+check runs once, on 2025 to 2026-11-20, at the same bar and the same way round, with fewer than 10
+clusters a side too few. Those years have been used to judge the strategies themselves, so a pass
+is evidence, then a forward record. Nothing changes how the bot trades on this alone.
