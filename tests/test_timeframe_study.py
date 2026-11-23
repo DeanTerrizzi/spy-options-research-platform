@@ -1,3 +1,4 @@
+import json
 from datetime import date
 
 import numpy as np
@@ -56,3 +57,21 @@ def test_the_years_are_split_by_date():
     inside = ts._in(pd.Series(["2020-12-31", "2021-01-04"]), ts.SPY_EXPLORE)
     assert inside.tolist() == [True, False] and ts.SPY_CHECK[0] == date(2021, 1, 1)
     assert ts.TRIED == 77 + 66
+
+
+def test_the_forward_record_is_judged_once_on_the_patterns_that_passed(tmp_path):
+    assert ts.forward(tmp_path) == "nothing passed to follow"
+    rng = np.random.default_rng(3)
+    rows = []
+    for k in range(300):
+        day = f"2027-{1 + k // 25:02d}-{1 + k % 25:02d}"
+        flagged = k % 3 == 0
+        size = rng.normal(0.4 if flagged else 0.0, 0.3)
+        rows.append({"day": day, "size": size, "straightness": 0.05,
+                     "flags": ["low_20"] if flagged else []})  # fmt: skip
+    passed = [{"pattern": "low_20", "difference": 0.46}, {"pattern": "nr7", "difference": -0.2}]
+    (tmp_path / ts.FOLDER).mkdir(parents=True)
+    said = ts.judge_forward(tmp_path, rows, passed)
+    assert said.endswith("1 held (low_20)")
+    verdict = json.loads((tmp_path / ts.VERDICT_FILE).read_text())
+    assert verdict["bar"] == 0.025 and [v["held"] for v in verdict["verdicts"]] == [True, False]

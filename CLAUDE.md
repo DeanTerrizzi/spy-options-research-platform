@@ -972,6 +972,25 @@ out quiet days' trades (a day-level effect the big-day flag's forward test judge
 it kept about broke even; the after-a-loss rules are biased both ways, as once_a_day.py found.
 It only measures.
 
+## Patterns on every timeframe
+
+`timeframe_study.py` (2026-11-23, the owner: "research on every single time frame ... from 1 minute
+charts to monthly charts and yearly charts"; docs/TIMEFRAMES.md, its plan written first) judges the
+Every timeframe card's eleven patterns. That's 143 tests: does a pattern tell its own timeframe's
+next bar (1, 5 and 15 minutes, an hour, a day from SPY's minutes since 2016; weeks and months from
+the S&P 500's closes since 1975), and does a day's, week's or month's pattern before the open tell
+how big or how straight the session runs? It explored on SPY 2016-2020 and the S&P 500 1975-2000,
+then checked once on the years after at 0.05 / 143. Made stricter after the explore: a session's
+size is like its neighbors', so question 2 also counts a month's sessions together, and fewer
+than 10 clusters a side is too few (`MIN_CLUSTERS`).
+
+7 of 18 finalists passed. Six are day-before patterns that tell the session's size: smaller after
+an NR7 day, an up streak, a 20-day high or an up trend; bigger after a down streak or a 20-day low.
+The seventh is a 1-minute lean under a cent. No pattern on any timeframe told SPY's next bar
+usefully, or a session's straightness, and no weekly or monthly pattern held. The six are kept
+forward from 2026-11-24 (the evening step "keep the day-before patterns' forward record") and
+judged once at 250 sessions. It only measures.
+
 ## Sitting out a day
 
 `sit_out.py` (2026-11-23, the owner, after a +4.9% gap and a choppy session lost $7,728: "red

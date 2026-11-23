@@ -180,6 +180,12 @@ Each one written down before looking, judged walk-forward, confirmed on years no
     decides the bot's day, and nothing tried tells it ahead. A 10:30 rule (sit out the rest of a
     day with little chance of a trend) wasn't ahead of chance on 2023-2024, so it wasn't checked.
     Sitting out days the 9:45 flag calls quiet is the forward test that remains.
+11. Patterns on every timeframe (2026-11-23, the owner: "from 1 minute charts to monthly charts
+    and yearly charts"; docs/TIMEFRAMES.md). The Today page's Every timeframe card shows SPY's trend
+    and patterns on each one. Of 143 tests, the day before's patterns told the session's size
+    (smaller after a quiet or rising day, bigger after a falling one), held on 2021-2026, and are
+    kept forward until about November 2027. Nothing told the next bar usefully or how straight a
+    session runs.
 
 ## Step 4: real money, carefully (only once the bar is met)
 

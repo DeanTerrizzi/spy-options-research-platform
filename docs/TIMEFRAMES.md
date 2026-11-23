@@ -107,3 +107,39 @@ Of the 143 tests, 18 were finalists on the exploring years (p under 0.05 / 143):
 
 With that count, five finalists stay under the bar on the exploring years: all the day-before
 patterns above except RSI under 30 (too few months) and the up trend.
+
+## The check (2026-11-23): 7 of 18 passed
+
+Run once on the checking years (SPY 2021 to 2026-11-20, the S&P 500 2001 to 2026):
+
+| Pattern | The session after it, logged range against the usual | Explored | Checked | Passed |
+|---|---|---|---|---|
+| NR7 the day before | smaller | −0.22 | −0.23 | yes |
+| 3+ higher closes the day before | smaller | −0.20 | −0.25 | yes |
+| A 20-day high the day before | smaller | −0.24 | −0.32 | yes |
+| An up trend the day before | smaller | −0.13 | −0.17 | yes |
+| 3+ lower closes the day before | bigger | +0.45 | +0.30 | yes |
+| A 20-day low the day before | bigger | +0.58 | +0.46 | yes |
+| RSI under 30 the day before | bigger | +0.85 | +0.65 | no: too few months |
+| Week or month patterns (6) | | | | no |
+
+Of the next-bar finalists, only the 1-minute up streak passed: the next minute leaned down by
+0.0009%, under a cent and too small to trade. The rest didn't hold.
+
+**What it means:**
+- **A session's size.** It can be told a little from the day before: after a quiet or rising day
+  sessions ran smaller, after a falling one bigger. That's volatility rising when the market falls
+  and settling while it climbs, a long-known pattern. It's also close to what the morning forecast
+  and the 9:45 flag already use (yesterday's size, the 10-day trend, an NR7 day). Whether it adds
+  anything to them wasn't asked here.
+- **The things that matter more.** No pattern on any timeframe told SPY's next bar beyond a cent,
+  or how straight a session runs, and straightness is what decides the bot's day.
+- **Weekly and monthly patterns** told nothing that held.
+
+## The forward record
+
+The six that passed are kept from 2026-11-24, each session with its day-before patterns, its size
+and its straightness: the evening step "keep the day-before patterns' forward record"
+(`timeframe_study.forward`). It's judged once, at its 250th session (about November 2027). A
+pattern holds if it's under 0.05 / 6 both ways of counting and leans the same way. This rule was
+written after the check, before any of its days.

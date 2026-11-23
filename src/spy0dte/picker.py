@@ -587,6 +587,10 @@ def evening(data_dir: Path, run, tell=None) -> None:
         from spy0dte import timeframes
 
         said.note(timeframes.update(data_dir))
+    with run.step("keep the day-before patterns' forward record") as said:
+        from spy0dte import timeframe_study
+
+        said.note(timeframe_study.forward(data_dir))  # judged once, at its 250th session
     with run.step("check whether past winners keep winning"):
         from spy0dte import winners
 

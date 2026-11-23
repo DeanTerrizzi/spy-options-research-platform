@@ -237,6 +237,73 @@ def check(data_dir: Path) -> dict:
     return result
 
 
+# --- the forward record of what passed (written 2026-11-23, after the check, before any of its
+# days): each session from FORWARD_FROM, its day-before patterns that passed and how big and how
+# straight it ran; judged once at FORWARD_DAYS sessions, each pattern at 0.05 / the number that
+# passed, both ways of counting, the same sign as before. It only measures.
+
+FORWARD_FROM = date(2026, 11, 24)
+FORWARD_DAYS = 250
+FORWARD_FILE = FOLDER / "forward.json"
+VERDICT_FILE = FOLDER / "forward-verdict.json"
+
+
+def _passed(data_dir: Path) -> list[dict]:
+    path = data_dir / CHECK_FILE
+    if not path.exists():
+        return []
+    return [t for t in json.loads(path.read_text())["passed"] if t["question"] == "before"]
+
+
+def forward(data_dir: Path) -> str:
+    """The evening's part: the record kept, and its one judgment once it's due."""
+    passed = _passed(data_dir)
+    if not passed:
+        return "nothing passed to follow"
+    _, days = _spy(data_dir)
+    known = before_the_open(days)
+    on = _in(days["day"], (FORWARD_FROM, date(2100, 1, 1)))
+    rows = []
+    for k in np.nonzero(on)[0]:
+        rows.append({
+            "day": days["day"].iloc[k],
+            "size": None if np.isnan(days["size"].iloc[k])
+            else round(float(days["size"].iloc[k]), 4),
+            "straightness": None if np.isnan(days["straightness"].iloc[k])
+            else round(float(days["straightness"].iloc[k]), 4),
+            "flags": [t["pattern"] for t in passed if bool(known[t["frame"]][t["pattern"]][k])],
+        })  # fmt: skip
+    path = data_dir / FORWARD_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"from": str(FORWARD_FROM), "days": rows}, indent=1))
+    if len(rows) < FORWARD_DAYS:
+        return f"the day-before patterns' forward record: {len(rows)} of {FORWARD_DAYS} sessions"
+    if (data_dir / VERDICT_FILE).exists():
+        return "the day-before patterns' forward record is judged"
+    return judge_forward(data_dir, rows, passed)
+
+
+def judge_forward(data_dir: Path, rows: list[dict], passed: list[dict]) -> str:
+    """Once: does each pattern that passed still tell the session's size on days to come?"""
+    bar = ALPHA / len(passed)
+    values = np.array([np.nan if r["size"] is None else r["size"] for r in rows])
+    months = np.array([r["day"][:7] for r in rows])
+    verdicts = []
+    for t in passed:
+        flag = np.array([t["pattern"] in r["flags"] for r in rows])
+        alone = compare(values, flag, np.arange(len(rows)))
+        together = compare(values, flag, months)
+        held = (alone["p"] < bar and together["p"] < bar
+                and np.sign(alone.get("difference", 0)) == np.sign(t["difference"]))  # fmt: skip
+        verdicts.append({"pattern": t["pattern"], "held": bool(held), "alone": alone,
+                         "together": together})  # fmt: skip
+    path = data_dir / VERDICT_FILE
+    path.write_text(json.dumps({"sessions": len(rows), "bar": bar, "verdicts": verdicts}, indent=1))
+    held = [v["pattern"] for v in verdicts if v["held"]]
+    names = ", ".join(held) or "none"
+    return f"the day-before patterns judged on {len(rows)} sessions: {len(held)} held ({names})"
+
+
 def words(result: dict) -> str:
     lines = []
     if "tests" in result:
