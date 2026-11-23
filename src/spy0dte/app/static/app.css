@@ -1000,6 +1000,17 @@ tr:hover .go { opacity: 1; }
 .markets-reading:empty { display: none; }
 .markets-reading li::before { content: "·"; color: var(--text-muted); margin-right: 7px; font-weight: 700; }
 
+/* Every timeframe: a row each, its last bar's patterns as badges that wrap */
+.timeframes-table td { vertical-align: top; }
+.timeframes-table .tf-flags { white-space: normal; }
+.timeframes-table .tf-flags .badge { margin: 1px 6px 3px 0; }
+@media (max-width: 1100px) {
+  .timeframes-table th:nth-child(4), .timeframes-table td:nth-child(4) { display: none; }
+}
+@media (max-width: 900px) {
+  .timeframes-table th:nth-child(6), .timeframes-table td:nth-child(6) { display: none; }
+}
+
 /* --- the week in review --- */
 
 .week-nav { gap: 4px; }

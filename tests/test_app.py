@@ -973,3 +973,11 @@ def test_each_trade_s_price_for_the_today_page_rows(tmp_path):
     assert got.status_code == 200 and len(got.json()["trades"]) == 2
     missing = client.get("/api/trade-paths", params={"day": TRADING_DAY, "strategy": "nobody"})
     assert missing.status_code == 404
+
+
+def test_every_timeframe_is_served_for_a_day(tmp_path):
+    client = TestClient(create_app(_data(tmp_path)))
+    got = client.get("/api/timeframes", params={"day": str(TRADING_DAY)}).json()
+    assert got["day"] == str(TRADING_DAY) and {r["frame"] for r in got["rows"]} >= {"1m"}
+    assert client.get("/api/timeframes", params={"day": "2026-09-01"}).json()["rows"] == []
+    assert client.get("/api/timeframes", params={"day": "soon"}).status_code == 400

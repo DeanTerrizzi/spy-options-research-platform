@@ -226,6 +226,22 @@
           <ul class="markets-reading" id="markets-reading"></ul>
         </section>
 
+        <section class="card flush hidden" id="timeframes-card" aria-labelledby="timeframes-title">
+          <div class="card-head padded">
+            <div>
+              <h2 id="timeframes-title" data-term="timeframes">Every timeframe</h2>
+              <div class="muted small" id="timeframes-sub"></div>
+            </div>
+          </div>
+          <table class="table timeframes-table" id="timeframes-table">
+            <thead><tr><th>Timeframe</th><th><span data-term="tf-trend">Trend</span></th><th>Its last bar</th>
+              <th class="num"><span data-term="rsi">RSI</span></th><th>Now</th>
+              <th class="num" title="How often the next bar closed higher, after any bar of this timeframe">Usually up next</th></tr></thead>
+            <tbody id="timeframes-rows"></tbody>
+          </table>
+          <p class="table-note" id="timeframes-note"></p>
+        </section>
+
         <div class="card chart-card">
           <div class="card-head">
             <div class="price-head">

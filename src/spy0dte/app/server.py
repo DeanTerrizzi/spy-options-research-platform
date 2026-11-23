@@ -11,6 +11,8 @@ listens on this Mac (127.0.0.1). It never reads `.env`.
     GET /api/day?day=YYYY-MM-DD  each strategy's paper trades and P&L that day
     GET /api/chart?day=...       SPY's 1-minute candles, volume, VWAP, and the paper fills
     GET /api/markets?day=...     related markets and SPY's order flow that day (markets.py)
+    GET /api/timeframes?day=...  SPY on every timeframe, 1 minute to a year: its trend, its last
+                                 bar's patterns, and how the next bar went after them before
     GET /api/trade-paths?day=...&strategy=NAME
                                  each of a strategy's trades that day, finished or open: what
                                  closing it would have got from entry to exit (app/replay.py)
@@ -1989,6 +1991,12 @@ def create_app(data_dir: Path, project: Path | None = None) -> FastAPI:
     @app.get("/api/markets")
     def get_markets(day: str | None = None):
         return JSONResponse(markets_today(data_dir, _day_or_today(day), datetime.now(ET)))
+
+    @app.get("/api/timeframes")
+    def get_timeframes(day: str | None = None):
+        from spy0dte import timeframes
+
+        return timeframes.state(data_dir, _day_or_today(day), datetime.now(ET))
 
     @app.get("/api/trade-paths")
     def get_trade_paths(day: str, strategy: str):

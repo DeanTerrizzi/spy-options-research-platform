@@ -583,6 +583,10 @@ def evening(data_dir: Path, run, tell=None) -> None:
         from spy0dte import shares_desk
 
         said.note(shares_desk.evening(data_dir))  # and its one judgment, the evening it's due
+    with run.step("describe every timeframe's patterns") as said:  # the app's card, kept a week
+        from spy0dte import timeframes
+
+        said.note(timeframes.update(data_dir))
     with run.step("check whether past winners keep winning"):
         from spy0dte import winners
 

@@ -337,6 +337,15 @@ up to ten of those that made money then). Its days are picked in its own calenda
 owner: only "dates available with data", the rest "grayed out"), which offers only the source's
 days (`kept["dates"]`); a first day picked after the last moves the last to the latest day kept,
 and the other way round. It lives in `app/`, outside the trading code's fingerprint.
+The Today page's Every timeframe card (2026-11-23, the owner: patterns "from 1 minute charts to
+monthly charts and yearly charts"; `timeframes.py`, `/api/timeframes`) shows SPY on 1, 5 and 15
+minutes, an hour, a day, a week, a month and a year: each one's trend (its 20- and 50-bar
+averages), its last finished bar's patterns (`flags_of`, from that bar and the ones before only),
+RSI, and where the bar still forming is against it. Beside each it shows how often the next bar
+closed higher after the same before (`rates`, the evening step "describe every timeframe's
+patterns", kept a week). A minute to a day come from SPY's minutes since 2016, weeks to years
+from the S&P 500's closes since 1975 in SPY's terms. Under `TF_FEW` (30) times before it says too
+few. It describes and judges nothing: whether a pattern tells anything is the research's to say.
 `menubar.py` is the bot in the Mac's menu bar, its own small program at every login
 (`spy0dte-menubar install`, a launchd agent): the state, the day's paper result, the
 checklist's first problem. It reads `data/` with the app's own functions (`server.status`,

@@ -608,6 +608,65 @@ function drawMarkets(m) {
   fill($("markets-reading"), m.reading.map((r) => el("li", { text: r })));
 }
 
+// SPY on every timeframe (timeframes.py): each one's trend, what its last finished bar did,
+// and how often the next bar closed higher after the same before. A description, not a forecast.
+const TF_FLAGS = {
+  inside: ["Inside bar", "inside-bar"], outside: ["Outside bar", "outside-bar"], nr7: ["NR7", "nr7"],
+  up_streak: [null, "bar-streak"], down_streak: [null, "bar-streak"],
+  high_20: ["20-bar high", "bar-extreme"], low_20: ["20-bar low", "bar-extreme"],
+  rsi_high: ["RSI 70 or over", "rsi"], rsi_low: ["RSI 30 or under", "rsi"],
+};
+const TF_FEW = 30;  // fewer times before than this: too few to say
+const upShare = (r) => (r && r.n >= TF_FEW ? `${Math.round(r.up * 100)}%` : null);
+
+function tfAsOf(r) {
+  if (r.frame === "day") return longDay(r.as_of, { weekday: "short", month: "short", day: "numeric" });
+  if (r.frame === "week") return `week to ${longDay(r.as_of, { month: "short", day: "numeric" })}`;
+  if (r.frame === "month") return longDay(r.as_of, { month: "long", year: "numeric" });
+  if (r.frame === "year") return r.as_of.slice(0, 4);
+  return r.as_of;
+}
+
+function drawTimeframes(t) {
+  const rows = t ? t.rows : [];
+  $("timeframes-card").classList.toggle("hidden", !rows.length);
+  if (!rows.length) return;
+  $("timeframes-sub").textContent = t.live
+    ? `Each timeframe's last finished bar, as of ${time(t.as_of)}`
+    : `Each timeframe's last finished bar, at ${longDay(t.day)}'s close`;
+  fill($("timeframes-rows"), rows.map((r) => {
+    const trendShare = upShare(r.trend_rate);
+    const flags = r.flags.map((f) => {
+      const [label, term] = TF_FLAGS[f.flag] || [f.flag, null];
+      const text = label || `${Math.abs(r.streak)} ${r.streak > 0 ? "up" : "down"} in a row`;
+      const share = upShare(f);
+      const before = share
+        ? `The next bar closed higher ${share} of ${f.n.toLocaleString("en-US")} times before.`
+        : `Too few times before to say (${(f.n || 0).toLocaleString("en-US")}).`;
+      return el("span", { class: "badge", "data-term": term, title: `${f.says}. ${before}` },
+        share ? `${text} · ${share} up next` : text);
+    });
+    const form = r.forming;
+    const now = !form ? el("span", { class: "muted", text: "–" })
+      : el("span", { class: form.where === "above" ? "gain" : form.where === "below" ? "loss" : "",
+        text: { above: "Above its high", below: "Below its low", inside: "Within it" }[form.where] });
+    return el("tr", {},
+      el("td", {}, el("div", { class: "strong", text: r.name }), el("div", { class: "muted small", text: tfAsOf(r) })),
+      el("td", { title: trendShare ? `After a bar in this trend, the next closed higher ${trendShare} of ${r.trend_rate.n.toLocaleString("en-US")} times before.` : null },
+        el("span", { class: r.trend === "up" ? "gain" : r.trend === "down" ? "loss" : "muted",
+          text: { up: "Up", down: "Down", mixed: "Mixed" }[r.trend] }),
+        trendShare ? el("span", { class: "muted small", text: ` · ${trendShare} up next` }) : null),
+      el("td", { class: "tf-flags" }, ...(flags.length ? flags : [el("span", { class: "muted", text: "Nothing of note" })])),
+      el("td", { class: "num", text: r.rsi == null ? "–" : r.rsi.toFixed(0) }),
+      el("td", {}, now),
+      el("td", { class: "num", text: upShare(r.usual) || "–", title: r.usual ? `Of ${r.usual.n.toLocaleString("en-US")} bars, ${r.source} from ${r.rates_from}` : null }));
+  }));
+  const made = t.rates_made ? ` Worked out on ${longDay(t.rates_made.slice(0, 10), { month: "short", day: "numeric" })}.` : "";
+  $("timeframes-note").textContent = "\"Up next\" is how often the next bar closed higher after the same before: "
+    + "SPY's minutes since 2016 for a minute to a day, the S&P 500's closes since 1975 for weeks to years. "
+    + `It describes the past, it isn't a forecast, and nothing trades on it. Under ${TF_FEW} times before is too few to say.${made}`;
+}
+
 async function refreshToday() {
   const day = dayInput.value || todayNY();
   const isToday = day === todayNY(), isYesterday = day === yesterdayNY();
@@ -616,12 +675,14 @@ async function refreshToday() {
     if (state.plan && state.plan.day !== day) hidePlan();
     if (!state.plan) refreshPastPlan(day).catch((error) => { console.error("the day's plan", error); hidePlan(); });
   }
-  const [report, bars, markets] = await Promise.all([
+  const [report, bars, markets, frames] = await Promise.all([
     api(`/api/day?day=${day}`), api(`/api/chart?day=${day}`),
     api(`/api/markets?day=${day}`).catch((error) => { console.error("the markets", error); return null; }),
+    api(`/api/timeframes?day=${day}`).catch((error) => { console.error("the timeframes", error); return null; }),
     isToday ? refreshPlan().catch((error) => console.error("the plan", error)) : null,
   ]);
   drawMarkets(markets);
+  drawTimeframes(frames);
   const m = market();
   $("today-title").textContent = isToday ? "Today" : isYesterday ? "Yesterday" : longDay(day);
   $("today-sub").textContent = isToday

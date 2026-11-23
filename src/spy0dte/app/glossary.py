@@ -820,6 +820,61 @@ _TERMS: tuple[tuple[str, str, str, str, tuple[str, ...]], ...] = (
         (),
     ),
     (
+        "timeframes",
+        "Timeframe",
+        "Indicators",
+        "How long each candle lasts: a minute, five, fifteen, an hour, a day, a week, a month, a "
+        "year. The Today page's Every timeframe card shows each one's trend, what its last "
+        "finished candle did, and how often the next closed higher after the same before.",
+        ("Every timeframe",),
+    ),
+    (
+        "tf-trend",
+        "Trend (a timeframe's)",
+        "Indicators",
+        "Up when the last close is above its 20-candle average and that is above the 50-candle "
+        "one; down when both are the other way round; mixed otherwise. Weeks, months and years "
+        "use the S&P 500's closes since 1975.",
+        (),
+    ),
+    (
+        "inside-bar",
+        "Inside bar",
+        "Indicators",
+        "A candle whose high and low both stay within the candle before's: the range narrowing.",
+        (),
+    ),
+    (
+        "outside-bar",
+        "Outside bar",
+        "Indicators",
+        "A candle that goes above the candle before's high and below its low.",
+        ("Engulfing",),
+    ),
+    (
+        "nr7",
+        "NR7",
+        "Indicators",
+        "A candle with the narrowest range, high to low, of the last seven: a quiet stretch "
+        "traders watch for a breakout.",
+        ("Narrow range",),
+    ),
+    (
+        "bar-streak",
+        "Streak (candles in a row)",
+        "Indicators",
+        "Closes in a row each higher, or each lower, than the one before. The Every timeframe "
+        "card shows three or more.",
+        (),
+    ),
+    (
+        "bar-extreme",
+        "20-bar high or low",
+        "Indicators",
+        "A close at the highest, or the lowest, of the last 20 closes on that timeframe.",
+        ("Donchian",),
+    ),
+    (
         "macd",
         "MACD",
         "Indicators",
