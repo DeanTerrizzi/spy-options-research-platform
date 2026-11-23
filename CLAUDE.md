@@ -346,6 +346,9 @@ closed higher after the same before (`rates`, the evening step "describe every t
 patterns", kept a week). A minute to a day come from SPY's minutes since 2016, weeks to years
 from the S&P 500's closes since 1975 in SPY's terms. Under `TF_FEW` (30) times before it says too
 few. It describes and judges nothing: whether a pattern tells anything is the research's to say.
+The day row alone adds the one thing the research found (`_next_session`, from
+timeframe_study.py's check): which of the six day-before patterns that passed are on, and whether
+sessions after them ran bigger or smaller. It's a size, never a direction.
 `menubar.py` is the bot in the Mac's menu bar, its own small program at every login
 (`spy0dte-menubar install`, a launchd agent): the state, the day's paper result, the
 checklist's first problem. It reads `data/` with the app's own functions (`server.status`,

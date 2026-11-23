@@ -1004,6 +1004,8 @@ tr:hover .go { opacity: 1; }
 .timeframes-table td { vertical-align: top; }
 .timeframes-table .tf-flags { white-space: normal; }
 .timeframes-table .tf-flags .badge { margin: 1px 6px 3px 0; }
+.timeframes-table .tf-next { margin-top: 4px; color: var(--text-secondary); line-height: 1.45; }
+.timeframes-table .tf-next [data-term] { font-weight: 600; color: var(--text-primary); }
 @media (max-width: 1100px) {
   .timeframes-table th:nth-child(4), .timeframes-table td:nth-child(4) { display: none; }
 }

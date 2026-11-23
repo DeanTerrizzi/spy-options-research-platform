@@ -315,7 +315,7 @@ def _recent_minutes(data_dir: Path, day: date, now: datetime, sessions: int) -> 
 
 
 def _row(frame: str, bars: pd.DataFrame, finished: int, forming: dict | None, kept: dict | None,
-         as_of: str) -> dict:  # fmt: skip
+         as_of: str, data_dir: Path | None = None) -> dict:  # fmt: skip
     """One timeframe's line: its last finished bar's flags, with how each went before."""
     o, h, low, c = (bars[k].to_numpy()[: finished + 1] for k in ("open", "high", "low", "close"))
     flags = {k: bool(v[-1]) for k, v in flags_of(o, h, low, c).items()}
@@ -340,7 +340,28 @@ def _row(frame: str, bars: pd.DataFrame, finished: int, forming: dict | None, ke
         "rates_from": rate.get("from"),
         "rates_to": rate.get("to"),
         "source": rate.get("source"),
+        "next_session": _next_session(data_dir, flags) if frame == "day" else [],
     }
+
+
+def _next_session(data_dir: Path | None, flags: dict[str, bool]) -> list[dict]:
+    """The day-before patterns that passed timeframe_study's check and are on now: how the
+    session after such a day ran, explored and checked (docs/TIMEFRAMES.md)."""
+    if data_dir is None:
+        return []
+    from spy0dte import timeframe_study
+
+    path = data_dir / timeframe_study.CHECK_FILE
+    if not path.exists():
+        return []
+    passed = [
+        t for t in json.loads(path.read_text())["passed"]
+        if (t["question"], t["frame"], t["target"]) == ("before", "day", "size")
+    ]  # fmt: skip
+    return [{"pattern": t["pattern"], "says": FLAGS[t["pattern"]],
+             "way": "bigger" if t["difference"] > 0 else "smaller",
+             "explored": t["explored"]["difference"], "checked": t["difference"]}
+            for t in passed if flags.get(t["pattern"])]  # fmt: skip
 
 
 def _forming(last_high: float, last_low: float, price: float | None) -> dict | None:
@@ -388,7 +409,8 @@ def state(data_dir: Path, day: date, now: datetime) -> dict:
     if finished >= 0:
         form = (_forming(sessions["high"].iloc[finished], sessions["low"].iloc[finished], price)
                 if today_on else None)  # fmt: skip
-        rows.append(_row("day", sessions, finished, form, kept, sessions["day"].iloc[finished]))
+        rows.append(_row("day", sessions, finished, form, kept, sessions["day"].iloc[finished],
+                         data_dir))  # fmt: skip
         days, closes = _long_closes(data_dir, sessions)
         from spy0dte import holidays
 

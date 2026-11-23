@@ -627,6 +627,22 @@ function tfAsOf(r) {
   return r.as_of;
 }
 
+// The day-before patterns that passed their check (timeframe_study.py): how big the session
+// after such a day ran. A size, never a direction, and kept forward until November 2027.
+const TF_NAMES = { nr7: "an NR7 day", up_streak: "a run of higher closes", down_streak: "a run of lower closes",
+  high_20: "a 20-day high", low_20: "a 20-day low", trend_up: "an up trend" };
+function tfNextSession(found) {
+  if (!found || !found.length) return null;
+  const ways = ["bigger", "smaller"].map((way) => {
+    const these = found.filter((f) => f.way === way).map((f) => TF_NAMES[f.pattern] || f.pattern);
+    return these.length ? `${way} after ${these.join(" or ")}` : null;
+  }).filter(Boolean);
+  const detail = found.map((f) => `${TF_NAMES[f.pattern] || f.pattern}: ${f.checked > 0 ? "+" : "−"}${Math.abs(f.checked).toFixed(2)} on 2021–2026`).join("; ");
+  return el("div", { class: "tf-next small", title: `How much bigger or smaller the session's range ran against the usual, logged (${detail}). Being kept on days to come until November 2027.` },
+    el("span", { "data-term": "session-size", text: "Next session" }),
+    `: sessions ran ${ways.join(", and ")}, and that held up on years it wasn't found on.`);
+}
+
 function drawTimeframes(t) {
   const rows = t ? t.rows : [];
   $("timeframes-card").classList.toggle("hidden", !rows.length);
@@ -656,7 +672,8 @@ function drawTimeframes(t) {
         el("span", { class: r.trend === "up" ? "gain" : r.trend === "down" ? "loss" : "muted",
           text: { up: "Up", down: "Down", mixed: "Mixed" }[r.trend] }),
         trendShare ? el("span", { class: "muted small", text: ` · ${trendShare} up next` }) : null),
-      el("td", { class: "tf-flags" }, ...(flags.length ? flags : [el("span", { class: "muted", text: "Nothing of note" })])),
+      el("td", { class: "tf-flags" }, ...(flags.length ? flags : [el("span", { class: "muted", text: "Nothing of note" })]),
+        tfNextSession(r.next_session)),
       el("td", { class: "num", text: r.rsi == null ? "–" : r.rsi.toFixed(0) }),
       el("td", {}, now),
       el("td", { class: "num", text: upShare(r.usual) || "–", title: r.usual ? `Of ${r.usual.n.toLocaleString("en-US")} bars, ${r.source} from ${r.rates_from}` : null }));

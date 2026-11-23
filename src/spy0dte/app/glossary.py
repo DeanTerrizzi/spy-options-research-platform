@@ -838,6 +838,16 @@ _TERMS: tuple[tuple[str, str, str, str, tuple[str, ...]], ...] = (
         (),
     ),
     (
+        "session-size",
+        "Next session's size",
+        "Indicators",
+        "Six patterns on the day before that told how big the next session ran, found on 2016 "
+        "to 2020 and held on 2021 to 2026: smaller after an NR7 day, a run of higher closes, a "
+        "20-day high or an up trend; bigger after a run of lower closes or a 20-day low. A "
+        "size, never a direction.",
+        (),
+    ),
+    (
         "inside-bar",
         "Inside bar",
         "Indicators",

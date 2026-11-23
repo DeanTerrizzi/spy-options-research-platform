@@ -102,3 +102,20 @@ def test_the_rates_are_worked_out_again_only_once_a_week_old(tmp_path):
     path.parent.mkdir(parents=True)
     path.write_text(json.dumps({"made": at(18, 0).isoformat(), "frames": {}}))
     assert "stand" in tf.update(tmp_path, at(18, 0) + timedelta(days=6))
+
+
+def test_the_day_row_says_how_the_session_after_ran_for_the_patterns_that_passed(tmp_path):
+    from spy0dte import timeframe_study
+
+    path = tmp_path / timeframe_study.CHECK_FILE
+    path.parent.mkdir(parents=True)
+    passed = [{"question": "before", "frame": "day", "target": "size", "pattern": "low_20",
+               "difference": 0.46, "explored": {"difference": 0.58}},
+              {"question": "own", "frame": "1m", "target": "next bar", "pattern": "up_streak",
+               "difference": -0.001, "explored": {"difference": -0.001}}]  # fmt: skip
+    path.write_text(json.dumps({"passed": passed}))
+    found = tf._next_session(tmp_path, {"low_20": True, "up_streak": True})
+    assert found == [{"pattern": "low_20", "says": tf.FLAGS["low_20"], "way": "bigger",
+                      "explored": 0.58, "checked": 0.46}]  # fmt: skip
+    assert tf._next_session(tmp_path, {"low_20": False}) == []
+    assert tf._next_session(tmp_path / "nowhere", {"low_20": True}) == []
