@@ -167,21 +167,25 @@ def buy(data_dir: Path, client, dataset: str = DATASET, budget: float = BUDGET, 
         retry: bool = False, first: date | None = None, settle_each=None,
         stop_at: datetime | None = None, now=lambda: datetime.now(ET)) -> dict:  # fmt: skip
     """Buy days back from the latest (or `first`), each priced first, while all bought stays
-    within `budget`, settling each (`settle_each`) before the next. Stops at the first day that
-    wouldn't fit, at any failed download, and at `stop_at` (no new day begun after it)."""
+    within `budget`, settling each (`settle_each`) before the next. A download that fails stays in
+    the ledger as "failed" at its full price, as if it had all been charged, so buying the day
+    again can never take the total past `budget`; it's tried once more, and two failures in a row
+    stop the buying. Stops too at the first day that wouldn't fit, and at `stop_at` (no new day
+    begun after it). One left "pending" by a stop in the middle needs `retry`."""
     ledger = load_ledger(data_dir)
     pending = [b for b in ledger["bought"] if b.get("status") == "pending"]
     if pending and not retry:
         raise Stopped(
-            f"the download of {pending[0]['day']} didn't finish and may have been charged: "
-            "check Databento's billing page, then run again with --retry"
+            f"the download of {pending[0]['day']} was cut off and may have been charged; it "
+            "counts at its full price either way: run again with --retry"
         )
-    if retry:
-        ledger["bought"] = [b for b in ledger["bought"] if b.get("status") != "pending"]
+    for b in pending:
+        b["status"] = "failed"  # still counted in what's spent
+    if pending:
         _save_ledger(data_dir, ledger)
-    have = {(b["dataset"], b["day"]) for b in ledger["bought"]}
+    have = {(b["dataset"], b["day"]) for b in ledger["bought"] if b.get("status") == "done"}
     day = first or latest_day(client, dataset)
-    bought, stopped = [], None
+    bought, stopped, failures = [], None, 0
     while True:
         if (dataset, str(day)) in have:
             day = holidays.previous_trading_day(day)
@@ -206,8 +210,22 @@ def buy(data_dir: Path, client, dataset: str = DATASET, budget: float = BUDGET, 
         target.parent.mkdir(parents=True, exist_ok=True)
         scratch = target.with_suffix(".part")
         start, end = session(day)
-        client.timeseries.get_range(dataset=dataset, start=start, end=end, symbols=[SYMBOL],
-                                    schema=SCHEMA, path=scratch)  # fmt: skip
+        try:
+            client.timeseries.get_range(dataset=dataset, start=start, end=end, symbols=[SYMBOL],
+                                        schema=SCHEMA, path=scratch)  # fmt: skip
+        except Exception as e:  # noqa: BLE001 - counted, told, and tried once more
+            entry["status"] = "failed"
+            entry["why"] = f"{type(e).__name__}: {str(e)[:200]}"
+            _save_ledger(data_dir, ledger)
+            scratch.unlink(missing_ok=True)
+            failures += 1
+            log(f"  {day}: the download was cut off ({entry['why']}); counted at "
+                f"${found['cost']:.2f}")  # fmt: skip
+            if failures >= 2:
+                stopped = f"two downloads in a row were cut off, the last on {day}"
+                break
+            continue
+        failures = 0
         os.replace(scratch, target)
         entry["status"] = "done"
         entry["file_bytes"] = target.stat().st_size

@@ -53,15 +53,46 @@ def test_days_are_bought_back_from_the_latest_and_never_past_the_budget(tmp_path
     assert more["bought"] == [] and again.timeseries.got == []  # what's bought isn't bought again
 
 
-def test_a_failed_download_stops_everything_until_the_owner_says(tmp_path):
-    with pytest.raises(ConnectionError):
-        dbb.buy(tmp_path, _Client(COSTS, fail_on="2026-11-20"), budget=120, log=lambda s: None)
+def test_a_cut_off_download_counts_in_full_and_is_tried_once_more(tmp_path):
+    class Flaky(_Timeseries):
+        def __init__(self, fails: int):
+            super().__init__()
+            self.fails = fails
+
+        def get_range(self, dataset, start, end, symbols, schema, path):
+            if start[:10] == "2026-11-20" and self.fails:
+                self.fails -= 1
+                Path(path).write_bytes(b"part")
+                raise ConnectionError("Response ended prematurely")
+            super().get_range(dataset, start, end, symbols, schema, path)
+
+    client = _Client(COSTS)
+    client.timeseries = Flaky(fails=1)
+    done = dbb.buy(tmp_path, client, budget=120, log=lambda s: None)
+    # 11/20 failed once (counted, $40) and was bought again ($40): 11/19 no longer fits
+    assert [b["day"] for b in done["bought"]] == ["2026-11-23", "2026-11-20"]
     ledger = json.loads((tmp_path / dbb.LEDGER).read_text())
-    assert [b["status"] for b in ledger["bought"]] == ["done", "pending"]  # noted before it
-    with pytest.raises(dbb.Stopped, match="didn't finish"):
+    assert [b["status"] for b in ledger["bought"]] == ["done", "failed", "done"]
+    assert done["spent"] == 120.0 and "2026-11-19 would cost" in done["stopped"]
+    assert not list((tmp_path / "databento").rglob("*.part"))
+
+    again = tmp_path / "again"
+    client = _Client(COSTS)
+    client.timeseries = Flaky(fails=2)
+    done = dbb.buy(again, client, budget=120, log=lambda s: None)
+    assert "two downloads in a row" in done["stopped"]
+
+
+def test_a_day_left_pending_by_a_stop_needs_the_owners_retry(tmp_path):
+    ledger = {"bought": [{"day": "2026-11-20", "dataset": dbb.DATASET, "cost": 40.0,
+                          "status": "pending"}]}  # fmt: skip
+    (tmp_path / dbb.LEDGER).parent.mkdir(parents=True)
+    (tmp_path / dbb.LEDGER).write_text(json.dumps(ledger))
+    with pytest.raises(dbb.Stopped, match="cut off"):
         dbb.buy(tmp_path, _Client(COSTS), budget=120, log=lambda s: None)
     done = dbb.buy(tmp_path, _Client(COSTS), budget=120, log=lambda s: None, retry=True)
-    assert [b["day"] for b in done["bought"]] == ["2026-11-20", "2026-11-19"]
+    assert [b["day"] for b in done["bought"]] == ["2026-11-23", "2026-11-20"]  # within $120
+    assert done["spent"] == 120.0
 
 
 def test_the_start_of_the_history_ends_the_buying(tmp_path):
