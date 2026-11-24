@@ -215,10 +215,10 @@ def test_no_new_day_is_begun_after_the_morning_cutoff(tmp_path):
 
     from spy0dte.models import ET
 
-    cut = datetime(2026, 11, 24, 8, 30, tzinfo=ET)
+    cut = datetime(2026, 11, 24, 7, 0, tzinfo=ET)
     done = dbb.buy(tmp_path, _Client(COSTS), budget=120, log=lambda s: None, stop_at=cut,
                    now=lambda: datetime(2026, 11, 24, 8, 31, tzinfo=ET))  # fmt: skip
-    assert done["bought"] == [] and "8:30 AM" in done["stopped"]
+    assert done["bought"] == [] and "7:00 AM" in done["stopped"]
 
 
 def test_a_passing_server_error_on_a_free_question_is_asked_again():

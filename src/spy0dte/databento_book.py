@@ -58,7 +58,7 @@ ARCHIVE = "gdrive:SPY bot purchased data/databento"  # where the raw days are ke
 LEVELS = 10
 MAX_TRIES = 3  # cut-off downloads of one day, in all, before it's left
 BAD_DAYS = 3  # days set aside in a row before the buying stops
-STOP_AT = time(8, 30)  # no new day begun after this in the morning: the session's line stays clear
+STOP_AT = time(7, 0)  # no new day begun after this: the morning's line stays clear
 
 
 class Stopped(Exception):
