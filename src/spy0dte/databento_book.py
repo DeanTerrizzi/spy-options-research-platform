@@ -2,11 +2,18 @@
 the free $125 in credits ... working our way backwards from today's date").
 
 Each trading day's regular hours, 9:30 AM to 4:00 PM, of SPY's order book on one exchange: every
-change to its top ten price levels (MBP-10). Days are bought from the latest Databento has,
-backwards. Each day's price is asked first (`metadata.get_cost`, which is free), and a day is
-bought only while everything bought stays within `BUDGET`: the $125 of credits less a margin, so
-the card on file is never charged. A day is written to the ledger before its download, so one
-whose download fails is never bought again without the owner saying so (`--retry`).
+change to its top ten price levels (MBP-10), about 18 million changes and 570 MB on a busy day.
+Days are bought from the latest Databento has, backwards. Each day's price is asked first
+(`metadata.get_cost`, which is free), and a day is bought only while everything bought stays
+within `BUDGET`: the $125 of credits less a margin, so the card on file is never charged. A day
+is written to the ledger before its download, so one whose download fails is never bought again
+without the owner saying so (`--retry`).
+
+Each day bought is settled (`settle`) before the next: summed up to one row a second (`condense`:
+the book's ten levels each side at the second's last change, and the second's trades, new orders
+and cancels by side) in data/databento/<exchange>/book-1s/, then the raw file goes to the owner's
+Google Drive (`ARCHIVE`), is checked there byte for byte, and only then leaves this Mac, whose
+disk couldn't hold them all.
 
 The key is in the bot's `.env` as DATABENTO_API_KEY, set by `--key` from a hidden prompt: never
 read or print it, as with `.env` itself. Bought data can't be had again for free, so
@@ -16,16 +23,23 @@ as ThetaData's is.
     uv run python -m spy0dte.databento_book --key      # paste the API key, hidden
     uv run python -m spy0dte.databento_book --price    # what a day costs, exchange by exchange
     uv run python -m spy0dte.databento_book --buy      # buy days back from the latest
+    uv run python -m spy0dte.databento_book --settle   # settle days bought but not yet settled
 """
 
 from __future__ import annotations
 
 import argparse
 import getpass
+import hashlib
 import json
 import os
-from datetime import UTC, date, datetime, time
+import subprocess
+from collections.abc import Iterable
+from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
+
+import numpy as np
+import pandas as pd
 
 from spy0dte import holidays
 from spy0dte.models import ET
@@ -39,6 +53,9 @@ BUDGET = 120.0  # dollars of the $125 credits: never past this, so the card isn'
 FOLDER = Path("databento")
 LEDGER = FOLDER / "ledger.json"
 OPEN, CLOSE = time(9, 30), time(16, 0)
+ARCHIVE = "gdrive:SPY bot purchased data/databento"  # where the raw days are kept, off this Mac
+LEVELS = 10
+STOP_AT = time(8, 30)  # no new day begun after this in the morning: the session's line stays clear
 
 
 class Stopped(Exception):
@@ -131,9 +148,11 @@ def price(client, dataset: str, day: date, schema: str = SCHEMA) -> dict:
 
 
 def buy(data_dir: Path, client, dataset: str = DATASET, budget: float = BUDGET, log=print,
-        retry: bool = False, first: date | None = None) -> dict:  # fmt: skip
+        retry: bool = False, first: date | None = None, settle_each=None,
+        stop_at: datetime | None = None, now=lambda: datetime.now(ET)) -> dict:  # fmt: skip
     """Buy days back from the latest (or `first`), each priced first, while all bought stays
-    within `budget`. Stops at the first day that wouldn't fit, and at any failed download."""
+    within `budget`, settling each (`settle_each`) before the next. Stops at the first day that
+    wouldn't fit, at any failed download, and at `stop_at` (no new day begun after it)."""
     ledger = load_ledger(data_dir)
     pending = [b for b in ledger["bought"] if b.get("status") == "pending"]
     if pending and not retry:
@@ -151,6 +170,9 @@ def buy(data_dir: Path, client, dataset: str = DATASET, budget: float = BUDGET, 
         if (dataset, str(day)) in have:
             day = holidays.previous_trading_day(day)
             continue
+        if stop_at is not None and now() >= stop_at:
+            stopped = f"it's {stop_at:%-I:%M %p}, when no new day is begun; run it again tonight"
+            break
         found = price(client, dataset, day)
         if found["bytes"] == 0:
             stopped = f"Databento has nothing for {day} on {dataset}: the start of its history"
@@ -177,8 +199,114 @@ def buy(data_dir: Path, client, dataset: str = DATASET, budget: float = BUDGET, 
         bought.append(entry)
         log(f"  {day}: ${found['cost']:.2f}, {target.stat().st_size / 1e6:,.0f} MB "
             f"(${spent(ledger):.2f} of ${budget:.0f})")  # fmt: skip
+        if settle_each is not None:
+            settle_each(data_dir, entry)
+            _save_ledger(data_dir, ledger)
         day = holidays.previous_trading_day(day)
     return {"bought": bought, "spent": spent(ledger), "stopped": stopped}
+
+
+# --- settling a day: one row a second here, the raw file on the Drive ---
+
+
+def condense_chunks(chunks: Iterable[np.ndarray]) -> pd.DataFrame:
+    """MBP-10 records, in order, as one row a second (by when Databento received each): the
+    book's ten levels each side at the second's last change, and the second's changes, trades,
+    new orders and cancels by side, in shares."""
+    parts = []
+    book = [f"{side}_{what}_{k:02d}" for k in range(LEVELS) for side in ("bid", "ask")
+            for what in ("px", "sz", "ct")]  # fmt: skip
+    for chunk in chunks:
+        if not len(chunk):
+            continue
+        df = pd.DataFrame({name: chunk[name] for name in book})
+        df["second"] = chunk["ts_recv"] // 1_000_000_000
+        action, side, size = chunk["action"], chunk["side"], chunk["size"].astype(np.int64)
+        for a, label in ((b"T", "traded"), (b"A", "added"), (b"C", "cancelled")):
+            for s_, word in ((b"B", "bid"), (b"A", "ask")):
+                df[f"{label}_{word}"] = np.where((action == a) & (side == s_), size, 0)
+        df["changes"] = 1
+        sums = [c for c in df.columns if c.startswith(("traded_", "added_", "cancelled_"))]
+        g = df.groupby("second", sort=True)
+        parts.append(pd.concat([g[book].last(), g[[*sums, "changes"]].sum()], axis=1))
+    if not parts:
+        return pd.DataFrame()
+    whole = pd.concat(parts)
+    g = whole.groupby(level=0, sort=True)  # a second split across two chunks: one row
+    sums = [
+        c for c in whole.columns if c.startswith(("traded_", "added_", "cancelled_", "changes"))
+    ]
+    out = pd.concat([g[[c for c in whole.columns if c not in sums]].last(), g[sums].sum()], axis=1)
+    for c in out.columns:
+        if c.endswith(tuple(f"px_{k:02d}" for k in range(LEVELS))):
+            out[c] = (out[c] / 1e9).astype(np.float64)
+    return out
+
+
+def condense(raw: Path, out: Path) -> dict:
+    """A bought day's raw file as one row a second (`condense_chunks`), saved as `out`."""
+    import databento as db
+
+    store = db.DBNStore.from_file(raw)
+    seconds = condense_chunks(store.to_ndarray(count=500_000))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(out, second=seconds.index.to_numpy(),
+                        **{c: seconds[c].to_numpy() for c in seconds.columns})  # fmt: skip
+    return {"seconds": len(seconds), "changes": int(seconds["changes"].sum())}
+
+
+def _md5(path: Path) -> str:
+    digest = hashlib.md5()  # noqa: S324 - matching the Drive's own checksum, not security
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            digest.update(block)
+    return digest.hexdigest()
+
+
+def archive(raw: Path, remote: str, run=subprocess.run) -> bool:
+    """Copy a raw day to the Drive and check it there by its MD5: True only if they match."""
+    from spy0dte.safe_copy import rclone
+
+    program = rclone()
+    if program is None:
+        raise Stopped("rclone isn't installed, so the bought days can't go to the Drive")
+    copied = run([program, "copyto", str(raw), remote], capture_output=True, text=True,
+                 timeout=3600, check=False)  # fmt: skip
+    if copied.returncode != 0:
+        return False
+    there = run([program, "md5sum", remote], capture_output=True, text=True, timeout=600,
+                check=False)  # fmt: skip
+    return there.returncode == 0 and there.stdout.split(" ")[0].strip() == _md5(raw)
+
+
+def settle(data_dir: Path, entry: dict, run=subprocess.run, condense_day=condense) -> None:
+    """A bought day: its one-row-a-second summary here, its raw file on the Drive, checked, and
+    only then off this Mac. Raises Stopped, keeping the raw file, if the Drive can't take it."""
+    day = date.fromisoformat(entry["day"])
+    raw = day_file(data_dir, entry["dataset"], day)
+    out = data_dir / FOLDER / entry["dataset"] / "book-1s" / f"{day}.npz"
+    if not out.exists():
+        entry["condensed"] = condense_day(raw, out)
+    remote = f"{ARCHIVE}/{entry['dataset']}/{SCHEMA}/{day}.dbn.zst"
+    if not archive(raw, remote, run=run):
+        raise Stopped(f"{day}'s raw file couldn't be copied to the Drive and checked; it's kept "
+                      f"at {raw}")  # fmt: skip
+    entry["archived"] = remote
+    raw.unlink()
+    entry["settled"] = datetime.now(ET).isoformat(timespec="seconds")
+
+
+def settle_all(data_dir: Path, log=print, **how) -> int:
+    """Every day bought and downloaded but not yet settled."""
+    ledger = load_ledger(data_dir)
+    done = 0
+    for entry in ledger["bought"]:
+        if entry.get("status") == "done" and not entry.get("settled"):
+            settle(data_dir, entry, **how)
+            _save_ledger(data_dir, ledger)
+            log(f"  settled {entry['day']}")
+            done += 1
+    return done
 
 
 def main() -> None:
@@ -189,12 +317,16 @@ def main() -> None:
     parser.add_argument("--dataset", default=DATASET, choices=DATASETS)
     parser.add_argument("--budget", type=float, default=BUDGET)
     parser.add_argument("--retry", action="store_true", help="after a download that failed")
+    parser.add_argument("--settle", action="store_true", help="settle days not yet settled")
     parser.add_argument("--data", type=Path, default=Path("data"))
     args = parser.parse_args()
     if args.key:
         setup_key()
         return
     try:
+        if args.settle:
+            print(f"Settled {settle_all(args.data)} days.")
+            return
         client = make_client()
         if args.price:
             for dataset in DATASETS:
@@ -208,8 +340,13 @@ def main() -> None:
                       f"{found['bytes'] / 1e9:.2f} GB")  # fmt: skip
             return
         if args.buy:
+            settle_all(args.data)  # anything bought before, first
+            start = datetime.now(ET)
+            stop = datetime.combine(start.date(), STOP_AT, tzinfo=ET)
+            if stop <= start:
+                stop += timedelta(days=1)
             done = buy(args.data, client, args.dataset, min(args.budget, BUDGET),
-                       retry=args.retry)  # fmt: skip
+                       retry=args.retry, settle_each=settle, stop_at=stop)  # fmt: skip
             print(f"Bought {len(done['bought'])} days; ${done['spent']:.2f} spent in all.")
             if done["stopped"]:
                 print(f"Stopped: {done['stopped']}.")

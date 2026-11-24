@@ -98,3 +98,75 @@ def test_the_key_is_saved_only_when_it_works(tmp_path):
 
     assert dbb.setup_key(env, ask_hidden=lambda _: "db-y", make=lambda k: Good, log=said.append)
     assert env.read_text() == f"{dbb.KEY_NAME}=db-y\n" and "db-y" not in " ".join(said)
+
+
+def _records(rows):
+    """MBP-10-shaped records: (ts_recv ns, action, side, size, best bid, best bid size)."""
+    import numpy as np
+
+    names = [
+        f"{s}_{w}_{k:02d}" for k in range(10) for s in ("bid", "ask") for w in ("px", "sz", "ct")
+    ]
+    dtype = [("ts_recv", "u8"), ("action", "S1"), ("side", "S1"), ("size", "u4")] + [
+        (n, "i8") for n in names]  # fmt: skip
+    out = np.zeros(len(rows), dtype=dtype)
+    for i, (ts, action, side, size, bid, bid_sz) in enumerate(rows):
+        out[i]["ts_recv"], out[i]["action"], out[i]["side"], out[i]["size"] = ts, action, side, size
+        out[i]["bid_px_00"], out[i]["bid_sz_00"] = int(bid * 1e9), bid_sz
+    return out
+
+
+def test_a_day_is_summed_up_to_one_row_a_second_across_chunks():
+    s = 1_000_000_000
+    first = _records([(10 * s + 1, b"A", b"B", 100, 600.00, 100),
+                      (10 * s + 9, b"T", b"A", 30, 600.00, 70)])  # fmt: skip
+    second = _records([(10 * s + 99, b"C", b"B", 20, 600.01, 50),  # still second 10
+                       (11 * s, b"T", b"B", 5, 600.01, 45)])  # fmt: skip
+    out = dbb.condense_chunks([first, second])
+    assert out.index.tolist() == [10, 11]
+    row = out.loc[10]
+    assert row["bid_px_00"] == 600.01 and row["bid_sz_00"] == 50  # the second's last book
+    assert (row["added_bid"], row["traded_ask"], row["cancelled_bid"], row["changes"]) == (
+        100,
+        30,
+        20,
+        3,
+    )
+    assert out.loc[11, "traded_bid"] == 5 and out.loc[11, "changes"] == 1
+
+
+def test_a_day_leaves_this_mac_only_once_the_drive_has_it_checked(tmp_path, monkeypatch):
+    import subprocess
+
+    from spy0dte import safe_copy
+
+    monkeypatch.setattr(safe_copy, "rclone", lambda: "rclone")
+    raw = dbb.day_file(tmp_path, dbb.DATASET, date(2026, 11, 20))
+    raw.parent.mkdir(parents=True)
+    raw.write_bytes(b"the day")
+    entry = {"day": "2026-11-20", "dataset": dbb.DATASET}
+    made = lambda raw, out: out.parent.mkdir(parents=True, exist_ok=True) or {"seconds": 1}  # noqa: E731
+
+    def drive(md5):
+        def run(args, **kw):
+            out = f"{md5}  2026-11-20.dbn.zst\n" if args[1] == "md5sum" else ""
+            return subprocess.CompletedProcess(args, 0, stdout=out, stderr="")
+
+        return run
+
+    with pytest.raises(dbb.Stopped, match="kept at"):
+        dbb.settle(tmp_path, entry, run=drive("0" * 32), condense_day=made)
+    assert raw.exists() and "archived" not in entry  # a mismatch: the raw file stays
+    dbb.settle(tmp_path, entry, run=drive(dbb._md5(raw)), condense_day=made)
+    assert not raw.exists() and entry["archived"].endswith("/mbp-10/2026-11-20.dbn.zst")
+
+
+def test_no_new_day_is_begun_after_the_morning_cutoff(tmp_path):
+    from datetime import datetime
+
+    from spy0dte.models import ET
+
+    cut = datetime(2026, 11, 24, 8, 30, tzinfo=ET)
+    done = dbb.buy(tmp_path, _Client(COSTS), budget=120, log=lambda s: None, stop_at=cut,
+                   now=lambda: datetime(2026, 11, 24, 8, 31, tzinfo=ET))  # fmt: skip
+    assert done["bought"] == [] and "8:30 AM" in done["stopped"]
