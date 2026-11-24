@@ -16,6 +16,8 @@ It also saves, for research and machine learning:
 - `data/underlying/YYYY-MM-DD.csv`: SPY's option market once a minute: implied
   volatility, and the day's call and put volume and their ratio, and
 - `data/context/YYYY-MM-DD.csv`: 1-minute candles for related markets (CONTEXT_SYMBOLS).
+- `data/book/YYYY-MM-DD.csv`: SPY's best bid and ask with the shares waiting at each, once a
+  second: the top line of the order book (`TopOfBook`; tastytrade's feed has no deeper levels).
 
 Run it before the open and leave it running:
 
@@ -348,6 +350,51 @@ class OrderFlow:
 
     def close(self) -> None:
         self.csv.close()
+
+
+class TopOfBook:
+    """SPY's best bid and ask with the shares waiting at each, once a second: the last quote of
+    each second and how many quote updates came in it (2026-11-23, the owner asked about Level
+    2; tastytrade's feed gives only this top line of the order book). Sizes are as the feed
+    gives them. A second's row is known from the second after it. A quote stamped earlier than
+    the second being kept (the feed sends some with the time they last changed) counts in it."""
+
+    FIELDS = ["start", "bid", "bid_size", "ask", "ask_size", "updates"]
+
+    def __init__(self, directory: Path) -> None:
+        self.csv = DailyCsv(directory, self.FIELDS)
+        self._second: datetime | None = None
+        self._last: list[float] | None = None
+        self._updates = 0
+
+    def update(self, ts: datetime, bid, bid_size, ask, ask_size) -> None:
+        if bid is None or ask is None:
+            return
+        second = ts.replace(microsecond=0)
+        if self._second is not None and second < self._second:
+            second = self._second
+        if self._second is not None and second > self._second:
+            self._write()
+        if second != self._second:
+            self._second, self._updates = second, 0
+        self._last = [float(bid), _size(bid_size), float(ask), _size(ask_size)]
+        self._updates += 1
+
+    def _write(self) -> None:
+        if self._second is not None and self._last is not None and self._updates:
+            self.csv.write(self._second, [self._second.isoformat(), *self._last, self._updates])
+            self._updates = 0
+
+    def flush(self) -> None:
+        self.csv.flush()
+
+    def close(self) -> None:
+        self._write()
+        self.csv.close()
+
+
+def _size(size) -> float:
+    return math.nan if size is None else float(size)
 
 
 class HistoryCollector:
@@ -728,6 +775,7 @@ class LiveFeed:
         stats = OptionStats(self.data_dir / "options") if self.data_dir else None
         history = HistoryCollector(self.data_dir, self.today) if self.data_dir else None
         flow = OrderFlow(self.data_dir / "flow") if self.data_dir else None
+        book = TopOfBook(self.data_dir / "book") if self.data_dir else None
         market = UnderlyingStats(self.data_dir / "underlying") if self.data_dir else None
         swing = SwingStats(self.data_dir / "swing") if self.data_dir and self._swing else None
         near = NearStats(self.data_dir / "near") if self.data_dir and self._near else None
@@ -751,6 +799,9 @@ class LiveFeed:
                 ts = _ms_to_datetime(ms) if ms else datetime.now(UTC)
                 if symbol == UNDERLYING:
                     self._spy_quote = (float(q.bid_price), float(q.ask_price))
+                    if book is not None:
+                        with extras_guard("SPY's top of the book"):
+                            book.update(ts, q.bid_price, q.bid_size, q.ask_price, q.ask_size)
                 await queue.put(Quote(symbol, ts, float(q.bid_price), float(q.ask_price)))
 
         async def bars() -> None:
@@ -876,6 +927,8 @@ class LiveFeed:
                     with extras_guard("saving the order flow"):
                         flow.flush(datetime.now(UTC))
                         market.snapshot_if_due(datetime.now(UTC))
+                    with extras_guard("SPY's top of the book"):
+                        book.flush()
                 if swing is not None:
                     with extras_guard("longer-dated options"):
                         swing.snapshot_if_due(datetime.now(UTC))
@@ -890,6 +943,8 @@ class LiveFeed:
                     history.flush()
                     stats.snapshot(datetime.now(UTC))  # the day's final figures
                     stats.close()
+                with extras_guard("SPY's top of the book"):
+                    book.close()
                 with extras_guard("saving the order flow"):
                     flow.flush(datetime.now(UTC), final=True)
                     flow.close()

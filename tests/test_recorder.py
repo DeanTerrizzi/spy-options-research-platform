@@ -253,3 +253,24 @@ def test_the_options_a_few_days_out_are_kept_once_a_minute(tmp_path):
     rows = (tmp_path / "near" / "2026-11-06.csv").read_text().splitlines()
     assert rows[0] == "ts,symbol,bid,ask" and len(rows) == 4  # at 1, 2 and 3 minutes
     assert rows[1].split(",")[1:] == ["SPY261109P00700000", "3.1", "3.2"]
+
+
+def test_the_top_of_the_book_is_kept_once_a_second(tmp_path):
+    import csv
+    import math
+
+    from spy0dte.recorder import TopOfBook
+
+    book = TopOfBook(tmp_path / "book")
+    book.update(at(9, 30, 0, 100), 600.00, 300, 600.01, 200)
+    book.update(at(9, 30, 0, 900), 600.00, 500, 600.01, 100)  # the second's last counts
+    book.update(at(9, 30, 0, 50), 600.00, 700, 600.01, 100)  # stamped earlier: still that second
+    book.update(at(9, 30, 2, 10), 600.01, 900, 600.02, None)  # a size missing: kept blank
+    book.update(at(9, 30, 3), None, 1, 600.02, 1)  # a side missing: no quote
+    book.close()
+    text = (tmp_path / "book" / f"{TRADING_DAY}.csv").read_text()
+    rows = list(csv.DictReader(text.splitlines()))
+    assert [(r["bid_size"], r["ask_size"], r["updates"]) for r in rows] == [
+        ("700.0", "100.0", "3"), ("900.0", "nan", "1")]  # fmt: skip
+    assert rows[0]["start"] == at(9, 30).isoformat() and rows[1]["bid"] == "600.01"
+    assert math.isnan(float(rows[1]["ask_size"]))

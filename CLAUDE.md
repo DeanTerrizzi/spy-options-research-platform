@@ -161,7 +161,9 @@ Greeks/volume/open interest, SPY pre-market, and daily history. SPY's daily bars
 are built from 30-minute candles because tastytrade's daily SPY candles skip days. The
 extras are wrapped in `extras_guard`: they must never take down the price feed. For
 research it also saves SPY's order flow (`data/flow/`: buy vs sell volume every 5
-seconds, estimated from trade updates against the quote), its option market (`data/underlying/`: IV, put/call
+seconds, estimated from trade updates against the quote), its top of the book (`data/book/`, from
+2026-11-24: the best bid and ask and the shares at each, once a second, `TopOfBook`; the owner
+asked about Level 2, which tastytrade's feed doesn't have), its option market (`data/underlying/`: IV, put/call
 volume), and related markets' 1-minute candles (`data/context/`, `CONTEXT_SYMBOLS`). For
 research on swing trades (held for days; nothing trades them yet) it records the options of
 the next Friday expiry at least 5 days out and the next two monthly expirations at least 14

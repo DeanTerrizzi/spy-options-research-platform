@@ -1856,6 +1856,7 @@ in `data/`, which git ignores because it's large:
 | `data/options/YYYY-MM-DD.csv` | Once a minute, each recorded option's Greeks, implied volatility, volume, and open interest (tastytrade's figures) |
 | `data/premarket/YYYY-MM-DD.csv` | SPY's 1-minute candles from 4:00 to 9:30 AM |
 | `data/flow/YYYY-MM-DD.csv` | SPY's order flow: every 5 seconds, the volume traded at the ask (buyers in a hurry), at the bid (sellers), and in between, estimated from the feed's trade updates |
+| `data/book/YYYY-MM-DD.csv` | SPY's top of the order book: once a second, the best bid and ask and the shares waiting at each (from November 24, 2026; tastytrade's feed has no deeper levels) |
 | `data/underlying/YYYY-MM-DD.csv` | Once a minute, SPY's option market: implied volatility, and the day's call and put volume and their ratio (if tastytrade sends them) |
 | `data/context/YYYY-MM-DD.csv` | 1-minute candles for related markets: QQQ, IWM, DIA, RSP (equal-weight S&P), TLT, HYG, XLK, XLF, SMH, GLD, UUP |
 | `data/near/YYYY-MM-DD.csv` | From 11/9/2026, every minute, the bid and ask of SPY's options expiring 1 to 7 days out (15 strikes each side of SPY), for research on day trades in them (docs/DAYS-TO-EXPIRY.md). Nothing trades on them yet |
