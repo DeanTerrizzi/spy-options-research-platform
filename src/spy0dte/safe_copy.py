@@ -53,7 +53,8 @@ FOLDER = "SPY bot data"  # made inside the chosen destination
 SETTINGS = "settings"  # the settings zip's name
 ABOUT_FILE = "About these files.txt"
 # Rebuilt by the nightly run from what is copied (or not needed): never copied.
-NOT_COPIED = ("backup", "cost-ideas", "costs", "dte", "history/alpaca", "history/edge", "morning",
+NOT_COPIED = ("backup", "cost-ideas", "costs", "databento", "dte", "history/alpaca", "history/edge",
+              "morning",
               "history/news", "history/news-megacaps", "history/news-stocks", "history/sources",
               "history/fresh", "history/learn",
               "history/reward-risk", "history/signals", "history/time-of-day",

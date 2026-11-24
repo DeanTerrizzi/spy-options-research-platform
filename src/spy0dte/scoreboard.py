@@ -28,7 +28,8 @@ CODE_DIR = Path(__file__).parent
 # left out of the fingerprint so editing it doesn't throw the saved results away.
 NOT_TRADING = {
     "__init__.py", "backup.py", "conditions.py", "cost_ideas.py", "costs.py", "coverage.py",
-    "daily.py", "dte.py", "morning.py", "deans_search.py", "sell_search.py", "news_history.py",
+    "daily.py", "databento_book.py", "dte.py", "morning.py", "deans_search.py", "sell_search.py",
+    "news_history.py",
     "trend_why.py", "day_types.py", "event_study.py", "factors.py", "factor_sources.py",
     "odds.py", "event_odds.py", "tv_tuning.py", "tv_pairs.py", "tv_combos.py", "big_days.py",
     "giveback.py", "breakeven.py", "exit_choices.py", "once_a_day.py", "ema_vwap_rsi.py",
