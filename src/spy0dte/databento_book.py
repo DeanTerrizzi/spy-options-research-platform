@@ -129,7 +129,7 @@ def setup_key(env_file: Path = Path(".env"), ask_hidden=getpass.getpass, make=ma
 
 def latest_day(client, dataset: str, schema: str = SCHEMA) -> date:
     """The latest trading day whose whole session Databento has."""
-    found = client.metadata.get_dataset_range(dataset)
+    found = _asked(lambda: client.metadata.get_dataset_range(dataset))
     end = found.get("schema", {}).get(schema, {}).get("end") or found["end"]
     until = datetime.fromisoformat(str(end).replace("Z", "+00:00")).astimezone(ET)
     day = until.date()
@@ -138,12 +138,28 @@ def latest_day(client, dataset: str, schema: str = SCHEMA) -> date:
     return day
 
 
+def _asked(ask, tries: int = 4, wait=None):
+    """A free question to Databento, asked again after a passing server error (a 502 stopped
+    the first night's buying). Downloads are never retried: a failed one may have been charged."""
+    import time as clock
+
+    wait = wait or clock.sleep
+    for k in range(tries):
+        try:
+            return ask()
+        except Exception as e:  # noqa: BLE001 - only the server's passing errors are retried
+            passing = type(e).__name__ in ("BentoServerError", "ConnectionError", "TimeoutError")
+            if not passing or k == tries - 1:
+                raise
+            wait(30 * (k + 1))
+    return None
+
+
 def price(client, dataset: str, day: date, schema: str = SCHEMA) -> dict:
     start, end = session(day)
-    cost = client.metadata.get_cost(dataset=dataset, start=start, end=end, symbols=[SYMBOL],
-                                    schema=schema)  # fmt: skip
-    size = client.metadata.get_billable_size(dataset=dataset, start=start, end=end,
-                                             symbols=[SYMBOL], schema=schema)  # fmt: skip
+    what = {"dataset": dataset, "start": start, "end": end, "symbols": [SYMBOL], "schema": schema}
+    cost = _asked(lambda: client.metadata.get_cost(**what))
+    size = _asked(lambda: client.metadata.get_billable_size(**what))
     return {"cost": round(float(cost), 4), "bytes": int(size)}
 
 

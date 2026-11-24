@@ -183,6 +183,17 @@ metals, energy, bitcoin and ether, grains; each its `active_month`, from tastytr
 tastytrade gives the last 8,000 minutes (about 5½ days), so a night not kept within that is gone; a
 product goes into a day once, only when the fetch covers all of it, and one added to the list is
 added to the days still within reach (`REACH`).
+`databento_book.py` (2026-11-23, the owner's Databento account and its $125 of free credits: "buy
+as much level 2 SPY data ... working our way backwards") bought SPY's order book on NYSE Arca
+(MBP-10: every change to the top ten levels, about $2.20 to $2.50 a day), regular hours only, back
+from 2026-11-20 while all bought stays within `BUDGET` ($120, so the card on file is never
+charged), each day priced first. A day is noted in `data/databento/ledger.json` before its
+download, and one that fails stops the buying until `--retry`. Each day is settled before the
+next: summed to one row a second here (`data/databento/ARCX.PILLAR/book-1s/DAY.npz`, `condense`),
+and its raw file copied to the owner's Drive (`ARCHIVE`), checked by MD5 there, then deleted here.
+The key is DATABENTO_API_KEY in `.env`, set from a hidden prompt (`--key`): never read or print
+it. data/databento/ is out of the safe copy. Bought data: once the credits are spent, more costs
+the owner money, so never buy past `BUDGET` without their word.
 `quality.py` checks each finished day nightly (session gaps, stale near-the-money
 options, bad or jumping prices, candles against quotes) and grades it good/usable/poor,
 and measures how late the live bot's candles came (`candle_delay`, from its log: a late

@@ -170,3 +170,24 @@ def test_no_new_day_is_begun_after_the_morning_cutoff(tmp_path):
     done = dbb.buy(tmp_path, _Client(COSTS), budget=120, log=lambda s: None, stop_at=cut,
                    now=lambda: datetime(2026, 11, 24, 8, 31, tzinfo=ET))  # fmt: skip
     assert done["bought"] == [] and "8:30 AM" in done["stopped"]
+
+
+def test_a_passing_server_error_on_a_free_question_is_asked_again():
+    class BentoServerError(Exception):
+        pass
+
+    calls, waits = [], []
+
+    def ask():
+        calls.append(1)
+        if len(calls) < 3:
+            raise BentoServerError("502")
+        return 1.25
+
+    assert dbb._asked(ask, wait=waits.append) == 1.25 and waits == [30, 60]
+
+    def refused():
+        raise PermissionError("no")
+
+    with pytest.raises(PermissionError):  # anything else isn't asked again
+        dbb._asked(refused, wait=waits.append)
