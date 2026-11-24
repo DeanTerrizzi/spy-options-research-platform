@@ -78,9 +78,27 @@ def test_a_cut_off_download_counts_in_full_and_is_tried_once_more(tmp_path):
 
     again = tmp_path / "again"
     client = _Client(COSTS)
-    client.timeseries = Flaky(fails=2)
-    done = dbb.buy(again, client, budget=120, log=lambda s: None)
-    assert "two downloads in a row" in done["stopped"]
+    client.timeseries = Flaky(fails=5)  # 11/20 can't be had: set aside after two tries
+    done = dbb.buy(again, client, budget=200, log=lambda s: None)
+    assert [b["day"] for b in done["bought"]] == ["2026-11-23", "2026-11-19", "2026-11-18"]
+    assert "2026-11-17" in done["stopped"] or "history" in done["stopped"]
+    third = _Client(COSTS)
+    third.timeseries = Flaky(fails=5)
+    dbb.buy(again, third, budget=400, log=lambda s: None)
+    # a third try in all, then never again
+    ledger = json.loads((again / dbb.LEDGER).read_text())
+    assert sum(b["day"] == "2026-11-20" and b["status"] == "failed" for b in ledger["bought"]) == 3
+
+
+def test_several_days_failing_stop_the_buying(tmp_path):
+    class Down(_Timeseries):
+        def get_range(self, dataset, start, end, symbols, schema, path):
+            raise ConnectionError("Response ended prematurely")
+
+    client = _Client(COSTS)
+    client.timeseries = Down()
+    done = dbb.buy(tmp_path, client, budget=1000, log=lambda s: None)
+    assert done["bought"] == [] and "3 days in a row" in done["stopped"]
 
 
 def test_a_day_left_pending_by_a_stop_needs_the_owners_retry(tmp_path):

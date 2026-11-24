@@ -34,6 +34,7 @@ import hashlib
 import json
 import os
 import subprocess
+from collections import Counter
 from collections.abc import Iterable
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
@@ -55,6 +56,8 @@ LEDGER = FOLDER / "ledger.json"
 OPEN, CLOSE = time(9, 30), time(16, 0)
 ARCHIVE = "gdrive:SPY bot purchased data/databento"  # where the raw days are kept, off this Mac
 LEVELS = 10
+MAX_TRIES = 3  # cut-off downloads of one day, in all, before it's left
+BAD_DAYS = 3  # days set aside in a row before the buying stops
 STOP_AT = time(8, 30)  # no new day begun after this in the morning: the session's line stays clear
 
 
@@ -169,9 +172,11 @@ def buy(data_dir: Path, client, dataset: str = DATASET, budget: float = BUDGET, 
     """Buy days back from the latest (or `first`), each priced first, while all bought stays
     within `budget`, settling each (`settle_each`) before the next. A download that fails stays in
     the ledger as "failed" at its full price, as if it had all been charged, so buying the day
-    again can never take the total past `budget`; it's tried once more, and two failures in a row
-    stop the buying. Stops too at the first day that wouldn't fit, and at `stop_at` (no new day
-    begun after it). One left "pending" by a stop in the middle needs `retry`."""
+    again can never take the total past `budget`. A day is tried twice a run and `MAX_TRIES` times
+    in all, then set aside for the day before; `BAD_DAYS` days set aside in a row (something
+    wrong beyond one day) stop the buying. Stops too at the first day that wouldn't fit, and at
+    `stop_at` (no new day begun after it). One left "pending" by a stop in the middle needs
+    `retry`."""
     ledger = load_ledger(data_dir)
     pending = [b for b in ledger["bought"] if b.get("status") == "pending"]
     if pending and not retry:
@@ -184,10 +189,16 @@ def buy(data_dir: Path, client, dataset: str = DATASET, budget: float = BUDGET, 
     if pending:
         _save_ledger(data_dir, ledger)
     have = {(b["dataset"], b["day"]) for b in ledger["bought"] if b.get("status") == "done"}
+    tried = Counter(b["day"] for b in ledger["bought"]
+                    if b["dataset"] == dataset and b.get("status") == "failed")  # fmt: skip
     day = first or latest_day(client, dataset)
-    bought, stopped, failures = [], None, 0
+    bought, stopped, this_run, bad_days = [], None, Counter(), 0
     while True:
         if (dataset, str(day)) in have:
+            day = holidays.previous_trading_day(day)
+            continue
+        if tried[str(day)] >= MAX_TRIES:
+            log(f"  {day}: set aside, {tried[str(day)]} downloads were cut off")
             day = holidays.previous_trading_day(day)
             continue
         if stop_at is not None and now() >= stop_at:
@@ -209,6 +220,7 @@ def buy(data_dir: Path, client, dataset: str = DATASET, budget: float = BUDGET, 
         target = day_file(data_dir, dataset, day)
         target.parent.mkdir(parents=True, exist_ok=True)
         scratch = target.with_suffix(".part")
+        scratch.unlink(missing_ok=True)  # what a cut-off download left
         start, end = session(day)
         try:
             client.timeseries.get_range(dataset=dataset, start=start, end=end, symbols=[SYMBOL],
@@ -218,14 +230,19 @@ def buy(data_dir: Path, client, dataset: str = DATASET, budget: float = BUDGET, 
             entry["why"] = f"{type(e).__name__}: {str(e)[:200]}"
             _save_ledger(data_dir, ledger)
             scratch.unlink(missing_ok=True)
-            failures += 1
+            tried[str(day)] += 1
+            this_run[str(day)] += 1
             log(f"  {day}: the download was cut off ({entry['why']}); counted at "
                 f"${found['cost']:.2f}")  # fmt: skip
-            if failures >= 2:
-                stopped = f"two downloads in a row were cut off, the last on {day}"
-                break
+            if this_run[str(day)] >= 2 or tried[str(day)] >= MAX_TRIES:
+                bad_days += 1
+                if bad_days >= BAD_DAYS:
+                    stopped = f"{BAD_DAYS} days in a row couldn't be downloaded, the last {day}"
+                    break
+                log(f"  {day}: set aside for now")
+                day = holidays.previous_trading_day(day)
             continue
-        failures = 0
+        bad_days = 0
         os.replace(scratch, target)
         entry["status"] = "done"
         entry["file_bytes"] = target.stat().st_size
