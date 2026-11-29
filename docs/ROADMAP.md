@@ -191,6 +191,12 @@ Each one written down before looking, judged walk-forward, confirmed on years no
     with Databento's free credits. Imbalance at the best prices looked like it led the next 15 to 30
     minutes over the summer (66% of days), and was gone by the autumn (55%, p 0.9). None of 15 tests
     passed its check. The bot keeps recording the top of the book for any new idea.
+13. The order book as a filter on the strategies (2026-11-28, the owner: "implement level 2 in
+    addition to some of the other strategies"; docs/BOOK-FILTER.md). 20 filters on 116 strategies'
+    trades over the 132 bought days. Skipping trades the ten-level book leans clearly against was
+    the one finalist (+$563 a day against skipping at random, nearly all on the biggest fifth of
+    days). Through the full engine, re-entries took it to +$392, within luck. A live book from
+    Schwab's free API is being set up (applied 11/28), so a new book idea can be judged on days to come.
 
 ## Step 4: real money, carefully (only once the bar is met)
 

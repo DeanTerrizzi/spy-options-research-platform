@@ -86,10 +86,11 @@ def _window_sum(x: np.ndarray, ends: np.ndarray) -> np.ndarray:
     return c[ends] - c[ends - WINDOW]
 
 
-def readings(s: dict[str, np.ndarray]) -> tuple[np.ndarray, dict[str, np.ndarray]]:
-    """The minute ends 9:45 to 3:30 (seconds after 9:30) and each reading there, from the
-    WINDOW seconds before each end only."""
-    ends = np.arange(FIRST, LAST + 1, 60)
+def readings(s: dict[str, np.ndarray], ends: np.ndarray | None = None
+             ) -> tuple[np.ndarray, dict[str, np.ndarray]]:  # fmt: skip
+    """The minute ends 9:45 to 3:30 (seconds after 9:30), or the `ends` given, and each reading
+    there, from the WINDOW seconds before each end only."""
+    ends = np.arange(FIRST, LAST + 1, 60) if ends is None else ends
     bids = np.stack([s[f"bid_sz_{k:02d}"] for k in range(LEVELS)])
     asks = np.stack([s[f"ask_sz_{k:02d}"] for k in range(LEVELS)])
     top = _ratio(s["bid_sz_00"], s["ask_sz_00"])

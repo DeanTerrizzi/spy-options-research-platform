@@ -1024,6 +1024,18 @@ at 15 and 30 minutes, depth imbalance at 30 the other way). The check on Septemb
 passed none (top +0.003, p 0.9). Those months are spent for these readings; a new order-book idea
 is judged on days to come. It only measures.
 
+`book_filter.py` (2026-11-28, the owner: "implement level 2 in addition to some of the other
+strategies"; docs/BOOK-FILTER.md, its plan written first) asks whether the strategies' trades do
+better when the book leans their way. Every replayable strategy was replayed at real prices on the
+132 bought days, each trade kept with its way (`way_of`: a credit spread's is its sold side's). Each
+of the five readings was tried four ways: follow or fade, any lean or a clear one (`TESTS`). That's
+20 tests, judged by day against skipping as many at random, at the bar for 35 (with order_book's 15).
+One finalist: following the ten levels when they lean clearly, +$563 a day, nearly all of it on the
+biggest fifth of days. Through the full engine (`with_filter`, the research's own wrapper around
+`_enter`, matched to the cent when it skips nothing), re-entries took it to +$392, within luck, so
+there's no forward test. These days are spent for book filters. It only measures. A live book
+(Schwab's Trader API, applied for 2026-11-28) is what a new book idea would be judged on.
+
 ## Fear in the market
 
 `fear.py` (2026-11-28, the owner: "research on the fear in the market and backtesting based on it";

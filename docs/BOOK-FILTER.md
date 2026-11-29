@@ -94,3 +94,57 @@ test gets its own written plan:
 - those live books aren't Arca's, so the forward test judges the live version on its own days.
 
 It only measures. Nothing trades on it.
+
+## Explored (2026-11-28): one finalist, and it failed the full engine
+
+**What was replayed.** 116 strategies on 132 days (2026-05-15 to 2026-11-20). That came to 21,076
+trades, 20,790 of them with a way. As they trade now, the strategies made +$1,200 a day on these
+days.
+
+**The bar.** p < 0.05 / 35 = 0.0014, with the low end of each test's range above zero.
+
+**The 20 tests.** One was a finalist: **following the ten-level book when it leans clearly**,
+skipping the trades the book leans clearly against.
+
+| Test | Against skipping as many at random, a day | Its range | Halves |
+|---|---|---|---|
+| Ten levels, follow, clear lean | +$563 | +$27 to +$1,099 | +$350, +$777 |
+| Ten levels, follow, any lean | +$484 | −$268 to +$1,236 | −$20, +$987 |
+| Best prices, fade, any lean | +$395 | −$339 to +$1,128 | +$75, +$715 |
+| Ten levels, fade, any lean | −$539 | −$1,333 to +$256 | −$5, −$1,072 |
+
+The other 16 were nearer nothing either way. Fading the ten levels is the mirror image of following
+them, so it came out about as far below zero.
+
+**Where the finalist's gain came from:**
+- **The trades it skipped** averaged −$9.93, against +$14.76 for those it kept.
+- **The biggest fifth of days** gave nearly all of it: +$2,542 a day there, +$0.73 on the rest.
+- **Five days** (11/5, 6/5, 11/20, 10/16 and 8/4) gave $40,142 of its $68,701.
+- **Every family** gained except the trend pullbacks and the credit spreads.
+
+On a big day the deep book leans with the move, so trades against it are mostly trades against the
+day. That's a big-day effect, and earlier research found big days can't be told early enough to
+use it.
+
+**Through the full engine** the filter stops each entry the book leans clearly against. The
+strategy may then enter again later, as it would live. With a threshold no reading can reach, it
+matched the replay to the cent.
+
+| | Full engine | The trades alone |
+|---|---|---|
+| Against keeping as many at random, a day | **+$392** | +$563 |
+| Its range | −$48 to +$833 | +$27 to +$1,099 |
+| Halves | +$288, +$496 | +$350, +$777 |
+| Trades | 17,647, against 19,462 as now | 15,813 kept |
+| Biggest fifth of days | +$1,691 a day | +$2,542 |
+| The rest | +$23 a day | +$0.73 |
+
+It didn't pass: the low end is below zero. The full engine made 1,834 more trades than the
+trades alone kept, mostly entries a skipped signal let through later. With them the gain fell by
+about a third. As traded, the filtered strategies made $1,807 a day against $1,617 without it,
+which is within luck.
+
+So by this plan there's no forward test. These 132 days are spent for these filters: a book filter
+built from these results is a new idea, judged on days to come. The nearest, following the ten
+levels when they lean clearly, can only be judged live, from Schwab's book once it's set up. Schwab's
+book isn't Arca's, so it would start its own record.
