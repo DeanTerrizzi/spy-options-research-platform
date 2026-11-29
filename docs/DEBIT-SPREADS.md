@@ -52,3 +52,39 @@ A **finalist** has:
 
 A finalist that passes is also described on QQQ's days (docs/QQQ.md). Switching it on is the
 owner's call, as a new version judged on days to come. It only measures.
+
+## What it found (2026-11-29)
+
+Explored on 2023-01-03 to 2024-12-31: 497 days and 106 option buyers, about 80,600 trades at each
+width. The kept result is `data/research/debit-spreads/explore.json`.
+
+**No width was a finalist: each did worse than single options, though none beyond luck at the bar
+for 5.** The check ran with none (`check.json`), so 2025-2026 stay unspent for debit spreads.
+
+| | A day against as they are | Cautious end to best | Halves | Strategies better / worse |
+|---|---|---|---|---|
+| $1 wide | −$478 | −$994 to +$38 | −$299, −$655 | 10 / 94 |
+| $2 wide | −$237 | −$648 to +$175 | −$90, −$383 | 16 / 88 |
+| $3 wide | −$117 | −$437 to +$204 | −$14, −$219 | 33 / 71 |
+
+The trades, described, at one contract each:
+
+| | Total | A trade | Won | Average win | Average loss |
+|---|---|---|---|---|---|
+| As they are | −$89,657 | −$1.11 | 23% | $98.20 | −$31.07 |
+| $1 wide | −$327,141 | −$4.06 | 29% | $21.79 | −$14.70 |
+| $2 wide | −$207,281 | −$2.57 | 25% | $48.80 | −$19.67 |
+| $3 wide | −$147,675 | −$1.84 | 24% | $68.97 | −$23.73 |
+
+- **The cap costs the big days.** On the biggest fifth of days a $1 spread made $5,033 a day less
+  than single options ($2: −$3,750; $3: −$2,518). On the other four days in five it made more
+  ($1: +$670; $2: +$648; $3: +$488), and that wasn't enough.
+- **What it saves and what it costs.** A $1 spread halves the average loss ($31 to $15) but cuts the
+  average win from $98 to $22. Its two legs also pay two spreads and two fees. The wider the
+  spread, the nearer it comes to the single option.
+- **The strategies.** Those helped most were the trend pullbacks (htf-pullback, combo-htf-fisher,
+  +$4,003 to +$4,278 at $3). Those hurt most were deans-strategy (−$9,407 at $1), vwap-pullback
+  and fisher-turn.
+
+**What it means:** cheaper isn't better here. Selling the far option cuts what's paid, but the
+strategies' money comes from the few trades that run far, and a spread caps exactly those.

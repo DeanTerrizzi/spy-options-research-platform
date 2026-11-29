@@ -234,6 +234,8 @@ def check(data_dir: Path, log=print, processes: int = 6) -> dict:
 
 
 def words(result: dict) -> str:
+    if "days" not in result:
+        return "No width was a finalist, so the check ran with none: these days stay unspent."
     a = result.get("as_they_are") or {}
     lines = [f"{result.get('days')} days ({result.get('first')} to {result.get('last')}), "
              f"allowing for {result.get('tried')}. As they are: {a}"]  # fmt: skip

@@ -1036,6 +1036,27 @@ biggest fifth of days. Through the full engine (`with_filter`, the research's ow
 there's no forward test. These days are spent for book filters. It only measures. A live book
 (Schwab's Trader API, applied for 2026-11-28) is what a new book idea would be judged on.
 
+## QQQ and debit spreads
+
+Two ideas from a ChatGPT review the owner shared (2026-11-28: "sure, we can try to implement all
+the ideas you think are worth trying out"), each with its plan written first. Both only measure.
+
+- **QQQ** (`qqq.py`, docs/QQQ.md): every replayable strategy, unchanged, on a market none was built
+  on, through real_prices.py's replay. Its data: ThetaData's same-day QQQ options by the minute
+  (`thetadata.fetch(symbol="QQQ")`, `QQQ_FOLDER`: every day from 2023, Mondays, Wednesdays and
+  Fridays in 2020-2022; bought data, on the Drive) and Alpaca's QQQ minutes. They're laid out in a
+  folder where QQQ stands in for SPY (`prepare`, data/research/qqq/data/: candles under SPY's name,
+  options under SPY's symbols, the VIX family and the calendar linked), so the trading code is
+  untouched. The check (2023-01-03 to 2026-11-25, once) passed none: −$488,632 together, −$3.17 a
+  trade against SPY's −$1.10 on the same days with spreads about alike, the big fifth of days
+  +$1.39M; 20 of 116 up, none beyond luck. QQQ's 2023-2026 are spent for these strategies;
+  2020-2022 stay unspent.
+- **Debit spreads** (`debit_spreads.py`, docs/DEBIT-SPREADS.md): the option buyers at the trading
+  code's own `debit_width` ($1, $2, $3) against single options, by day, at the bar for 5 (with
+  cost_ideas' two). On 2023-2024 every width did worse (−$478, −$237, −$117 a day), the narrowest
+  worst, within luck: the cap costs the big days' runners more than the cheaper entry saves. The
+  check ran with none, so 2025-2026 stay unspent for debit spreads.
+
 ## Fear in the market
 
 `fear.py` (2026-11-28, the owner: "research on the fear in the market and backtesting based on it";

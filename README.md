@@ -124,7 +124,7 @@ value, anything shaped like a key, an email address, or a home folder.
 
 ## Testing
 
-- About 990 pytest tests, written alongside the code: strategies, the engine and its fills,
+- About 1,050 pytest tests, written alongside the code: strategies, the engine and its fills,
   risk limits, every research study's rules, the evening run, the backup recorder's gap
   filling, the app's API, and the publishing check above.
 - GitHub Actions runs `ruff format --check`, `ruff check` and the full suite on Linux from a
@@ -142,6 +142,7 @@ All at real option prices, after fees, judged out of sample:
 | Question | Finding |
 |---|---|
 | Does any strategy make money? | No. The 116 strategies that can be replayed lost $174,013 together over 2023 to 2026, at one contract a trade. None made money beyond luck. ([report](docs/REPORT-2023-2026.md)) |
+| Do they work on another market? | No. Unchanged on QQQ's same-day options over 2023 to 2026, the same strategies lost $488,632 together, in the same shape: the big days paid and the rest lost more. ([QQQ](docs/QQQ.md)) |
 | Why not? | Same-day options are priced about right. An at-the-money straddle held from 9:46 to 3:45 came out about even at the midpoint over 968 days. Whoever trades pays the spread and fees. |
 | What about the paper profits? | Forty paper days made +$142,000, all of it on four days of a 10% fall in SPY. The other 36 days lost $259 together. The bot behaves like about 23 straddles. |
 | Can a big day be spotted early? | Partly. A 9:45 AM forecast is right about 7 times in 10, against 3 in 10 for any day, but the options already price it in. ([big days](docs/BIG-DAYS.md)) |

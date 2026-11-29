@@ -197,6 +197,16 @@ Each one written down before looking, judged walk-forward, confirmed on years no
     the one finalist (+$563 a day against skipping at random, nearly all on the biggest fifth of
     days). Through the full engine, re-entries took it to +$392, within luck. A live book from
     Schwab's free API is being set up (applied 11/28), so a new book idea can be judged on days to come.
+14. Two ideas from a ChatGPT review (2026-11-28, the owner: "try to implement all the ideas you
+    think are worth trying out"):
+    - **The strategies on QQQ** (docs/QQQ.md): all 116, unchanged, on QQQ's same-day options
+      2023-2026. None made money: −$3.17 a trade against SPY's −$1.10, the same shape (the big days
+      pay, the rest lose more). QQQ's 2020-2022 options are kept, unspent.
+    - **Debit spreads instead of single options** (docs/DEBIT-SPREADS.md): $1, $2 and $3 wide on
+      2023-2024. Each did worse, the narrowest worst: the cap costs the big days' runners.
+    - **A risk budget on the Calculator:** a trade may risk at most a share of the account.
+    - **For real money:** ask tastytrade how FINRA's new intraday margin rules (in place of the
+      $25,000 pattern-day-trader minimum, from June 2026) apply to the account.
 
 ## Step 4: real money, carefully (only once the bar is met)
 
