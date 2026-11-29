@@ -66,3 +66,37 @@ before it changes a trade.
 
 The gauge goes on the app's Today page as information, with each part shown, whatever the
 research finds. Nothing trades on it.
+
+## Explored (2026-11-28): no finalist, so nothing was checked
+
+The gauge reads as it should on days whose mood is known:
+
+| Day | Reading |
+|---|---|
+| 2025-04-08 (the tariff crash) | 1.4, extreme fear |
+| 2024-08-05 (the yen carry unwind) | 7.4, extreme fear |
+| 2023-10-27 | 16.9, extreme fear |
+| 2024-07-16 (the summer's highs) | 79.7, extreme greed |
+
+On 2023-2024, 26% of sessions followed a fearful close and 6% an extreme one.
+
+None of the 27 tests reached the bar (0.05 / 27 = 0.00185). The nearest:
+
+| Question | Fearful days | Other days | p |
+|---|---|---|---|
+| Candle-pattern strategies, a day | +$15.73 | −$14.71 | 0.044 |
+| All strategies together, a day | +$598 | −$498 | 0.10 |
+| SPY over the next 5 sessions | +0.90% | +0.32% | 0.10 |
+| SPY over the next 20 sessions | +2.78% | +1.47% | 0.14 |
+| Calls' move minus puts' (fear) | +$0.015 | +$0.010 | 0.89 |
+
+**What it says:**
+- **The strategies.** They did better after fearful closes, but within luck. That fits what's
+  known: fearful days are bigger days, and the bot moves like a set of straddles.
+- **SPY afterwards.** It rose a little more after fear, the buy-the-dip lean, also within luck.
+- **Calls against puts.** On fearful mornings neither went further than the other.
+- **Too few to judge.** Extreme fear's 5- and 20-day questions had fewer than 10 separate months on
+  their side.
+
+The check ran with none (`check.json`), so 2025-2026 stay unspent for these questions. The gauge
+goes on the app as information.

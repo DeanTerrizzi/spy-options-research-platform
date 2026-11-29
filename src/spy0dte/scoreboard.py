@@ -39,7 +39,7 @@ NOT_TRADING = {
     "big_move_days.py", "night_watch.py", "level_watch.py", "foreign_markets.py",
     "futures_morning.py",
     "premarket_volume.py",
-    "edge.py", "far_options.py", "in_play.py", "indicator_search.py", "retest_search.py",
+    "edge.py", "far_options.py", "fear.py", "in_play.py", "indicator_search.py", "retest_search.py",
     "changes.py", "fresh_years.py", "history.py", "holidays.py", "ml.py", "moves.py",
     "nightly.py", "notify.py",
     "opinions.py", "order_book.py", "overlap.py",
