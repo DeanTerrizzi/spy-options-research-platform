@@ -859,9 +859,9 @@ def test_the_week_on_a_page(tmp_path, monkeypatch):
     )
     assert len(r["readiness"]["lines"]) == 9 and r["readiness"]["headline"].startswith("Not ready")
     # A week with a holiday has four sessions, and says which day the market is closed
-    t = client.get("/api/report?week=2026-11-25").json()
-    assert [d["day"][-2:] for d in t["days"]] == ["23", "24", "25", "27"]
-    assert t["holidays"] == [{"day": "2026-11-26", "name": "Thanksgiving"}]
+    t = client.get("/api/report?week=2027-11-24").json()  # a week still to come
+    assert [d["day"][-2:] for d in t["days"]] == ["22", "23", "24", "26"]
+    assert t["holidays"] == [{"day": "2027-11-25", "name": "Thanksgiving"}]
     assert not t["over"] and t["changes"] == []  # it hasn't happened yet
     assert client.get("/api/report?week=soon").status_code == 400
     # ...and the week card's own numbers come from the same review

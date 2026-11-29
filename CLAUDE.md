@@ -1012,6 +1012,18 @@ RSI) on any of seven timeframes agrees with them? It ran 28 tests, and on 2023-2
 $1 to $2.50 a contract. The check ran with none, so 2025-2026 stay unspent for them. It only
 measures.
 
+## The order book
+
+`order_book.py` (2026-11-28, the owner's "yes" to testing Level 2; docs/ORDER-BOOK.md, its plan
+written first) reads the 132 bought days of NYSE Arca's book (databento_book.py's one-row-a-second
+summaries). Five readings are taken at each minute end from 9:45 to 3:30, from the 5 minutes before
+only: top and ten-level imbalance, walls, pulled orders, and who traded in a hurry. Each is ranked
+against SPY's midpoint move over the next 5, 15 and 30 minutes from one second after, each day's
+rho one number, so 15 tests at 0.05 / 15. Explored on May to August: three finalists (top imbalance
+at 15 and 30 minutes, depth imbalance at 30 the other way). The check on September to November-20
+passed none (top +0.003, p 0.9). Those months are spent for these readings; a new order-book idea
+is judged on days to come. It only measures.
+
 ## Sitting out a day
 
 `sit_out.py` (2026-11-23, the owner, after a +4.9% gap and a choppy session lost $7,728: "red

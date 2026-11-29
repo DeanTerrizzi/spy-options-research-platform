@@ -187,6 +187,10 @@ Each one written down before looking, judged walk-forward, confirmed on years no
     kept forward until about November 2027. Nothing told the next bar usefully or how straight a
     session runs. Round 2: no timeframe's pattern agreeing with a trade made it go meaningfully
     further its way (the nearest, about $1 to $2.50 a contract on 1 and 5 minutes, short of the bar).
+12. The order book (2026-11-28, docs/ORDER-BOOK.md): 132 days of SPY's Level 2 on NYSE Arca, bought
+    with Databento's free credits. Imbalance at the best prices looked like it led the next 15 to 30
+    minutes over the summer (66% of days), and was gone by the autumn (55%, p 0.9). None of 15 tests
+    passed its check. The bot keeps recording the top of the book for any new idea.
 
 ## Step 4: real money, carefully (only once the bar is met)
 

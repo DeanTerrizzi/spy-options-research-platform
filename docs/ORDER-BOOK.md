@@ -72,3 +72,22 @@ reading is read the other way round from the top one. More shares waiting all do
 went with SPY falling over the next half hour, and more shares at the best bid with it rising.
 
 These three are checked once, next, on 2026-09-01 to 2026-11-20.
+
+## The check (2026-11-28): none passed
+
+On 58 days (2026-09-01 to 2026-11-20), with the bar still at p < 0.0033:
+
+| Finalist | Explored | Checked | Days it pointed right | p |
+|---|---|---|---|---|
+| Top imbalance, next 30 min | +0.094 | +0.003 | 55% | 0.90 |
+| Top imbalance, next 15 min | +0.053 | +0.005 | 55% | 0.78 |
+| Depth imbalance, next 30 min | −0.076 | −0.039 | 59% (the other way) | 0.072 |
+
+The top imbalance's lean over the summer was gone by the autumn. The depth reading still leaned
+the same way but about half as much, within luck. So on Arca's book, at the minutes the bot can
+act on, the order book told SPY's next move no better than chance. Faster horizons (seconds)
+weren't asked: the bot can't act on them, and an option's spread is wider than what they're
+worth.
+
+September to November are now spent for these readings. A new order-book idea is judged on days
+the bot records from now on (`data/book/`), or on more bought days, with its own plan.
