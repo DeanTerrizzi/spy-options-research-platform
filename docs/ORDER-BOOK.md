@@ -56,3 +56,19 @@ trade on it pays. A pass goes on to its own written plan:
   2026-11-24), the only part of the book the bot sees live.
 
 Nothing trades on this study.
+
+## Explored (2026-11-28): three finalists
+
+Over 74 days (2026-05-15 to 2026-08-31), with the bar at p < 0.0033:
+
+| Reading and horizon | Average day's rho | Days it pointed right | p |
+|---|---|---|---|
+| Top imbalance, next 30 min | +0.094 | 66% | 0.0000015 |
+| Depth imbalance, next 30 min | −0.076 | 35% (the other way, 65%) | 0.00085 |
+| Top imbalance, next 15 min | +0.053 | 66% | 0.002 |
+
+Nothing else reached the bar: the walls, the pulled orders, and who traded in a hurry. The depth
+reading is read the other way round from the top one. More shares waiting all down the bid side
+went with SPY falling over the next half hour, and more shares at the best bid with it rising.
+
+These three are checked once, next, on 2026-09-01 to 2026-11-20.
