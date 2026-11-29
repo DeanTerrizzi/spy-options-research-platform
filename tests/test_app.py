@@ -981,3 +981,9 @@ def test_every_timeframe_is_served_for_a_day(tmp_path):
     assert got["day"] == str(TRADING_DAY) and {r["frame"] for r in got["rows"]} >= {"1m"}
     assert client.get("/api/timeframes", params={"day": "2026-09-01"}).json()["rows"] == []
     assert client.get("/api/timeframes", params={"day": "soon"}).status_code == 400
+
+
+def test_the_fear_gauge_is_served_and_empty_before_its_first_evening(tmp_path):
+    client = TestClient(create_app(_data(tmp_path)))
+    got = client.get("/api/fear", params={"day": str(TRADING_DAY)}).json()
+    assert got["latest"] is None and got["history"] == []

@@ -16,8 +16,15 @@ more or less (once_a_day.py's replay at real prices), and what did SPY do over t
 sessions. Explored on `EXPLORE`, checked once on `CHECK` for finalists only, both at 0.05 /
 `tried()` and the same sign. It only measures.
 
+The app's Today page shows the gauge as information (`reading`): the evening step "keep the fear
+gauge" (`keep`) fetches the four funds' daily candles again, adds the newest days of every stock's
+(`extend_stocks`, its own copy in `STOCK_FILE`, started from the stock-news study's), and keeps the
+recent readings (`GAUGE_FILE`). The put/call part ends with ThetaData's file (2026-11-06): the
+recorder's own put/call file was never written, so the live gauge has six parts.
+
     uv run python -m spy0dte.fear --fetch     # SPY, TLT, HYG and IEF's daily candles (Alpaca)
     uv run python -m spy0dte.fear --explore | --check
+    uv run python -m spy0dte.fear --keep      # the evening's part, now
 """
 
 from __future__ import annotations
@@ -48,6 +55,9 @@ CHECK = (date(2025, 1, 2), date(2026, 11, 20))
 STOCKS = Path(history.HISTORY_DIR) / history.ALPACA / "news-stocks" / "daily.npz"
 PUT_CALL = Path("research") / "swing-ideas" / "daily.csv"
 MIN_PRICE = 5.0
+STOCK_FILE = FOLDER / "stocks.npz"  # every stock's closes and volumes, kept up to date
+GAUGE_FILE = FOLDER / "gauge.json"
+KEEP_DAYS = 130  # recent readings kept for the app
 # Each part, and whether a higher value means fear (so its score is turned round).
 PARTS = {"momentum": False, "strength": False, "breadth": False, "put_call": True,
          "volatility": True, "safe_haven": False, "junk": False}  # fmt: skip
@@ -107,9 +117,65 @@ def _put_call(data_dir: Path) -> pd.Series:
     return df.set_index("day")["put_call"].dropna()
 
 
+def extend_stocks(data_dir: Path, keys=None, get=None, today: date | None = None,
+                  log=print) -> int:  # fmt: skip
+    """Add the days since the last kept to every stock's closes and volumes (`STOCK_FILE`,
+    started from the stock-news study's file, which stays as it is). Returns the days added."""
+    from datetime import time as clock_time
+    from datetime import timedelta
+
+    from spy0dte import holidays, in_play
+
+    path = data_dir / STOCK_FILE
+    source = path if path.exists() else data_dir / STOCKS
+    z = np.load(source, allow_pickle=True)
+    symbols = [str(x) for x in z["symbols"]]
+    days = [str(d) for d in z["days"]]
+    close, volume = z["close"].astype(np.float32), z["volume"].astype(np.float32)
+    today = today or date.today()
+    first = date.fromisoformat(days[-1]) + timedelta(days=1)
+    last = holidays.previous_trading_day(today)
+    if first > last:
+        if not path.exists():
+            _save_stocks(path, symbols, days, close, volume)
+        return 0
+    keys = in_play._keys(keys)
+    found: dict[str, dict[str, tuple[float, float]]] = {}
+    start, end = in_play._at(first, clock_time(0)), in_play._at(last, clock_time(23, 59))
+    for k in range(0, len(symbols), in_play.DAILY_BATCH):
+        query = in_play._query(symbols[k : k + in_play.DAILY_BATCH], "1Day", start, end)
+        for page in in_play.bars_pages(query, keys, get):
+            for symbol, bars in page.items():
+                for b in bars:
+                    found.setdefault(str(in_play._day_of(b)), {})[symbol] = (b["c"], b["v"])
+    new_days = sorted(d for d in found if d > days[-1] and holidays.is_trading_day(
+        date.fromisoformat(d)))  # fmt: skip
+    if new_days:
+        row = {s_: i for i, s_ in enumerate(symbols)}
+        add_c = np.full((len(symbols), len(new_days)), np.nan, dtype=np.float32)
+        add_v = np.full((len(symbols), len(new_days)), np.nan, dtype=np.float32)
+        for j, d in enumerate(new_days):
+            for symbol, (c, v) in found[d].items():
+                if symbol in row:
+                    add_c[row[symbol], j], add_v[row[symbol], j] = c, v
+        close = np.concatenate([close, add_c], axis=1)
+        volume = np.concatenate([volume, add_v], axis=1)
+        days += new_days
+    _save_stocks(path, symbols, days, close, volume)
+    log(f"  stocks: {len(new_days)} days added, to {days[-1]}")
+    return len(new_days)
+
+
+def _save_stocks(path: Path, symbols, days, close, volume) -> None:
+    path.parent.mkdir(parents=True, exist_ok=True)
+    np.savez_compressed(path, symbols=np.array(symbols), days=np.array(days), close=close,
+                        volume=volume)  # fmt: skip
+
+
 def stock_parts(data_dir: Path) -> pd.DataFrame:
     """Strength and breadth from every listed stock's daily candles."""
-    z = np.load(data_dir / STOCKS, allow_pickle=True)
+    path = data_dir / STOCK_FILE
+    z = np.load(path if path.exists() else data_dir / STOCKS, allow_pickle=True)
     days = pd.to_datetime(z["days"])
     close = pd.DataFrame(z["close"].T.astype(float), index=days)
     volume = pd.DataFrame(z["volume"].T.astype(float), index=days)
@@ -137,9 +203,15 @@ def parts(data_dir: Path) -> pd.DataFrame:
     out["safe_haven"] = spy.pct_change(20) - tlt.reindex(spy.index).pct_change(20)
     out["junk"] = hyg.reindex(spy.index).pct_change(20) - ief.reindex(spy.index).pct_change(20)
     v = vix.reindex(spy.index)
+    if len(v) and np.isnan(v.iloc[-1]):  # Cboe's file can lag a day or two: the bot's own
+        from spy0dte.big_days import _recorded_vix  # recording has the close's level
+
+        for day in v.index[-5:]:
+            if np.isnan(v[day]) and (level := _recorded_vix(data_dir, day.date())) is not None:
+                v[day] = level
     out["volatility"] = v / v.rolling(50).mean() - 1
     out["put_call"] = pc.reindex(spy.index).rolling(5).mean()
-    if (data_dir / STOCKS).exists():
+    if (data_dir / STOCK_FILE).exists() or (data_dir / STOCKS).exists():
         out = out.join(stock_parts(data_dir), how="left")
     return out[list(PARTS)]
 
@@ -169,6 +241,48 @@ def band_of(value: float) -> str | None:
     if value < 55:
         return "neutral"
     return "greed" if value < 75 else "extreme greed"
+
+
+# --- the app's reading ---
+
+
+def keep(data_dir: Path, keys=None, get=None, today: date | None = None, log=print) -> str:
+    """The evening's part: the funds and the stocks brought up to date, and the recent
+    readings kept for the app."""
+    fetch(data_dir, keys=keys, get=get, log=lambda s_: None, today=today)
+    added = extend_stocks(data_dir, keys=keys, get=get, today=today, log=lambda s_: None)
+    p = parts(data_dir)
+    s_ = scores(p)
+    g = gauge(p)
+    rows = []
+    for day in g.dropna().index[-KEEP_DAYS:]:
+        rows.append({"day": day.strftime("%Y-%m-%d"), "gauge": round(float(g[day]), 1),
+                     "band": band_of(float(g[day])),
+                     "scores": {k: None if np.isnan(v) else round(float(v))
+                                for k, v in s_.loc[day].items()},
+                     "values": {k: None if np.isnan(v) else round(float(v), 5)
+                                for k, v in p.loc[day].items()}})  # fmt: skip
+    path = data_dir / GAUGE_FILE
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(json.dumps({"made": date.today().isoformat(), "days": rows}))
+    if not rows:
+        return "no reading yet"
+    last = rows[-1]
+    return (f"the fear gauge at {last['day']}'s close: {last['gauge']:.0f}, {last['band']} "
+            f"({added} stock days added)")  # fmt: skip
+
+
+def reading(data_dir: Path, day: date) -> dict:
+    """What the app shows for a session: the gauge at the last close before it, its parts,
+    and the readings before."""
+    path = data_dir / GAUGE_FILE
+    if not path.exists():
+        return {"day": str(day), "latest": None, "history": []}
+    kept = json.loads(path.read_text())["days"]
+    before = [r for r in kept if r["day"] < str(day)]
+    return {"day": str(day), "latest": before[-1] if before else None,
+            "history": [{"day": r["day"], "gauge": r["gauge"]} for r in before[-90:]],
+            "parts": list(PARTS), "fear_below": FEAR, "extreme_below": EXTREME_FEAR}  # fmt: skip
 
 
 # --- the questions ---
@@ -319,10 +433,14 @@ def main() -> None:
     parser.add_argument("--fetch", action="store_true")
     parser.add_argument("--explore", action="store_true")
     parser.add_argument("--check", action="store_true")
+    parser.add_argument("--keep", action="store_true", help="the evening's part, now")
     parser.add_argument("--data", type=Path, default=Path("data"))
     args = parser.parse_args()
     if args.fetch:
         fetch(args.data)
+        return
+    if args.keep:
+        print(keep(args.data))
         return
     print(words(check(args.data) if args.check else explore(args.data)))
 

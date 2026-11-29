@@ -684,6 +684,47 @@ function drawTimeframes(t) {
     + `It describes the past, it isn't a forecast, and nothing trades on it. Under ${TF_FEW} times before is too few to say.${made}`;
 }
 
+// The fear gauge at the close before the day shown (fear.py): information only.
+const FEAR_PARTS = {
+  momentum: ["Momentum", "SPY against its 125-day average"],
+  strength: ["Strength", "Stocks at 52-week highs against lows"],
+  breadth: ["Breadth", "Volume of rising stocks against falling, 20 days"],
+  put_call: ["Put/call", "Puts traded against calls, 5 days"],
+  volatility: ["Volatility", "VIX against its 50-day average"],
+  safe_haven: ["Safe havens", "Stocks against long Treasuries, 20 days"],
+  junk: ["Junk bonds", "High-yield bonds against Treasuries, 20 days"],
+};
+const fearTone = (x) => (x < 45 ? "loss" : x >= 55 ? "gain" : "");
+const fearWord = (band) => band ? band.charAt(0).toUpperCase() + band.slice(1) : "";
+
+function drawFear(f) {
+  const latest = f && f.latest;
+  $("fear-card").classList.toggle("hidden", !latest);
+  if (!latest) return;
+  $("fear-as-of").textContent = `at ${longDay(latest.day, { weekday: "short", month: "short", day: "numeric" })}'s close`;
+  const value = $("fear-value");
+  value.textContent = latest.gauge.toFixed(0);
+  value.className = `fear-value ${fearTone(latest.gauge)}`;
+  $("fear-band").textContent = fearWord(latest.band);
+  $("fear-marker").style.left = `${Math.max(0, Math.min(100, latest.gauge))}%`;
+  drawSpark($("fear-spark"), f.history.map((h) => h.gauge - 50));
+  $("fear-spark-note").textContent = f.history.length
+    ? `The last ${f.history.length} closes, from ${longDay(f.history[0].day, { month: "short", day: "numeric" })}` : "";
+  fill($("fear-parts"), f.parts.map((name) => {
+    const [label, says] = FEAR_PARTS[name] || [name, ""];
+    const score = latest.scores[name];
+    const bar = el("div", { class: "fear-part-bar" }, el("i", { class: score == null ? "" : fearTone(score) }));
+    bar.firstChild.style.width = `${score == null ? 0 : score}%`;
+    return el("li", { title: says },
+      el("div", { class: "fear-part-name" }, el("b", { text: label }), el("span", { class: "muted small", text: says })),
+      bar,
+      el("span", { class: `num ${score == null ? "muted" : ""}`, text: score == null ? "not kept" : String(score) }));
+  }));
+  $("fear-note").textContent = "0 is extreme fear and 100 extreme greed, built as CNN's Fear & Greed Index is described: "
+    + "each part ranked against the year before it, then averaged. It's known at a close and shown for the session after. "
+    + "Information only: on 2023-2024, fear told neither the strategies' calls from their puts nor SPY's next days beyond luck.";
+}
+
 async function refreshToday() {
   const day = dayInput.value || todayNY();
   const isToday = day === todayNY(), isYesterday = day === yesterdayNY();
@@ -692,14 +733,16 @@ async function refreshToday() {
     if (state.plan && state.plan.day !== day) hidePlan();
     if (!state.plan) refreshPastPlan(day).catch((error) => { console.error("the day's plan", error); hidePlan(); });
   }
-  const [report, bars, markets, frames] = await Promise.all([
+  const [report, bars, markets, frames, fearNow] = await Promise.all([
     api(`/api/day?day=${day}`), api(`/api/chart?day=${day}`),
     api(`/api/markets?day=${day}`).catch((error) => { console.error("the markets", error); return null; }),
     api(`/api/timeframes?day=${day}`).catch((error) => { console.error("the timeframes", error); return null; }),
+    api(`/api/fear?day=${day}`).catch((error) => { console.error("the fear gauge", error); return null; }),
     isToday ? refreshPlan().catch((error) => console.error("the plan", error)) : null,
   ]);
   drawMarkets(markets);
   drawTimeframes(frames);
+  drawFear(fearNow);
   const m = market();
   $("today-title").textContent = isToday ? "Today" : isYesterday ? "Yesterday" : longDay(day);
   $("today-sub").textContent = isToday

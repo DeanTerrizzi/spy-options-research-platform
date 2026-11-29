@@ -587,6 +587,10 @@ def evening(data_dir: Path, run, tell=None) -> None:
         from spy0dte import timeframes
 
         said.note(timeframes.update(data_dir))
+    with run.step("keep the fear gauge") as said:  # the app's card: information only
+        from spy0dte import fear
+
+        said.note(fear.keep(data_dir))
     with run.step("keep the day-before patterns' forward record") as said:
         from spy0dte import timeframe_study
 

@@ -848,6 +848,16 @@ _TERMS: tuple[tuple[str, str, str, str, tuple[str, ...]], ...] = (
         (),
     ),
     (
+        "fear-greed",
+        "Fear and greed",
+        "The market",
+        "A daily reading from 0 (extreme fear) to 100 (extreme greed), built as CNN's Fear & Greed "
+        "Index is described: seven parts (momentum, new highs against lows, breadth, put/call, "
+        "VIX, stocks against Treasuries, junk bonds) each ranked against the year before, then "
+        "averaged. Information only.",
+        ("Fear & Greed", "Fear gauge"),
+    ),
+    (
         "inside-bar",
         "Inside bar",
         "Indicators",

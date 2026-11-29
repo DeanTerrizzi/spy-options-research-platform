@@ -100,3 +100,11 @@ None of the 27 tests reached the bar (0.05 / 27 = 0.00185). The nearest:
 
 The check ran with none (`check.json`), so 2025-2026 stay unspent for these questions. The gauge
 goes on the app as information.
+
+## On the app
+
+The Today page's **Fear and greed** card shows the gauge at the close before the day shown, its
+seven parts with their scores, and the last 90 closes. The evening run keeps it up to date ("keep
+the fear gauge"). Put/call ends on 2026-11-06 with ThetaData's file, so the live reading averages
+the other six parts. The bot's own put/call file was meant to come from the recorder's options-market
+file, which tastytrade's feed never filled. On 2026-11-27's close it read 14.5, extreme fear.

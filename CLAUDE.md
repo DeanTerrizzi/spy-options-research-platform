@@ -164,7 +164,7 @@ research it also saves SPY's order flow (`data/flow/`: buy vs sell volume every 
 seconds, estimated from trade updates against the quote), its top of the book (`data/book/`, from
 2026-11-24: the best bid and ask and the shares at each, once a second, `TopOfBook`; the owner
 asked about Level 2, which tastytrade's feed doesn't have), its option market (`data/underlying/`: IV, put/call
-volume), and related markets' 1-minute candles (`data/context/`, `CONTEXT_SYMBOLS`). For
+volume; never written, found 2026-11-28: tastytrade's feed doesn't send the Underlying event it waits for), and related markets' 1-minute candles (`data/context/`, `CONTEXT_SYMBOLS`). For
 research on swing trades (held for days; nothing trades them yet) it records the options of
 the next Friday expiry at least 5 days out and the next two monthly expirations at least 14
 days out, 15 strikes each side of SPY, every five minutes (`data/swing/`, `SwingStats`):
@@ -1023,6 +1023,27 @@ rho one number, so 15 tests at 0.05 / 15. Explored on May to August: three final
 at 15 and 30 minutes, depth imbalance at 30 the other way). The check on September to November-20
 passed none (top +0.003, p 0.9). Those months are spent for these readings; a new order-book idea
 is judged on days to come. It only measures.
+
+## Fear in the market
+
+`fear.py` (2026-11-28, the owner: "research on the fear in the market and backtesting based on it";
+docs/FEAR.md, its plan written first) builds a daily fear gauge, 0 extreme fear to 100 extreme
+greed, as CNN's Fear & Greed Index is described. It has seven parts (`PARTS`): SPY against its
+125-day average, 52-week highs against lows across every listed stock, 20 days of rising against
+falling volume, the 5-day put/call ratio, VIX against its 50-day average, SPY against TLT, and HYG
+against IEF over 20 days. Each is ranked against the 252 days to its close (`scores`) and averaged,
+needing five (`gauge`). A close's gauge is used for the session after. Three questions on fearful
+sessions (under 45, and extreme under 25) against the rest: the strategies' calls against puts
+(the minute history's entries), the strategies and each family at real prices (once_a_day's
+replay), and SPY over the next 1, 5 and 20 days. That's 27 tests, explored on 2023-2024 with none
+under 0.05 / 27. The nearest leanings were the strategies +$598 a day after fear against −$498
+(p 0.10) and SPY +0.9% over 5 days against +0.3% (p 0.10). The check ran with none, so 2025-2026
+stay unspent. The Today page's Fear and greed card (`/api/fear`, `reading`) shows it as
+information. The evening step "keep the fear gauge" (`keep`) fetches SPY, TLT, HYG and IEF's daily
+candles, extends every stock's closes and volumes in its own copy (`extend_stocks`, `STOCK_FILE`;
+the stock-news study's file stays as it is), takes VIX's latest close from the bot's recording
+when Cboe's file lags, and keeps the recent readings. Put/call ends with ThetaData's file
+(2026-11-06), so the live gauge has six parts.
 
 ## Sitting out a day
 
