@@ -42,3 +42,11 @@ def test_the_check_runs_once(tmp_path):
     path.write_text(json.dumps({}))
     with pytest.raises(SystemExit, match="never run again"):
         ds.check(tmp_path)
+
+
+def test_the_explore_is_never_redone_once_checked(tmp_path):
+    path = tmp_path / ds.CHECK_FILE
+    path.parent.mkdir(parents=True)
+    path.write_text(json.dumps({"finalists": [], "passed": []}))
+    with pytest.raises(SystemExit, match="never redone"):
+        ds.explore(tmp_path)

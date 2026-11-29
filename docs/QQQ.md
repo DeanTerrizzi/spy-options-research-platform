@@ -67,8 +67,10 @@ It only measures. Nothing trades on it.
 ## What it found (2026-11-29)
 
 The check ran once on QQQ's 971 full trading days, 2023-01-03 to 2026-11-25. The 8 half days
-aren't replayed, as with SPY. It covered 116 strategies and 154,028 trades, with nothing fitted to
-QQQ. The kept result is `data/research/qqq/check.json`.
+aren't replayed, as with SPY. It covered 154,028 trades, with nothing fitted to QQQ. All 116
+strategies ran on the 49 days with VIX's minutes (the bot's recordings). On the other 922 days, 114
+ran: the two that read VIX sat out, as in SPY's replay. The kept result is
+`data/research/qqq/check.json`.
 
 **No strategy made money on QQQ.** None passed, so QQQ's 2020-2022 holdout wasn't run and those
 days stay unspent.

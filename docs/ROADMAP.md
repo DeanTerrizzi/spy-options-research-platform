@@ -203,7 +203,8 @@ Each one written down before looking, judged walk-forward, confirmed on years no
       2023-2026. None made money: −$3.17 a trade against SPY's −$1.10, the same shape (the big days
       pay, the rest lose more). QQQ's 2020-2022 options are kept, unspent.
     - **Debit spreads instead of single options** (docs/DEBIT-SPREADS.md): $1, $2 and $3 wide on
-      2023-2024. Each did worse, the narrowest worst: the cap costs the big days' runners.
+      2023-2024. Each did worse, the narrowest worst, though within luck: the cap costs the big
+      days' runners. No finalist, so the check ran with none and 2025-2026 stay unspent for them.
     - **A risk budget on the Calculator:** a trade may risk at most a share of the account.
     - **For real money:** ask tastytrade how FINRA's new intraday margin rules (in place of the
       $25,000 pattern-day-trader minimum, from June 2026) apply to the account.

@@ -55,8 +55,14 @@ owner's call, as a new version judged on days to come. It only measures.
 
 ## What it found (2026-11-29)
 
-Explored on 2023-01-03 to 2024-12-31: 497 days and 106 option buyers, about 80,600 trades at each
-width. The kept result is `data/research/debit-spreads/explore.json`.
+Explored on 2023-01-03 to 2024-12-31: 497 days, about 80,600 trades at each width. The kept result
+is `data/research/debit-spreads/explore.json`.
+- **The strategies:** 106 option buyers were asked. 105 ran: stressed-breakout reads VIX, and
+  these days' replays have no VIX minutes. 104 traded: pre-fed-drift made no trade on these days.
+- **The order of things** (from a research audit on 2026-11-29): the plan was committed at 23:59
+  on 11/28, and the replay began at 00:07. The code was committed at 00:14, 6½ minutes later. What
+  changed in those minutes, if anything, isn't recorded. The rule was the plan's, and the explore's
+  result came at 03:37. The one change since is to how the result is printed.
 
 **No width was a finalist: each did worse than single options, though none beyond luck at the bar
 for 5.** The check ran with none (`check.json`), so 2025-2026 stay unspent for debit spreads.
@@ -76,15 +82,21 @@ The trades, described, at one contract each:
 | $2 wide | −$207,281 | −$2.57 | 25% | $48.80 | −$19.67 |
 | $3 wide | −$147,675 | −$1.84 | 24% | $68.97 | −$23.73 |
 
-- **The cap costs the big days.** On the biggest fifth of days a $1 spread made $5,033 a day less
-  than single options ($2: −$3,750; $3: −$2,518). On the other four days in five it made more
-  ($1: +$670; $2: +$648; $3: +$488), and that wasn't enough.
+- **The cap costs the big days** (described, never judged: a day's range is known only after its
+  close, so this can't pick the days ahead). On the biggest fifth of days a $1 spread made $5,033
+  a day less than single options ($2: −$3,750; $3: −$2,518). On the other four days in five it
+  made more ($1: +$670; $2: +$648; $3: +$488), and that wasn't enough.
 - **What it saves and what it costs.** A $1 spread halves the average loss ($31 to $15) but cuts the
   average win from $98 to $22. Its two legs also pay two spreads and two fees. The wider the
   spread, the nearer it comes to the single option.
-- **The strategies.** Those helped most were the trend pullbacks (htf-pullback, combo-htf-fisher,
+- **The strategies** (picked from 104 in hindsight: described, never judged). Those helped most
+  were the trend pullbacks (htf-pullback, combo-htf-fisher,
   +$4,003 to +$4,278 at $3). Those hurt most were deans-strategy (−$9,407 at $1), vwap-pullback
   and fisher-turn.
 
 **What it means:** cheaper isn't better here. Selling the far option cuts what's paid, but the
 strategies' money comes from the few trades that run far, and a spread caps exactly those.
+
+A new debit-spread idea is judged on days to come, and its plan should name a holdout. 2020-2022
+are already spent for the 58 paper winners (docs/PAPER-WINNERS.md), which share many of these
+strategies.

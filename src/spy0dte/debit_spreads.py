@@ -202,6 +202,9 @@ def judge(days: list[dict], widths: tuple[float, ...] = WIDTHS) -> dict:
 
 
 def explore(data_dir: Path, log=print, processes: int = 6) -> dict:
+    if (data_dir / CHECK_FILE).exists():  # the check was made from this explore's finalists
+        raise SystemExit("The check has run on this explore's finalists, so the explore is never "
+                         "redone: a changed idea is a new study.")  # fmt: skip
     days = replay(data_dir, EXPLORE, log, processes)
     if not days:
         raise SystemExit("No days replayed.")
@@ -218,7 +221,8 @@ def check(data_dir: Path, log=print, processes: int = 6) -> dict:
         raise SystemExit(f"The check has run already ({path}): it's never run again.")
     explored = json.loads((data_dir / EXPLORE_FILE).read_text())
     finalists = tuple(w["width"] for w in explored["widths"] if w["finalist"])
-    result: dict = {"finalists": list(finalists), "passed": []}
+    result: dict = {"finalists": list(finalists), "passed": [], "version": version(),
+                    "explored": explored.get("version")}  # fmt: skip
     if finalists:
         days = replay(data_dir, CHECK, log, processes)
         judged = judge(days, finalists)
