@@ -2962,6 +2962,7 @@ state.calc = {
   contracts: calcSaved("calcContracts", 1, (v) => Number.isInteger(v) && v >= 1 && v <= CALC_MOST_CONTRACTS),
   grow: loadSetting("calcGrow", false) === true,
   stop: calcSaved("calcStop", null, (v) => typeof v === "number" && v >= 0),  // null: the owner's own most to lose; 0: never
+  risk: calcSaved("calcRisk", 0, (v) => typeof v === "number" && v >= 0 && v <= 100),  // percent of the account a trade; 0: any
   leave: new Set(loadSetting("calcLeave", [])),  // left out, so a new strategy comes in chosen
   show: "all", family: "", find: "", sort: { key: "pnl", asc: false }, picked: null,
   data: null, at: 0, asked: "", seq: 0, timer: null, error: "", hint: "", index: new Map(), start: null, axisCents: false,
@@ -3032,6 +3033,7 @@ function calcQuery() {
   }
   const stop = calcStop();
   if (stop) q.set("stop_after", String(stop));
+  if (c.risk) q.set("risk", String(c.risk));
   // The shorter of the two lists; the names known only once this source has answered
   const names = c.data && c.data.source === c.source && c.data.strategies ? c.data.strategies.map((s) => s.name) : null;
   const left = names ? names.filter((n) => c.leave.has(n)) : [...c.leave];
@@ -3149,6 +3151,18 @@ $("calc-stop").addEventListener("input", (event) => {
   calcSoon();
 });
 calcSettle("calc-stop", () => (calcStop() ? String(calcStop()) : ""), true);  // (empty: never)
+$("calc-risk").addEventListener("input", (event) => {
+  const text = event.target.value.trim(), v = Number(text);
+  if (text && !(v > 0 && v <= 100)) {
+    calcHint(`The most to risk a trade goes from just over 0% to 100% of the account, or left empty for any. Still showing ${state.calc.risk ? `${state.calc.risk}%` : "any"}.`);
+    return;
+  }
+  state.calc.hint = "";
+  state.calc.risk = text ? v : 0;
+  saveSetting("calcRisk", state.calc.risk);
+  calcSoon();
+});
+calcSettle("calc-risk", () => (state.calc.risk ? String(state.calc.risk) : ""), true);  // (empty: any)
 $("calc-choose").addEventListener("click", () => $("calc-strategies-card").scrollIntoView({ block: "start", behavior: "smooth" }));
 
 function drawCalcInputs() {
@@ -3160,6 +3174,7 @@ function drawCalcInputs() {
   if (!typing("calc-amount")) $("calc-amount").value = String(calcAmount());
   if (!typing("calc-contracts")) $("calc-contracts").value = String(c.contracts);
   if (!typing("calc-stop")) $("calc-stop").value = calcStop() ? String(calcStop()) : "";
+  if (!typing("calc-risk")) $("calc-risk").value = c.risk ? String(c.risk) : "";
   // the days asked for, even before (or without) an answer, so a wrong one can be seen and fixed
   const [first, last] = calcShownRange();
   const open = Boolean(d && d.kept && d.kept.dates && d.kept.dates.length);
@@ -3191,7 +3206,8 @@ function drawCalcInputs() {
   const span = `From ${bare(s.amount)} on ${calcDay(d.first)} to ${calcDay(d.last)}: ${plural(s.days, "trading day")}`;
   if (!d.chosen) { say(`${span}, and no strategies chosen yet: choose some under The strategies, below.`); return; }
   say(`${span}, ${d.chosen} of ${plural(d.strategies.length, "strategy", "strategies")}, `
-    + `${contractWords(s.contracts.asked)}${s.contracts.grow ? " to start, growing with the account" : ""}, ${where}, after fees.`);
+    + `${contractWords(s.contracts.asked)}${s.contracts.grow ? " to start, growing with the account" : ""}`
+    + `${s.risk_share ? `, risking at most ${+(s.risk_share * 100).toFixed(2)}% of the account a trade` : ""}, ${where}, after fees.`);
 }
 
 // --- the calendar: only days with data can be chosen, and the rest are grayed out ---
@@ -3534,6 +3550,18 @@ function calcWarnings(d) {
       title = `It stopped for good on ${calcDay(s.stopped.day)}, past your most to lose`;
       points.push(`By then, ${when}, it had lost ${bare(s.amount - left)}, more than your most to lose (${bare(s.stop_after)}). It stopped there, with ${bare(left)} left.`);
     }
+  }
+  if (s.over_budget) {
+    const pct = `${+(s.risk_share * 100).toFixed(2)}%`, they = s.over_budget === 1 ? "its" : "their";
+    const why = `one contract of ${they === "its" ? "it" : "each"} cost more than ${pct} of the account the evening before${near ? ` (${near})` : ""}`;
+    if (!s.trades) {
+      title = title || `No trade fit within ${pct} of the account`;
+      points.push(`All ${s.over_budget.toLocaleString("en-US")} trades were skipped: ${why}.`);
+      if (cost) tip = `${pct} of the account has to be at least ${bare(cost)} for one contract near the money: about ${bare(cost / s.risk_share)} or more.`;
+      return { title, points, tip };
+    }
+    if (title) points.push(`${were(s.over_budget, "trade")} skipped by the risk budget: ${why}.`);
+    else { title = `${were(s.over_budget, "trade")} skipped by the risk budget`; points.push(`${capitalized(why)}.`); }
   }
   if (!s.trades && s.skipped) {
     const cheapest = s.cheapest_cost && cost && s.cheapest_cost < cost ? `, the cheapest ${bare(s.cheapest_cost)}` : "";

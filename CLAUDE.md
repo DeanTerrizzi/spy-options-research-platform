@@ -344,7 +344,7 @@ at the contracts it could pay for; the chosen ones add up to the account's resul
 made on its own, money no object; and the summary's `free` is the chosen ones' money-no-object
 result and worst fall, which says why an account too small to ride that fall out ends far below
 them (2026-11-21, the owner's "weird values": $2,000 at 35 contracts went all-in on every trade).
-It only reads and describes. Choosing by the same days is hindsight, and the page says so; its
+A risk budget (`risk`, in percent; 2026-11-28, from a ChatGPT review the owner shared) lets a trade risk at most that share of the balance the evening before, a contract risking what it ties up; a trade where even one contract is over it is skipped (`over_budget`). It only reads and describes. Choosing by the same days is hindsight, and the page says so; its
 honest way to choose is by as many days just before (`before`, "The 10 best of the days before":
 up to ten of those that made money then). Its days are picked in its own calendar (2026-11-21, the
 owner: only "dates available with data", the rest "grayed out"), which offers only the source's

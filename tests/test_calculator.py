@@ -309,3 +309,33 @@ def test_each_strategy_s_own_fills_scale_what_its_options_are_counted_as_costing
     found = calc.replay_book(tmp_path)
     assert [t[4] for t in found.trades[D1]] == [30.0, 100.0]
     assert "0 more days" in calc.keep_costs(tmp_path)  # (and nothing to do the next evening)
+
+
+def test_a_risk_budget_skips_a_trade_one_contract_of_which_is_over_it():
+    # $150 a contract against a $200 budget: one fits, two don't; at $100 none does
+    trades = [(0, 0, 30, 40.0, 150.0)]
+    day = calc.account_day(trades, cash=10_000.0, size=3, budget=200.0)
+    assert day["taken"][0][1] == 1 and day["cut"] == 1 and day["over_budget"] == 0
+    day = calc.account_day(trades, cash=10_000.0, size=3, budget=100.0)
+    assert not day["taken"] and day["over_budget"] == 1 and day["skipped"] == 0
+    assert day["each"][0][1] == 1  # the strategy's part counts it skipped
+
+
+def test_the_budget_is_a_share_of_the_balance_the_evening_before():
+    found = _book({D1: [(0, 100.0, 150.0)], D2: [(0, 50.0, 150.0)], D3: [(0, 10.0, 150.0)]})
+    # 1% of $15,000 is $150: the first trade fits; after it, 1% of $15,100 still fits
+    s = calc.calculate(found, {"a"}, 15_000, D1, D3, risk_share=0.01)["summary"]
+    assert s["trades"] == 3 and s["over_budget"] == 0 and s["risk_share"] == 0.01
+    # 1% of $10,000 is $100, under a contract's $150: every trade skipped
+    s = calc.calculate(found, {"a"}, 10_000, D1, D3, risk_share=0.01)["summary"]
+    assert s["trades"] == 0 and s["over_budget"] == 3 and s["balance"] == 10_000
+
+
+def test_the_page_takes_the_risk_in_percent_and_refuses_a_wrong_one(tmp_path, monkeypatch):
+    found = _book({D1: [(0, 100.0, 150.0)], D2: [], D3: []})
+    monkeypatch.setattr(calc, "book", lambda *a, **k: found)
+    monkeypatch.setattr(calc, "spy_prices", lambda *a, **k: {})
+    got = calc.page(tmp_path, amount=10_000, span="all", risk=1)
+    assert got["summary"]["over_budget"] == 1
+    with pytest.raises(ValueError, match="most to risk"):
+        calc.page(tmp_path, amount=10_000, span="all", risk=0)

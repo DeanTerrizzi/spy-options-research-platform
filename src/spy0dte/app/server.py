@@ -48,7 +48,7 @@ listens on this Mac (127.0.0.1). It never reads `.env`.
                                  the shares desk (shares_desk.py)
     GET /api/day-kinds           which strategies make money on big days, ordinary days, both or
                                  neither (day_kinds.py, as the evening run kept it)
-    GET /api/calculator?amount=&span=&contracts=&grow=&only=&leave=&stop_after=&source=
+    GET /api/calculator?amount=&span=&contracts=&grow=&only=&leave=&stop_after=&risk=&source=
                                  what a sum of money would have become trading the strategies
                                  chosen over the days chosen (app/calculator.py)
     GET /api/scanner?day=        the stock scanner's list: stocks with news of their own that day,
@@ -2204,14 +2204,14 @@ def create_app(data_dir: Path, project: Path | None = None) -> FastAPI:
     def get_calculator(source: str = "replay", amount: float = 10_000, span: str = "1y",
                        first: str | None = None, last: str | None = None, contracts: int = 1,
                        grow: bool = False, only: str | None = None, leave: str | None = None,
-                       stop_after: float | None = None):  # fmt: skip
+                       stop_after: float | None = None, risk: float | None = None):  # fmt: skip
         def names(text: str | None) -> list[str] | None:
             return None if text is None else [n for n in text.split(",") if n]
 
         return JSONResponse(calculator_page(
             data_dir, source=source, amount=amount, span=span, first=first, last=last,
             contracts=contracts, grow=grow, only=names(only), leave=names(leave),
-            stop_after=stop_after,
+            stop_after=stop_after, risk=risk,
         ))  # fmt: skip
 
     @app.get("/api/scanner")

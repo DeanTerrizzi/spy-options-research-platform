@@ -302,6 +302,15 @@ _TERMS: tuple[tuple[str, str, str, str, tuple[str, ...]], ...] = (
         ("flat",),
     ),
     (
+        "risk-budget",
+        "Risk budget",
+        "Trades and risk",
+        "The Calculator's most to risk on one trade, as a share of the account. A contract risks "
+        "what it ties up: an option's cost, a credit spread's width. A trade gets the contracts "
+        "that fit; one where even one is over is skipped, not forced in.",
+        (),
+    ),
+    (
         "flatten",
         "Closing out before the close",
         "Trades and risk",

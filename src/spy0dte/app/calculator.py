@@ -24,6 +24,13 @@ kept nightly in `COSTS_FILE` by `keep_costs`. Once the balance is gone, or it ha
 in all (the most the owner would lose, Ready for real money's number), the account stops trading
 for good (`stopped`).
 
+A risk budget (2026-11-28, from a ChatGPT review the owner shared: "test risk budgets around
+0.5%-1% of account equity per trade. If even one contract violates that limit, the bot should skip
+the trade"): when one is asked for (`risk_share`), a trade may risk at most that share of the
+balance the evening before. What a contract risks is what it ties up: an option's cost (all it can
+lose) and a credit spread's width (a little more than it can lose). A trade gets as many contracts
+as fit; one where a single contract is over it is skipped (`over_budget`).
+
 Each strategy is shown two ways (2026-11-21, after the owner found "weird values"): what its trades
 added to this account (`account`: the ones the money paid for, at the contracts it could pay for),
 which add up to the account's result, and what it made on its own, money no object.
@@ -464,11 +471,13 @@ def _totals(found: Book, days: list[str], contracts: int) -> dict[int, list]:
     return out
 
 
-def account_day(trades: list[tuple], cash: float, size: int) -> dict:
+def account_day(trades: list[tuple], cash: float, size: int, budget: float | None = None) -> dict:
     """One day's trades from one pot of money, in the order they opened: each bought in `size`
     contracts, or as many as the free cash can pay for (none: skipped), its cost tied up until
     it closes. A trade whose cost isn't known costs what the day's known ones usually did; with
     none known it isn't checked. Opening before closing in the same minute: the most it needed.
+    With a `budget` (dollars a trade may risk), a trade gets as many contracts as fit in it, and
+    one where a single contract is over it is skipped (`over_budget`), before the cash is asked.
     `each` is every strategy's part, by its index: [trades taken, skipped, bought in fewer
     contracts, what they made]."""
     known = [t[4] for t in trades if t[4]]
@@ -478,7 +487,7 @@ def account_day(trades: list[tuple], cash: float, size: int) -> dict:
     held: dict[int, tuple[int, float]] = {}
     taken: list[tuple[tuple, int]] = []
     each: dict[int, list] = {}
-    skipped = cut = 0
+    skipped = cut = over = 0
     tied = most_tied = most_share = 0.0
     most_open = most_contracts = 0
     for _, closing, i in moments:
@@ -490,8 +499,13 @@ def account_day(trades: list[tuple], cash: float, size: int) -> dict:
                 tied -= n * cost
             continue
         cost = t[4] or usual or 0.0
-        n = size if not cost else min(size, int(max(cash, 0) // cost))
         part = each.setdefault(t[0], [0, 0, 0, 0.0])
+        fits = size if budget is None or not cost else min(size, int(budget // cost))
+        if fits <= 0:
+            over += 1
+            part[1] += 1
+            continue
+        n = fits if not cost else min(fits, int(max(cash, 0) // cost))
         if n <= 0:
             skipped += 1
             part[1] += 1
@@ -512,6 +526,7 @@ def account_day(trades: list[tuple], cash: float, size: int) -> dict:
         "taken": taken,
         "pnl": round(sum(n * t[3] for t, n in taken), 2),
         "skipped": skipped,
+        "over_budget": over,
         "cut": cut,
         "most_tied": round(most_tied, 2),
         "most_share": round(most_share, 4),
@@ -536,10 +551,12 @@ def too_small_from(rows: list[list], typical: float | None) -> str | None:
 def calculate(found: Book, chosen: set[str], amount: float, first: str, last: str,
               contracts: int = 1, grow: bool = False,
               spy: dict[str, tuple[float, float]] | None = None,
-              stop_after: float | None = None) -> dict:  # fmt: skip
+              stop_after: float | None = None,
+              risk_share: float | None = None) -> dict:  # fmt: skip
     """The account through each day from `first` to `last`, trading `chosen` from `amount`, until
     it's empty or has lost `stop_after` in all (checked at each day's close; a most to lose of
-    all it has or more is the same as none)."""
+    all it has or more is the same as none), each trade risking at most `risk_share` of the
+    balance the evening before (None: no budget)."""
     days = [d for d in found.days if first <= d <= last]
     picked = {k for k, name in enumerate(found.names) if name in chosen}
     balance, rows = float(amount), []
@@ -553,7 +570,7 @@ def calculate(found: Book, chosen: set[str], amount: float, first: str, last: st
     lowest = {"balance": balance, "day": None}
     stopped = None  # {"day", "why": "empty" or "limit"}
     floor = max(0.0, amount - stop_after) if stop_after else 0.0
-    trades = won = skipped = cut = 0
+    trades = won = skipped = cut = over_budget = 0
     busiest = {"positions": 0, "contracts": 0, "day": None}
     tied_up = {"amount": 0.0, "share": 0.0, "day": None}
     usual: list[int] = []
@@ -576,7 +593,8 @@ def calculate(found: Book, chosen: set[str], amount: float, first: str, last: st
         free_high = max(free_high, free)
         free_drop = max(free_drop, free_high - free)
         wanted = chosen_trades if size else []
-        paid = account_day(wanted, balance, size)
+        budget = None if risk_share is None else max(balance, 0.0) * risk_share
+        paid = account_day(wanted, balance, size, budget)
         mine = [t for t, _ in paid["taken"]]
         pnl = paid["pnl"]
         balance = round(balance + pnl, 2)
@@ -595,6 +613,7 @@ def calculate(found: Book, chosen: set[str], amount: float, first: str, last: st
         trades += len(mine)
         won += sum(t[3] > 0 for t in mine)
         skipped += paid["skipped"]
+        over_budget += paid["over_budget"]
         cut += paid["cut"]
         costs += [c for c in paid["costs"] if c]
         if mine:
@@ -693,6 +712,8 @@ def calculate(found: Book, chosen: set[str], amount: float, first: str, last: st
             "most_open": busiest,
             "tied_up": tied_up,
             "skipped": skipped,
+            "over_budget": over_budget,
+            "risk_share": risk_share,
             "cut": cut,
             "typical_cost": round(statistics.median(costs), 2) if costs else None,
             "cheapest_cost": round(min(costs), 2) if costs else None,
@@ -739,15 +760,19 @@ def calculate(found: Book, chosen: set[str], amount: float, first: str, last: st
 def page(data_dir: Path, source: str = "replay", amount: float = 10_000, span: str = "1y",
          first: str | None = None, last: str | None = None, contracts: int = 1,
          grow: bool = False, only: list[str] | None = None, leave: list[str] | None = None,
-         stop_after: float | None = None, now: datetime | None = None) -> dict:  # fmt: skip
+         stop_after: float | None = None, risk: float | None = None,
+         now: datetime | None = None) -> dict:  # fmt: skip
     """What the Calculator page shows for what it asked. `only` names the strategies chosen
-    (empty: none); else every one but those in `leave`. A ValueError is the asker's mistake."""
+    (empty: none); else every one but those in `leave`. `risk` is the most a trade may risk, in
+    percent of the account (None: no budget). A ValueError is the asker's mistake."""
     if not 0 < amount <= MOST_AMOUNT:
         raise ValueError(f"the starting money has to be more than $0 and at most ${MOST_AMOUNT:,}")
     if not 1 <= contracts <= MOST_CONTRACTS:
         raise ValueError(f"contracts a trade go from 1 to {MOST_CONTRACTS}")
     if stop_after is not None and not stop_after > 0:
         raise ValueError("the most to lose has to be more than $0 (or left empty: never)")
+    if risk is not None and not 0 < risk <= 100:
+        raise ValueError("the most to risk a trade goes from just over 0% to 100% (or empty: any)")
     from spy0dte.readiness import limits
 
     found = book(data_dir, source, now)
@@ -759,7 +784,8 @@ def page(data_dir: Path, source: str = "replay", amount: float = 10_000, span: s
     chosen = set(only) if only is not None else set(found.names) - set(leave or ())
     days = [d for d in found.days if start <= d <= end]
     result = calculate(found, chosen, amount, start, end, contracts, grow,
-                       spy_prices(data_dir, days), stop_after)  # fmt: skip
+                       spy_prices(data_dir, days), stop_after,
+                       None if risk is None else risk / 100)  # fmt: skip
     # every day kept, too: the page's calendar offers only those
     kept = {"first": found.days[0], "through": found.days[-1], "days": len(found.days),
             "strategies": len(found.names), "dates": list(found.days)}  # fmt: skip
