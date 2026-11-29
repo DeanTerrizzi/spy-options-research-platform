@@ -42,7 +42,7 @@ NOT_TRADING = {
     "edge.py", "far_options.py", "fear.py", "in_play.py", "indicator_search.py", "retest_search.py",
     "changes.py", "fresh_years.py", "history.py", "holidays.py", "ml.py", "moves.py",
     "nightly.py", "notify.py",
-    "opinions.py", "order_book.py", "overlap.py",
+    "opinions.py", "order_book.py", "book_filter.py", "overlap.py",
     "overnight.py", "paper.py",
     "picker.py", "portfolio.py", "premium.py", "public_copy.py",
     "quality.py", "readiness.py", "reconcile.py", "report.py", "report_card.py", "research.py",
