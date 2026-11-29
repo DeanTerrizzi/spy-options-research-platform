@@ -195,22 +195,23 @@ def format_check(found: dict) -> str:
 # --- by the minute (the Value plan) ---
 
 
-def minute_quotes(day: date, expiration: date, get: Callable = _get) -> dict[str, dict]:
-    """Every SPY option of `expiration`, by the minute on `day`: {symbol: {minute (unix
+def minute_quotes(day: date, expiration: date, get: Callable = _get, symbol: str = "SPY"
+                  ) -> dict[str, dict]:  # fmt: skip
+    """Every option of `symbol`'s `expiration`, by the minute on `day`: {symbol: {minute (unix
     seconds): (bid, ask, bid size, ask size)}}. Each is the quote at that clock time."""
     text = get("/v3/option/history/quote", {
-        "symbol": "SPY", "expiration": f"{expiration:%Y%m%d}", "strike": "*", "right": "both",
+        "symbol": symbol, "expiration": f"{expiration:%Y%m%d}", "strike": "*", "right": "both",
         "date": f"{day:%Y%m%d}", "interval": "1m", "format": "csv"})  # fmt: skip
     found: dict[str, dict] = {}
     for row in csv.DictReader(StringIO(text)):
         try:
-            symbol = symbol_of(row["symbol"], row["expiration"], row["right"], row["strike"])
+            option = symbol_of(row["symbol"], row["expiration"], row["right"], row["strike"])
             at = datetime.fromisoformat(row["timestamp"]).replace(tzinfo=ET).timestamp()
             quote = (float(row["bid"]), float(row["ask"]),
                      int(float(row["bid_size"])), int(float(row["ask_size"])))  # fmt: skip
         except (KeyError, TypeError, ValueError):
             continue
-        found.setdefault(symbol, {})[at] = quote
+        found.setdefault(option, {})[at] = quote
     return found
 
 
@@ -462,8 +463,8 @@ def load_minutes(data_dir: Path, day: date) -> tuple[list[str], np.ndarray, np.n
         return [str(s) for s in saved["symbols"]], saved["minutes"], saved["quotes"]
 
 
-def expirations(get: Callable = _get) -> list[date]:
-    text = get("/v3/option/list/expirations", {"symbol": "SPY", "format": "csv"})
+def expirations(get: Callable = _get, symbol: str = "SPY") -> list[date]:
+    text = get("/v3/option/list/expirations", {"symbol": symbol, "format": "csv"})
     found = []
     for row in csv.DictReader(StringIO(text)):
         try:
@@ -473,26 +474,39 @@ def expirations(get: Callable = _get) -> list[date]:
     return sorted(found)
 
 
+QQQ_FOLDER = Path("thetadata") / "qqq" / "minutes"  # 2026-11-29: QQQ's same-day options, for
+# docs/QQQ.md (a market none of the strategies was built on), before the plan ends
+
+
 def fetch(data_dir: Path, since: date = FIRST, today: date | None = None, get: Callable = _get,
-          log=print) -> int:  # fmt: skip
-    """Keep every day from `since` that had a same-day option and isn't kept yet, settled days
-    only. Refused until the minute check has matched. Returns how many days were kept."""
+          log=print, symbol: str = "SPY", folder: Path = FOLDER) -> int:  # fmt: skip
+    """Keep every day from `since` that had a same-day option of `symbol` and isn't kept yet in
+    `folder`, settled days only. Refused until the minute check (SPY's, against the bot's own
+    recording) has matched. Returns how many days were kept."""
     found = checked(data_dir)
     if not (found and found.get("matches")):
         log("Not fetched: run the minute check first (--check-minutes); it has to match.")
         return 0
     today = today or datetime.now(ET).date()
     last = today - timedelta(days=SETTLE_DAYS)
-    days = [d for d in expirations(get) if since <= d <= last and not _path(data_dir, d).exists()]
+
+    def path_of(day: date) -> Path:
+        return data_dir / folder / f"{day}.npz"
+
+    days = [d for d in expirations(get, symbol) if since <= d <= last
+            and not path_of(d).exists()]  # fmt: skip
     if not days:
         log("Every day is kept already.")
         return 0
-    log(f"Fetching {len(days)} days of same-day options by the minute, {days[0]} to {days[-1]}...")
-    (data_dir / FOLDER).mkdir(parents=True, exist_ok=True)
+    log(
+        f"Fetching {len(days)} days of {symbol}'s same-day options by the minute, "
+        f"{days[0]} to {days[-1]}..."
+    )
+    (data_dir / folder).mkdir(parents=True, exist_ok=True)
     kept = 0
     for n, day in enumerate(days, 1):
         try:
-            table = _keep(minute_quotes(day, day, get))
+            table = _keep(minute_quotes(day, day, get, symbol))
         except urllib.error.HTTPError as e:
             if e.code != NO_DATA:
                 raise
@@ -502,7 +516,7 @@ def fetch(data_dir: Path, since: date = FIRST, today: date | None = None, get: C
             log(f"  {day}: nothing quoted, skipped")
             continue
         symbols, minutes, quotes = table
-        path = _path(data_dir, day)
+        path = path_of(day)
         partial = path.with_suffix(".part.npz")
         np.savez_compressed(partial, symbols=np.array(symbols), minutes=minutes, quotes=quotes)
         partial.replace(path)  # never a half-written day
@@ -775,11 +789,16 @@ def main() -> None:
         action="store_true",
         help="keep every option's open interest and end-of-day prices, --since to --until",
     )
+    parser.add_argument(
+        "--fetch-qqq",
+        action="store_true",
+        help="keep QQQ's same-day options by the minute since --since (docs/QQQ.md)",
+    )
     parser.add_argument("--since", type=date.fromisoformat, default=FIRST)
     parser.add_argument("--until", type=date.fromisoformat, default=None)
     args = parser.parse_args()
     if not (args.check or args.check_minutes or args.fetch or args.fetch_near or args.fetch_volume
-            or args.fetch_chain):  # fmt: skip
+            or args.fetch_chain or args.fetch_qqq):  # fmt: skip
         parser.print_help()
         return
     recorded = sorted(date.fromisoformat(p.stem) for p in (args.data / "quotes").glob("*.csv"))
@@ -795,6 +814,9 @@ def main() -> None:
             print(format_minutes(found))
         if args.fetch:
             fetch(args.data, args.since, today)
+        if args.fetch_qqq:
+            fetch(args.data, args.since, today, symbol="QQQ", folder=QQQ_FOLDER,
+                  log=lambda s: print(s, flush=True))  # fmt: skip
         if args.fetch_near:
             fetch_near(args.data, args.since, today)
         if args.fetch_volume:
