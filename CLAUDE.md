@@ -46,6 +46,20 @@ unseen. A step that handles a trouble itself reports it with `said.problem(...)`
 no alarm); a raised error is a failure, and the owner is told when the run ends. After
 changing the run, try it once for real (`uv run spy0dte-pick`, outside market hours).
 
+Its last step, "write the evening summary" (`evening_summary.py`, 2026-11-29, at the owner's
+asking), has Claude put the latest closed trading day in a few plain sentences for the phone
+("SPY bot: the evening summary"), once a day. Its inputs and limits:
+- **The facts** are read with the app's own functions (`facts`): SPY's day, the paper results,
+  the morning's plan, the day's messages, the run's record, the data's grade, the checklist and
+  tomorrow's calendar.
+- **The model** is `MODEL`, with the owner's key ANTHROPIC_API_KEY in `.env`, set by
+  `spy0dte-summary --key` from a hidden prompt: never read or print it.
+- **Kept honest:** Claude is told to use only the facts, with no advice, forecasts or causes the
+  facts don't show. Each dollar figure in its words is looked for among them (`unmatched`), and
+  the owner's name and home folder are taken out of what's sent (`scrub`).
+- **No alarm:** a missing key or a failed call is a `said.problem`. It describes and changes no
+  trade. Each summary is kept in data/summaries/DAY.json.
+
 ## Strategies
 
 Strategies subclass `OptionScalper` (`strategy.py`) and implement `find_setup`; the list
@@ -630,6 +644,15 @@ how far SPY moves, and the summary describes that, never acts on it.
 - Fills stay pessimistic: buy at the ask, sell at the bid, 250 ms latency, fees on every
   fill, bars delayed as they are live (`LIVE_BAR_DELAY`). Don't make backtests rosier.
 - Never let a strategy peek at future data; indicators update one candle at a time.
+
+## Auditing a study
+
+`.claude/agents/research-auditor.md` (2026-11-29, at the owner's asking) is a read-only agent
+that checks one study against this file's rules: the plan first, the check once, an honest bar,
+no peeking, pessimistic fills, kept apart from the trading code, and a write-up that matches its
+kept results. Ask it to audit each study before its one-time check, and fix what it finds
+before the check spends its days; and again after the write-up. It never runs a study or edits a
+file. When a rule here changes, change its checklist too.
 
 ## What's new
 

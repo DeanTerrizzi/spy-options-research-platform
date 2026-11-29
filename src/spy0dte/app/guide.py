@@ -213,6 +213,33 @@ _ENTRIES: tuple[dict, ...] = (
         "also": ("nightly", "scoring", "picks", "steps failed", "stopped without finishing"),
     },
     {
+        "id": "evening-summary",
+        "title": "The evening summary",
+        "group": "After the close",
+        "where": ("Phone", "This Mac", "Messages page"),
+        "soon": "nothing",
+        "means": "At the end of the evening run, Claude (Anthropic's AI) writes the trading day "
+        "in a few plain sentences from what the bot recorded: anything that needs you first, "
+        "then how SPY moved, the paper result and what made it, and tomorrow's calendar. It's "
+        "told to use only the day's records, with no advice and no forecasts, and each dollar "
+        "figure in it is checked against them: one that isn't there is noted at the end. It's "
+        "written once a trading day, costs a few cents on your Anthropic account, and "
+        "changes no trade.",
+        "steps": (
+            "If it says something needs you, find that thing on this Help page: its entry has "
+            "the steps.",
+            "If it notes a figure that isn't in the day's records, go by the app's own numbers "
+            "(Today, Yesterday and Performance).",
+            "To turn it on, or after making a new key at console.anthropic.com (API keys): in "
+            "VS Code's terminal, uv run spy0dte-summary --key, then paste the key and press "
+            "Return. It stays hidden, and is saved only if Anthropic accepts it.",
+            "If it didn't come, the Data page's card The evening run says why on its last "
+            "line (write the evening summary).",
+        ),
+        "titles": ("SPY bot: the evening summary",),
+        "also": ("summary", "claude", "anthropic", "plain english", "api key"),
+    },
+    {
         "id": "recorder-quiet",
         "title": "The backup recorder has gone quiet, or its day is cut short",
         "group": "After the close",

@@ -8,6 +8,7 @@ authors = [
 ]
 requires-python = ">=3.12"
 dependencies = [
+    "anthropic>=2.14.0",
     "databento>=0.90.0",
     "fastapi>=0.141.1",
     "pywebview>=6.2.1",
@@ -59,6 +60,7 @@ spy0dte-winners = "spy0dte.winners:main"
 spy0dte-premium = "spy0dte.premium:main"
 spy0dte-edge = "spy0dte.edge:main"
 spy0dte-pick = "spy0dte.picker:main"
+spy0dte-summary = "spy0dte.evening_summary:main"
 spy0dte-report-card = "spy0dte.report_card:main"
 spy0dte-conditions = "spy0dte.conditions:main"
 spy0dte-reconcile = "spy0dte.reconcile:main"

@@ -680,6 +680,11 @@ def evening(data_dir: Path, run, tell=None) -> None:
             said.note(f"{' and '.join(tested['days'])} fetched back and matched")
         else:  # a copy that doesn't come back as it went is the run's business: it's told
             raise safe_copy.DoesntRestore("; ".join(tested["problems"]))
+    # Last, so it can say how every other step went: the day in plain English, by Claude
+    with run.step("write the evening summary") as said:  # evening_summary.py
+        from spy0dte import evening_summary
+
+        evening_summary.evening(data_dir, run.record(), datetime.now(ET), said, tell)
 
 
 def main() -> None:

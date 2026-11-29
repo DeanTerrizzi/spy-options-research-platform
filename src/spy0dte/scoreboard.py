@@ -43,6 +43,7 @@ NOT_TRADING = {
     "changes.py", "fresh_years.py", "history.py", "holidays.py", "ml.py", "moves.py",
     "nightly.py", "notify.py",
     "opinions.py", "order_book.py", "book_filter.py", "qqq.py", "debit_spreads.py", "overlap.py",
+    "evening_summary.py",
     "overnight.py", "paper.py",
     "picker.py", "portfolio.py", "premium.py", "public_copy.py",
     "quality.py", "readiness.py", "reconcile.py", "report.py", "report_card.py", "research.py",
