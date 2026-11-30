@@ -31,7 +31,8 @@ from dataclasses import asdict, dataclass, field
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 
-from spy0dte.headlines import HeadlineStore, LiveHeadlines, previous_close
+from spy0dte.headlines import HeadlineStore, LiveHeadlines
+from spy0dte.holidays import last_close
 from spy0dte.models import ET, Bar
 from spy0dte.news import load_events
 
@@ -142,7 +143,7 @@ def build(
 ) -> Briefing:
     """Put the pieces together (pure, so it can be tested without a connection)."""
     day = now.astimezone(ET).date()
-    close_at = previous_close(day)
+    close_at = last_close(day)  # 1 PM after a half day: the futures stop at 1:15
     prev_close = prev_closes.get("SPY")
     after_hours_end = datetime.combine(close_at.date(), AFTER_HOURS_END, tzinfo=ET)
     open_at = datetime.combine(day, MARKET_OPEN, tzinfo=ET)
@@ -255,7 +256,7 @@ async def _fetch(data_dir: Path, now: datetime) -> tuple[dict, list[Bar], list[B
 
     load_env()
     day = now.astimezone(ET).date()
-    since = previous_close(day) - timedelta(hours=1)
+    since = last_close(day) - timedelta(hours=1)
     history = HistoryCollector(data_dir, day)
     prev_closes: dict[str, float] = {}
     levels: dict[str, float] = {}

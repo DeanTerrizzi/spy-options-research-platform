@@ -32,7 +32,12 @@ import json
 from datetime import UTC, date, datetime, time, timedelta
 from pathlib import Path
 
-from spy0dte.holidays import is_trading_day, next_trading_day, previous_trading_day
+from spy0dte.holidays import (
+    is_trading_day,
+    last_close,
+    next_trading_day,
+    previous_trading_day,
+)
 from spy0dte.models import ET
 
 FOLDER = "futures"  # data/futures/DAY.csv: a recording, copied off the disk with the rest
@@ -129,8 +134,8 @@ def due(data_dir: Path, now: datetime) -> bool:
 
 
 def reference(bars: list[Bar], at: datetime) -> float | None:
-    """The price at `at` (the 4 PM close): the last candle starting before it, if within the
-    hour before."""
+    """The price at `at` (the last session's close): the last candle starting before it, if
+    within the hour before."""
     before = [b for b in bars if b[0] < at]
     if not before or before[-1][0] < at - timedelta(hours=1):
         return None
@@ -174,8 +179,13 @@ def _signed(move: float) -> str:
     return f"{'up' if move > 0 else 'down'} {abs(move):.1f}%"
 
 
-def message(found: dict, close_day: date, now: datetime, heads: list[str]) -> str:
-    """The words for the phone."""
+def _clock(moment: datetime) -> str:
+    return moment.astimezone(ET).strftime("%I:%M %p").lstrip("0").replace(":00", "")
+
+
+def message(found: dict, close_day: date, now: datetime, heads: list[str],
+            close: str = "4 PM") -> str:  # fmt: skip
+    """The words for the phone, the moves counted from `close` on `close_day`."""
     when = now.astimezone(ET).strftime("%I:%M %p").lstrip("0")
     since = (
         "yesterday's"
@@ -184,7 +194,7 @@ def message(found: dict, close_day: date, now: datetime, heads: list[str]) -> st
     )
     moves = found["moves"]
     parts = [f"{NAMES[p]} are {_signed(m)}" for p, m in moves.items()]
-    text = f"At {when}, {' and '.join(parts)} since {since} 4 PM close."
+    text = f"At {when}, {' and '.join(parts)} since {since} {close} close."
     if "jolt" in found["new"] and found["jolt"] is not None:
         text += f" S&P futures moved {_signed(found['jolt'])} in the last half hour."
     if heads:
@@ -271,15 +281,15 @@ def tick(data_dir: Path, now: datetime | None = None, fetch=None, send=None, log
     path = _state_path(data_dir, day)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(json.dumps(state, indent=1))
-    start = span(day)[0]
-    got = (fetch or fetch_minutes)(WATCHED, start - timedelta(minutes=30))
+    closed = last_close(day)  # 1 PM after a half day: there's no 4 PM price then
+    got = (fetch or fetch_minutes)(WATCHED, closed - timedelta(minutes=30))
     bars = {p: _bars(rows) for p, (_, rows) in got.items()}
-    prices = {p: reference(bars.get(p, []), start) for p in WATCHED}
+    prices = {p: reference(bars.get(p, []), closed) for p in WATCHED}
     found = news(bars, prices, set(state["sent"]))
     if found["new"]:
         heads = bm.market_headlines(bm.headlines(data_dir, now - NEWS_SPAN, now), most=3)
         heads = [h.split(" ", 2)[-1] for h in heads]  # (without the day and time)
-        text = message(found, start.date(), now, heads)
+        text = message(found, closed.date(), now, heads, _clock(closed))
         if send is None:
             from spy0dte.notify import notify as send
         send(TITLE, text)

@@ -1,4 +1,4 @@
-from datetime import date
+from datetime import date, datetime
 
 from spy0dte import holidays
 
@@ -97,3 +97,14 @@ def test_the_app_knows_the_market_is_shut_on_a_holiday(tmp_path):
     # Counting recorded days ahead skips it
     assert schedule(4, at(eve, 10))["first_model"] == str(eve)  # the 5th day is today's
     assert schedule(3, at(eve, 10))["first_model"] == str(friday)  # ...the next, Friday's
+
+
+def test_the_night_is_measured_from_the_last_sessions_real_close():
+    """After a half day the market closed at 1 PM (the futures at 1:15), so there's no 4 PM
+    price to measure the night from (2026-11-30: the briefing had no futures reading)."""
+    from spy0dte.models import ET
+
+    assert holidays.session_close(date(2026, 11, 27)).hour == 13  # the day after Thanksgiving
+    assert holidays.session_close(date(2026, 11, 25)).hour == 16
+    assert holidays.last_close(date(2026, 11, 30)) == datetime(2026, 11, 27, 13, tzinfo=ET)
+    assert holidays.last_close(date(2026, 9, 8)) == datetime(2026, 9, 4, 16, tzinfo=ET)  # Labor Day

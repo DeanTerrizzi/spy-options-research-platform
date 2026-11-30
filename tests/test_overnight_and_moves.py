@@ -63,6 +63,24 @@ def test_briefing_reads_the_night():
     assert b.label == "bullish" and "CPI" in b.describe()
 
 
+def test_after_a_half_day_the_futures_are_measured_from_1_pm():
+    from datetime import date, datetime
+
+    from spy0dte.models import ET
+
+    def et(day, hour, minute=0):
+        return datetime(day.year, day.month, day.day, hour, minute, tzinfo=ET)
+
+    friday, monday = date(2026, 11, 27), date(2026, 11, 30)  # Friday closed at 1 PM
+    futures = [
+        Bar("/ES", et(friday, 12, 30), et(friday, 13), 6500, 6500, 6500, 6500, 1),
+        Bar("/ES", et(friday, 13), et(friday, 13, 30), 6510, 6510, 6510, 6510, 1),  # to 1:15
+        Bar("/ES", et(monday, 8, 30), et(monday, 9), 6526, 6526, 6526, 6526, 1),
+    ]
+    b = build(et(monday, 9, 20), {"SPY": 650.0}, [], futures, {}, HeadlineStore([]), [])
+    assert b.futures == pytest.approx(0.4)
+
+
 def test_briefings_are_saved_and_used_only_once_made(tmp_path):
     b = Briefing(made_at=at(9, 20), futures=0.4, vix_change=-5.0, score=0.6)
     save(tmp_path, b)

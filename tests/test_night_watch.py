@@ -131,3 +131,24 @@ def test_a_product_is_kept_in_a_day_once_and_only_when_its_candles_reach_over_al
     assert (tmp_path / "futures" / f"{TUE}.csv").read_text().startswith(tuesday)  # as it was
     with (tmp_path / "futures" / "2026-11-18.csv").open() as f:
         assert {r["symbol"] for r in csv.DictReader(f)} == {"NQ"}
+
+
+def test_after_a_half_day_the_night_is_watched_from_its_1_pm_close(tmp_path):
+    """Friday 2026-11-27 closed at 1 PM and the futures at 1:15: measured from 4 PM, there was
+    no price to start from, and nothing was watched all weekend."""
+    friday = date(2026, 11, 27)
+    since = et(friday, 12, 30)
+    es = rows("ES", since, [100.0] * 45)  # to 1:15 PM, then the weekend
+    es += rows("ES", et(date(2026, 11, 29), 18), [99.0] * 60)  # Sunday evening: -1%
+    nq = rows("NQ", since, [200.0] * 45) + rows("NQ", et(date(2026, 11, 29), 18), [200.0] * 60)
+    got = {"ES": ("/ESZ6", es), "NQ": ("/NQZ6", nq)}
+    asked, sent = [], []
+
+    def fetch(products, start):
+        asked.append(start)
+        return got
+
+    now = et(date(2026, 11, 29), 19)
+    state = nw.tick(tmp_path, now, fetch=fetch, send=lambda t, m: sent.append(m))
+    assert asked == [et(friday, 12, 30)] and state["reference"]["ES"] == 100.0
+    assert len(sent) == 1 and "since Friday's 1 PM close" in sent[0]

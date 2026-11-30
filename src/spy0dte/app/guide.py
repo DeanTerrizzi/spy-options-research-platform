@@ -570,8 +570,9 @@ _ENTRIES: tuple[dict, ...] = (
         'from the next trading day, as you asked on 10/29, or it stays off. "The week in '
         'review", on Fridays. "Sharp move", when SPY jumps, with the headlines that might '
         'explain it. "Futures overnight", from the backup recorder between 4:05 PM and '
-        "9:10 AM: S&P 500 futures have moved 1% from the last 4 PM close (and again at 2%, "
-        "3%...), Nasdaq futures 2% (then 3%, 4%...), or S&P futures 0.75% within half an "
+        "9:10 AM: S&P 500 futures have moved 1% from the last close (4 PM, or 1 PM after a "
+        "half day), and again at 2%, "
+        "3% and on; Nasdaq futures 2% (then 3%, 4%...); or S&P futures 0.75% within half an "
         "hour, each once a night, with the market headlines of the hour before. It's news "
         "only: nothing trades on it, and on the recorded nights the futures told nothing the "
         "morning didn't. To keep it from waking you, mute ntfy at night on your phone (Do Not "

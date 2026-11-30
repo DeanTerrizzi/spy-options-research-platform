@@ -261,7 +261,8 @@ the afternoon of a half day, must not raise one. `docs/pi-looks-after-itself.sh`
 set up on the Pi itself (watchdog, weekly update, services off): change the Pi through it,
 so a rebuilt card gets the same. Through the night (4:05 PM to 9:10 AM while futures trade) the Pi's
 service also runs the futures watch every 5 minutes (`daily._night_watch_if_due`, its own process;
-`night_watch.tick`): S&P futures 1% from the last 4 PM close and each 1% beyond, Nasdaq futures 2%
+`night_watch.tick`): S&P futures 1% from the last close (`holidays.last_close`: 1 PM after a half
+day) and each 1% beyond, Nasdaq futures 2%
 and beyond, or S&P futures 0.75% within half an hour, each once a night ("SPY bot: futures
 overnight", with the hour's market headlines; what it saw in `data/night-watch/DAY.json`). Those
 levels were set from the recorded nights' own range, never from trade results; it's news only. Each evening `check_health` asks the Pi's machine how it

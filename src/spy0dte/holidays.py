@@ -15,7 +15,7 @@ here.
 from __future__ import annotations
 
 import functools
-from datetime import date, timedelta
+from datetime import date, datetime, time, timedelta
 
 MONDAY, THURSDAY, FRIDAY, SATURDAY, SUNDAY = 0, 3, 4, 5, 6
 
@@ -96,6 +96,21 @@ def previous_trading_day(day: date) -> date:
     while not is_trading_day(day):
         day -= timedelta(days=1)
     return day
+
+
+def session_close(day: date) -> datetime:
+    """When `day`'s regular session closes, New York time: 1 PM on the exchange's half days
+    (`history.early_close`'s rule), else 4 PM."""
+    from spy0dte.history import early_close
+    from spy0dte.models import ET
+
+    return datetime.combine(day, time(13) if early_close(day) else time(16), tzinfo=ET)
+
+
+def last_close(day: date) -> datetime:
+    """When the trading day before `day` closed: what the night before `day` is measured from
+    (after a half day, 1 PM; after a holiday, the day before it)."""
+    return session_close(previous_trading_day(day))
 
 
 def trading_days_from(start: date, count: int) -> list[date]:
