@@ -208,6 +208,11 @@ Each one written down before looking, judged walk-forward, confirmed on years no
     - **A risk budget on the Calculator:** a trade may risk at most a share of the account.
     - **For real money:** ask tastytrade how FINRA's new intraday margin rules (in place of the
       $25,000 pattern-day-trader minimum, from June 2026) apply to the account.
+15. Which strike to buy (2026-11-30, the owner: "different strike prices in and out of the money";
+    docs/STRIKE-LADDER.md). The option buyers at a delta of 0.30, 0.40, 0.60 or 0.70 instead of at
+    the money, on 2023-2024. None was a finalist. Out of the money lost most, in the money was bigger
+    both ways, and at the money was as good as any. The check ran with none, so 2025-2026 stay
+    unspent for strike choice.
 
 ## Step 4: real money, carefully (only once the bar is met)
 

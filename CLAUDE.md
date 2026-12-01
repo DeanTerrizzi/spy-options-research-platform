@@ -1081,6 +1081,21 @@ the ideas you think are worth trying out"), each with its plan written first. Bo
   worst, within luck: the cap costs the big days' runners more than the cheaper entry saves. The
   check ran with none, so 2025-2026 stay unspent for debit spreads.
 
+## Which strike to buy
+
+`strike_ladder.py` (2026-11-30, the owner: "different strike prices in and out of the money";
+docs/STRIKE-LADDER.md, its plan written first) replays the option buyers buying the option at a
+delta of 0.30, 0.40, 0.60 or 0.70 instead of the one they pick (about 0.50):
+- **How:** delta comes from each option's own midpoint, as the spreads work it out. It's a research
+  wrapper around `_pick_option` (`with_delta`), never in the trading code.
+- **The bar:** by day against as they are, allowing for 16 (with the debit spreads, cost_ideas and
+  the days-to-expiry test).
+- **What it found:** on 2023-2024 no delta was a finalist. Out of the money lost most (−$1.87 a
+  trade at 0.30, against −$1.11). In the money was bigger both ways, and every delta lost.
+- **Read with care:** every delta traded fewer trades, which flatters it while the average trade
+  loses, and nothing set that against skipping at random. A later version needs that control.
+- The check ran with none, so 2025-2026 stay unspent for strike choice. It only measures.
+
 ## Fear in the market
 
 `fear.py` (2026-11-28, the owner: "research on the fear in the market and backtesting based on it";
