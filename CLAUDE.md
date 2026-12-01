@@ -138,6 +138,21 @@ nine ports' signals filtered by each other's readings (`TvGauges`); its 15 final
 (`tradingview.COMBOS`, unregistered) all failed their check, so 2025-2026 are spent for these
 indicators too: a new idea needs 2020-2022 (only for a version that passes) or days to come.
 
+## 23-hour trading
+
+From Sunday 2026-12-06 at 9 PM ET, Nasdaq and NYSE Arca (SPY's exchange) plan to trade 23 hours a
+day, five days a week, pausing 8 to 9 PM; SPY's options keep 9:30 to 4 (docs/EXTENDED-HOURS.md,
+the audit, 2026-11-30, at the owner's asking). The bot trades the regular session only.
+- **Its hours:** from tastytrade's regular `open_at`/`close_at`, with the extended hours kept apart
+  as `close_at_ext`. `paper.early_close` refuses a close later than 4 PM.
+- **The night:** the evening step "keep SPY's night" (`overnight_session.py`) keeps SPY's and QQQ's
+  minutes from the last close (`holidays.last_close`) to 9:30 in data/overnight/. The minute history
+  keeps only 9:00 to 4:15. From 12/7, a night without SPY trades is said as a problem.
+- **Keep the old windows:** a reading built on the old hours (the pre-market from 4:00, after hours to
+  8 PM) keeps its window, so it reads as it was trained.
+- **New readings:** a reading of the night is new research, judged on days to come with its plan
+  written first.
+
 ## Economic news
 
 `news.py` downloads the week's US events (ForexFactory's unofficial feed) into

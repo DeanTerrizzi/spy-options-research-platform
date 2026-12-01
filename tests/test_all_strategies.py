@@ -136,3 +136,15 @@ def test_the_close_notification_says_how_far_spy_moved():
     )
     assert moved_words(0.008, 0.55, since).endswith("quieter than 55% of days since 2023.")
     assert moved_words(0.009, 0.45, since).endswith("busier than 55% of days since 2023.")
+
+
+def test_only_a_close_before_4_pm_is_taken_as_an_early_close(caplog):
+    """tastytrade's regular close sets a half day's close; a later one (23-hour trading from
+    2026-12-06) is refused, since same-day options expire at 4 PM."""
+    from datetime import time as clock
+
+    from spy0dte.paper import early_close
+
+    assert early_close(at(13, 0)) == clock(13, 0)
+    assert early_close(at(16, 0)) is None
+    assert early_close(at(20, 0)) is None and "closes at 20:00" in caplog.text

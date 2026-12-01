@@ -201,18 +201,26 @@ def usable(bars: list[Bar]) -> bool:
 
 
 def own_minutes(data_dir: Path, day: date) -> list[Bar]:
-    """SPY's minute candles on a day the bot recorded, from its own 5-second bars."""
+    """SPY's minute candles on a day the bot recorded, from its own 5-second bars, each minute
+    those bars fall in (the last too: the recording's final 5-second bar isn't always saved, and
+    a candle builder waiting for it never finished 3:59, found 2026-11-30)."""
     from spy0dte.backtest import load_bars_csv
-    from spy0dte.indicators import CandleBuilder
 
     path = data_dir / "bars" / f"{day}.csv"
     if not path.exists():
         return []
-    builder, minutes = CandleBuilder(1), []
-    for bar in load_bars_csv(path):
-        if (candle := builder.add(bar)) is not None:
-            minutes.append(candle)
-    return minutes
+    minute = timedelta(minutes=1)
+    grouped: dict[datetime, Bar] = {}
+    for b in load_bars_csv(path):
+        start = b.start - timedelta(seconds=b.start.second, microseconds=b.start.microsecond)
+        c = grouped.get(start)
+        grouped[start] = (
+            Bar(b.symbol, start, start + minute, b.open, b.high, b.low, b.close, b.volume)
+            if c is None
+            else Bar(c.symbol, start, c.end, c.open, max(c.high, b.high), min(c.low, b.low),
+                     b.close, c.volume + b.volume)
+        )  # fmt: skip
+    return [grouped[k] for k in sorted(grouped)]
 
 
 def own_levels(data_dir: Path, day: date) -> dict[str, list[Bar]]:

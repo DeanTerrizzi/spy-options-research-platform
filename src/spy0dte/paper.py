@@ -291,6 +291,19 @@ def feed(desk: Desk, event: Quote | Bar) -> None:
             log.exception("%s's account hit an error too; it's set aside for today.", desk.name)
 
 
+def early_close(close_at: datetime) -> time | None:
+    """The early close to trade by, from tastytrade's regular close for today: one before 4 PM
+    (a half day). One after 4 PM is refused and logged: same-day options expire at 4 PM whatever
+    the stock market's hours (a guard for 23-hour trading from 2026-12-06; tastytrade keeps the
+    extended hours apart, as `close_at_ext`)."""
+    closes = close_at.astimezone(ET).time()
+    if closes > REGULAR_CLOSE:
+        log.warning("tastytrade says the market closes at %s ET; trading to 4 PM, when the "
+                    "options expire.", f"{closes:%H:%M}")  # fmt: skip
+        return None
+    return closes if closes < REGULAR_CLOSE else None
+
+
 QUIET, BUSY = 0.8, 0.2  # days moving more than this share of the days before: the fifths
 
 
@@ -468,9 +481,9 @@ async def paper_trade(
             log.info("%s: a position was still open before the restart; closing it.", desk.name)
 
     def on_connect(feed: LiveFeed) -> None:
-        if feed.close_at.time() != REGULAR_CLOSE:
+        if (closes := early_close(feed.close_at)) is not None:
             for desk in desks:
-                desk.engine.guard.set_early_close(feed.today, feed.close_at.time())
+                desk.engine.guard.set_early_close(feed.today, closes)
 
     started = datetime.now(UTC)
     catching_up = True

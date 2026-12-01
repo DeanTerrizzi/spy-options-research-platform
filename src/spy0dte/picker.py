@@ -521,6 +521,10 @@ def evening(data_dir: Path, run, tell=None) -> None:
         from spy0dte import night_watch
 
         said.note(night_watch.keep(data_dir, log=lambda line: None))
+    with run.step("keep SPY's night (23-hour trading from 12/6)") as said:  # overnight_session.py
+        from spy0dte import overnight_session
+
+        said.note(overnight_session.keep(data_dir, now.astimezone(ET).date(), said))
     with run.step("test every strategy's entries on the minute history"):
         from spy0dte import history
 

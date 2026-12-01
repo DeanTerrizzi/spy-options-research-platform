@@ -709,3 +709,19 @@ def test_setting_up_alpaca_saves_only_keys_that_work(tmp_path):
     )
     assert "my-secret" not in "".join(said) and "my-id" not in "".join(said)  # never shown
     assert "The keys work" in said[-1]
+
+
+def test_the_bots_own_minutes_keep_the_last_one_without_its_final_bar(tmp_path):
+    """The recording's last 5-second bar (3:59:55 to 4:00) isn't always saved; the 3:59 candle
+    must still count, or a day read from the bot's own bars falls short of the close."""
+    path = tmp_path / "bars" / f"{TRADING_DAY}.csv"
+    path.parent.mkdir()
+    rows, t = ["start,end,open,high,low,close,volume"], at(15, 58)
+    for k in range(23):  # 3:58:00 to 3:59:50: the 3:59:55 bar is missing
+        end = t + timedelta(seconds=5)
+        rows.append(f"{t.isoformat()},{end.isoformat()},650,{650 + k / 100},649.5,650.1,10")
+        t = end
+    path.write_text("\n".join(rows) + "\n")
+    minutes = h.own_minutes(tmp_path, TRADING_DAY)
+    assert [m.start for m in minutes] == [at(15, 58), at(15, 59)]
+    assert minutes[1].high == 650.22 and minutes[1].volume == 110 and minutes[0].volume == 120

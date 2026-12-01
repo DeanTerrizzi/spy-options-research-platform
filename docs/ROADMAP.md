@@ -213,6 +213,11 @@ Each one written down before looking, judged walk-forward, confirmed on years no
     the money, on 2023-2024. None was a finalist. Out of the money lost most, in the money was bigger
     both ways, and at the money was as good as any. The check ran with none, so 2025-2026 stay
     unspent for strike choice.
+16. 23-hour trading from 12/6 (2026-11-30, the owner: "start focusing on adapting with the market
+    change"; docs/EXTENDED-HOURS.md). The bot trades the options' session only, which doesn't change.
+    Audited every reading of SPY outside 9:30 to 4, guarded the day's hours, and began keeping SPY's
+    night each evening. Next: the first days' checks (12/7, 12/8), then a plan for what the night
+    tells about the day, judged on days to come.
 
 ## Step 4: real money, carefully (only once the bar is met)
 
