@@ -10,6 +10,141 @@ through the same backtest with one thing changed. A *hindsight* line uses someth
 the close: it describes the day, it isn't a rule. A review never changes a rule. An idea from one
 day is tested over the years, and on days it hasn't seen, before anything trades it.
 
+## Monday, November 30, 2026: a quiet, choppy day, −$6,181
+
+### The market
+
+SPY opened at $731.83, up 0.43% on Friday's half-day close ($728.72), and never chose a way. It went
+in seven legs of half an hour to an hour and a half, each 0.3 to 0.6%, turning each time:
+- down to the day's low, $728.83, at 10:33;
+- up until 11:19, down until 11:51;
+- up until 1:20, down until 2:47;
+- up to the high, $735.74, at 3:52, and a last dip.
+
+It closed at $732.88, +0.14% from the open.
+- **How far it moved:** 0.94% from low to high, half the usual of the 20 sessions before (0.51 of
+  it). That's ordinary for the years (busier than 56% of days since 2023), but the weeks before
+  were November's big swings.
+- **What the options priced:** VIX was 23.7. The straddle at 9:46 cost $5.07, a 0.69% move, and
+  SPY moved 0.34% from 9:46 to 3:45. Sold at 3:45 for $2.96, the straddle lost $213: **a day that
+  didn't pay.**
+- **No story:** no economic release, and no headline at any of the turns. Chips (SMH) moved the
+  same way as SPY in each leg. Of the session's headlines, 52 were about AI and chips, 10 or fewer
+  about anything else.
+
+### What the morning said
+
+| Reading | What it said | What came |
+|---|---|---|
+| The 9:12 forecast | quiet 55%, choppy 29%, trend 16%; a usual-sized day (1.05) | quiet: half the usual |
+| The 9:45 big-day flag | **quiet** (a 9% chance of big): its first quiet call since it went live 11/10 | right |
+| Dealers at 9:45 | long gamma (moves tend to be damped) | the one level break (10:35, up through the levels near $729) ran $2.50 by 10:40 and gave $1 back by 11:01 |
+| The night | S&P futures about +0.5%, Nasdaq +0.9% | +0.14% from the open |
+| Headlines before the open | leaning bullish (+0.33) | |
+| The fear gauge | extreme fear (15 out of 100), after November's fall | |
+
+Two event cards (jumps at 9:48 and 10:38 with no headline) both leaned the right way. Their history
+says that's a coin flip.
+
+### The bot
+
+- **Running:** awake and on the charger at 8:00 AM. It started at 9:20, logged no errors, and ran the
+  whole day. Data graded **good**, with candles 5 seconds late as usual.
+- **The charger:** it came off at 2:38 PM (78%). That's the third reviewed day it has come off in
+  the afternoon (11/9 at 2:33, 11/17 at 3:46).
+- **The evening run:** all 42 steps in 40 minutes. The evening summary noted it has no Anthropic key
+  yet. The backup recorder is well (55°C) and took tonight's code.
+
+**Found and fixed: the night after a half day was invisible.** Friday closed at 1 PM, and S&P
+futures stopped at 1:15. The morning briefing ("S&P 500 futures overnight: n/a") and the backup
+recorder's overnight futures watch both measured from 4 PM on the weekday before, and there was no
+4 PM price, so the watch saw nothing all weekend. The futures stayed under its alert levels, so no
+alert was missed. Both now measure from the last session's real close (`holidays.last_close`). The
+headline mood's own window still starts at 4 PM; it's trading code, so changing it is the owner's
+call.
+
+### The paper trades
+
+74 of the 123 strategies traded, 168 times in all, for **−$6,181**; 19 trades won and 13
+strategies ended up. The spread cost $226 and fees $218. 20 strategies reached their $200 daily
+loss limit.
+
+| Sorted by | Trades | Won | Result |
+|---|---|---|---|
+| Puts bought 9:50 to 10:35 (SPY falling to its low) | 36 | 1 | −$2,856 |
+| Calls bought 10:35 to 11:00 (the bounce) | 25 | 1 | −$934 |
+| Puts bought 10:50 to 11:45 (the next dip) | 30 | 2 | −$1,022 |
+| Calls bought 11:45 to 1:30 (the climb) | 28 | 8 | +$298 |
+| Stopped out (calls 60, puts 63) | 123 | 0 | −$7,058 |
+| Held to the day's end | 32 | 12 | +$768 |
+| Reached a target | 6 | 6 | +$346 |
+| Entered 10:00 to 10:59 | 67 | 2 | −$4,009 |
+| Entered from noon on | 42 | 10 | −$203 |
+| Each strategy's first trade | 74 | 6 | −$4,271 |
+| Its later trades | 94 | 13 | −$1,910 |
+| Chosen exit: no target | 127 | 10 | −$5,089 |
+
+**Split by the Greeks** (at the midpoint): direction (delta) −$5,708, gamma +$2,085, time decay
+−$1,939, volatility −$176. The loss was the trades being on the wrong side when SPY turned, not time
+running out: the trend-followers bought each $2 move just before it reversed, and their stops
+caught it.
+
+**Why it lost, in one line:** the options were priced for November's big swings, SPY moved half as
+much, back and forth, and every turn stopped out the strategies that had followed the move before
+it.
+
+### The lesson from the live days: still 22 straddles
+
+Over every live day since 10/28 (22 days), the bot was green on each day the 9:46 straddle paid, and
+red on each day it didn't: **22 of 22**. Day by day it moved like 22.4 straddles (correlation 0.89),
+against 22.2 over the years. What's left over is +$2,139 a day, give or take $1,683: no more than
+luck. Today 22 straddles would have lost $4,697 and the bot lost $6,181.
+
+### Live against the backtest
+
+Live lost $203 more than the backtest (−$6,182 against −$5,978). 154 trades matched, $27 apart. Of
+the 14 trades only live, 11 went in at 6 seconds past the minute. Of the 12 only in the backtest, 9
+went in at 7 seconds. That's the one-second margin the backtest keeps on purpose (11/17), cutting
+both ways as usual.
+
+### Could we have done better?
+
+**Like for like** (the same recording, through the same backtest):
+- **The strategies' own exits instead of the chosen ones** (the 108 whose chosen exit differs):
+  −$3,413 on 216 trades, against −$5,817 on 157. The chosen exits lost $2,404 more today and made
+  $6,480 more on 11/9. That's the trade the research found on 10/29: they lose more on quiet days
+  and win on busy ones.
+
+**Hindsight** (known only at the close):
+- **Every option held to 3:45 with no stop:** −$7,949, worse than −$6,181. Today the stops helped.
+- **Nothing entered after the 9:45 quiet flag:** 162 of the 168 trades came after it, and they lost
+  $5,750. That's the flag's forward test exactly: does skipping quiet-flagged days beat skipping as
+  many days at random? It's judged once, at its 40th quiet day. This was its first, and one day says
+  nothing.
+
+**What it says:** nothing new about the strategies. Today was the bot's usual losing day, a day that
+didn't pay. The new part is that the morning readings called it, for the first time live. Whether
+that's worth acting on is for the forward test to say.
+
+### To look into
+
+- **Trading 23 hours a day from 12/6.** Nasdaq and NYSE Arca (where SPY trades) plan to trade 23
+  hours a day, five days a week, from Sunday, 2026-12-06 at 9 PM, pausing 8 to 9 PM. SPY's options
+  keep their hours. The briefing's after-hours and pre-market windows, the "volume before the open"
+  readings and the game plan's pre-market levels all assume SPY trades 4 AM to 8 PM: check each
+  before then.
+- **The bot's own minute candles miss the last minute.** `history.own_minutes` builds candles from
+  the 5-second bars, and the last one (3:59) never finishes, so a day read from it alone falls short
+  of the close. It's used only when Alpaca's and tastytrade's minutes are both missing.
+- **The charger.** Three reviewed afternoons it has come off: worth checking the cable and outlet.
+
+### Already in the statistics
+
+The evening run added today to the scoreboard, the report card and picks, the minute history, the
+real-price replay, the cost ideas, the machine learning's records, the event cards, the forecasts'
+training and the big-day flag's forward record (its first quiet day). This review adds the record
+`data/reviews/2026-11-30.json`.
+
 ## Tuesday, November 17, 2026: a sell-off ahead of Nvidia's results, +$10,781
 
 ### The market
