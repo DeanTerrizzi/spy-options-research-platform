@@ -19,7 +19,7 @@ engineering below exists so that answer can be trusted.
 |---|---|
 | **Built** | September to November 2026, 330+ commits |
 | **Code** | About 66,000 lines of Python in 136 modules, plus 10,500 of HTML, CSS and JavaScript |
-| **Tests** | About 990 tests (19,500 lines), run by GitHub Actions on every push |
+| **Tests** | About 1,075 tests (21,000 lines), run by GitHub Actions on every push |
 | **Live data** | Every quote of SPY's same-day options, 15 strikes each side, since Sept 28, 2026 |
 | **History** | SPY's minute candles since 2016; same-day option quotes by the minute since 2020 (1,451 days) |
 | **Strategies** | About 130: scalps, day trades, credit spreads, each paper trading in its own account |
@@ -124,7 +124,7 @@ value, anything shaped like a key, an email address, or a home folder.
 
 ## Testing
 
-- About 1,050 pytest tests, written alongside the code: strategies, the engine and its fills,
+- About 1,075 pytest tests, written alongside the code: strategies, the engine and its fills,
   risk limits, every research study's rules, the evening run, the backup recorder's gap
   filling, the app's API, and the publishing check above.
 - GitHub Actions runs `ruff format --check`, `ruff check` and the full suite on Linux from a
