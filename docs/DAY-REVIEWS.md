@@ -10,6 +10,138 @@ through the same backtest with one thing changed. A *hindsight* line uses someth
 the close: it describes the day, it isn't a rule. A review never changes a rule. An idea from one
 day is tested over the years, and on days it hasn't seen, before anything trades it.
 
+## Wednesday, December 2, 2026: a rotation that left SPY flat, −$5,414
+
+### The market
+
+SPY opened at $737.91, a little under Tuesday's close ($739.13). It made its low ($736.75) at 9:40
+and its high ($741.32) at 9:56, then spent six hours inside that range in seven legs of 0.2 to 0.5%,
+and closed at $738.82, flat on the day (−0.04%).
+- **How far it moved:** 0.62% from low to high, a third of the usual (0.34), quieter than 77% of days
+  since 2023.
+- **A rotation underneath:** chips fell (SMH −1.0%) while the Dow (+0.4%) and small caps (IWM +0.6%)
+  rose, so SPY went nowhere. The headlines said the same: "Dow Surges While Nasdaq Slides as
+  Investors Flee Tech Stocks", hawkish Fed bets, and investors mourning Warren Buffett.
+- **What the options priced:** the straddle at 9:46 cost $3.73, and SPY moved $1.69 by 3:45 (0.46 of
+  it). It lost $153: **a day that didn't pay.**
+
+### What the morning said
+
+The 9:12 forecast said quiet 71%, a day 0.81 of the usual size. The 9:45 big-day flag said
+**quiet** (a 2% chance of big). Dealers were long gamma (+437). After the one level break (10:27, up)
+SPY rose 0.37% to 11:11, then gave it back. VIX was 19.4, down from 23.7 on Monday; the fear gauge rose from extreme fear (17) to
+fear (30).
+
+### The paper trades
+
+73 of the 121 strategies traded, 169 times, for **−$5,414**; 18 trades won and 11 strategies ended
+up. 4 reached their $200 daily loss limit.
+
+| Sorted by | Trades | Won | Result |
+|---|---|---|---|
+| Calls | 107 | 12 | −$2,975 |
+| Puts | 59 | 4 | −$2,494 |
+| Stopped out | 125 | 0 | −$4,996 |
+| Held to the day's end | 33 | 11 | −$489 |
+| Reached a target | 5 | 5 | +$186 |
+| Entered 10:00 to 10:29 | 37 | 2 | −$1,890 |
+| Each strategy's first trade | 73 | — | −$2,835 |
+| Its later trades | 96 | — | −$2,579 |
+| Chosen exit: no target | 139 | 10 | −$4,780 |
+
+**Split by the Greeks:** direction −$4,429, gamma +$2,035, time decay −$2,276, volatility −$326;
+spread $200 and fees $219. As on Monday, the trend-followers bought each small move just before it
+turned.
+
+### Live against the backtest
+
+Live lost $106 more (−$5,415 against −$5,309). 165 trades matched, $91 apart.
+
+### Could we have done better?
+
+- **Like for like, the strategies' own exits** (the 106 whose chosen exit differs): −$878 on 226
+  trades, against −$5,231 on 157 with the chosen ones: $4,353 less lost.
+- **Hindsight, every option held to 3:45 with no stop:** −$11,130, twice as bad.
+- **Hindsight, nothing after the 9:45 quiet flag:** 163 of the 169 trades came after it, and they lost
+  $5,319.
+
+## Tuesday, December 1, 2026: a slow climb, +$460
+
+### The market
+
+SPY opened at $735.58, up 0.47% on Monday's close. It fell to its low ($733.44) at 10:15, after the
+10:00 manufacturing and job-openings releases, then climbed for five and a half hours to its high
+($740.24) at 3:49, and closed at $739.13, up 0.96% on the day.
+- **How far it moved:** 0.93% from low to high, half the usual, ordinary for the years (busier than
+  54% of days since 2023).
+- **The story:** chips led all day (SMH +2.2%, QQQ +1.3%), with "Nasdaq climbs nearly 1% as Nvidia
+  CEO Huang says company complied with U.S. rules" at 10:56.
+- **What the options priced:** the straddle cost $3.93 at 9:46 and sold for $3.70 at 3:45: −$25,
+  about even. SPY ran 0.82 of its price.
+
+### What the morning said
+
+The 9:12 forecast said quiet 61%. The 9:45 flag said **quiet** (6%): its second quiet call. Dealers
+were long gamma (+1,655). Both event cards (jumps with no headline at 10:03 and 10:57) leaned the
+wrong way.
+
+### The paper trades
+
+70 of the 121 strategies traded, 139 times, for **+$460**; 49 trades won and 35 strategies ended up.
+
+| Sorted by | Trades | Won | Result |
+|---|---|---|---|
+| **Calls held to the day's end** | **34** | **31** | **+$3,456** |
+| Calls stopped out | 54 | 0 | −$2,180 |
+| Puts | 40 | 7 | −$1,627 |
+| Entered 10:00 to 10:59 (after the low) | 71 | 39 | +$2,697 |
+| Entered 9:30 to 9:59 | 11 | 0 | −$628 |
+| Entered from 11:00 on | 57 | 10 | −$1,609 |
+| Chosen exit: no target | 100 | 27 | +$63 |
+
+**Split by the Greeks:** direction +$1,126, gamma +$2,740, time decay −$2,829, volatility −$208;
+spread $186 and fees $183. Time decay ate nearly all of what the climb gave.
+
+**Why it made a little, in one line:** the strategies that bought calls on the turn after 10:15 held
+them all afternoon as SPY climbed, and that just paid for everything else.
+
+### Live against the backtest
+
+Live made $1,353 more than the backtest (+$460 against −$893). $1,310 of it is the one-second margin
+again (11/17): at 10:32:05 and 10:34:06, as SPY jumped, seven strategies' call orders filled live and
+were held all day. In the backtest, which allows its candle a second longer, they missed, and those
+strategies entered later and lost instead. It cuts both ways: over the 29 days counted to 11/20, live
+made $2,141 less.
+
+### Could we have done better?
+
+- **Like for like, own exits:** −$414 on 207 trades, against −$766 on 133 with the chosen ones.
+- **Hindsight, held to 3:45 with no stop:** −$839.
+- **Hindsight, nothing after the quiet flag:** those trades made +$643, so skipping them would have
+  cost money this time.
+
+## What the three days say together (Monday to Wednesday)
+
+**Still about 22 straddles.** Over the 24 live days since 10/28, the bot moved like 22.6 straddles
+(correlation 0.89). It was green or red with the straddle on 23 of 24 days. The exception is Tuesday,
+when the straddle came out about even (−$25) and the bot made $460. What's left over is +$1,902 a
+day, give or take $1,550: no more than luck.
+
+**The 9:45 flag called all three quiet.** The trades after it lost $5,750, made $643, and lost $5,319.
+Two red days and one slightly green one. That's what its forward test asks, judged once at 40 quiet
+days. Three days say nothing yet.
+
+**The chosen exits cost most on quiet days.** Like for like, the strategies' own exits lost less on
+all three: $2,404, $352 and $4,353, together $7,109. That's the trade the research found on 10/29 and
+11/9: the chosen exits hold winners all day on big days (+$6,480 more on 11/9) and are stopped out
+more often on quiet ones. They're chosen walk-forward from each strategy's past every 21 trading days.
+Whether they're paying off live is a question for all the live days, not three quiet ones.
+
+**Running:** both mornings the Mac was awake and on the charger at 8:00, the bot ran the whole day,
+the data graded good, and the evening runs did all 43 steps. The new step keeping SPY's night ran
+both evenings (no night trading yet, as expected before 12/6). Only the evening summary waited for
+its Anthropic key.
+
 ## Monday, November 30, 2026: a quiet, choppy day, −$6,181
 
 ### The market
