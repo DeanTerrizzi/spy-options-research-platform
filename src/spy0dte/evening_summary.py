@@ -67,6 +67,8 @@ Otherwise say what happened without a reason.
 - Don't call a strategy good or bad from one day. This bot's research found that a day is mostly \
 decided by how far SPY moves, and one day says almost nothing about a strategy.
 - A gain or loss always shows its sign, like +$1,234 or -$567.
+- The day's review's "like for like" and "hindsight" lines describe the day: never present them as \
+what the bot should have done or should do.
 
 Plain text, no markdown or bullet symbols, at most {MOST_WORDS} words, in this order:
 1. Only if something needs the owner (a failed step of the evening run, a problem, a checklist \
@@ -196,6 +198,19 @@ def _paper(data_dir: Path, day: date) -> dict | None:
     }
 
 
+def _review(data_dir: Path, day: date) -> dict | None:
+    """The evening's own review of the day (day_review.py): what could have been done better,
+    like for like and in hindsight, and the live days so far."""
+    from spy0dte import day_review
+
+    r = day_review.read(data_dir, day)
+    if not r["found"]:
+        return None
+    want = ("Could it have done better?", "The live days so far")
+    return {"headline": r["title"],
+            **{s["title"]: s["lines"] for s in r["sections"] if s["title"] in want}}  # fmt: skip
+
+
 def _morning(data_dir: Path, day: date) -> dict | None:
     from spy0dte.app.plan import past_plan
 
@@ -307,7 +322,7 @@ def facts(data_dir: Path, day: date, record: dict | None = None,
     found: dict = {"day": f"{day:%A, %B} {day.day}, {day.year}"}
     parts = (("spy", _spy), ("paper_trading", _paper), ("the_morning", _morning),
              ("messages_sent_today", _messages), ("data_quality", _data),
-             ("tomorrow", _tomorrow))  # fmt: skip
+             ("the_days_review", _review), ("tomorrow", _tomorrow))  # fmt: skip
     for name, part in parts:
         try:
             got = part(data_dir, day)

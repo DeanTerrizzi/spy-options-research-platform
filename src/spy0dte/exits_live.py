@@ -60,17 +60,47 @@ def _path(data_dir: Path, day: date) -> Path:
     return data_dir / FOLDER / f"{day}.json"
 
 
-def own_day(data_dir: Path, day: date) -> dict:
-    """`day` replayed with each compared strategy's own exits: {name: [trades, won, net]}."""
+def own_day(data_dir: Path, day: date, names: list[str] | None = None) -> dict:
+    """`day` replayed with each compared strategy's own exits (or `names`' only):
+    {name: [trades, won, net]}."""
     from spy0dte import exits
     from spy0dte.backtest import FreshEachDay, load_day, run_many
     from spy0dte.scoreboard import day_context
 
-    names = compared(data_dir, day)
+    names = compared(data_dir, day) if names is None else names
+    if not names:
+        return {}
     wrapped = [FreshEachDay(exits.maker(n, None)) for n in names]
     results = run_many(load_day(data_dir, day), wrapped, **day_context(data_dir, day))
     return {n: [len(r.trades), sum(t.pnl > 0 for t in r.trades), round(r.net_pnl, 2)]
             for n, r in zip(names, results, strict=True)}  # fmt: skip
+
+
+def own_of(data_dir: Path, day: date, processes: int = 3) -> dict:
+    """`day`'s own-exit replay for today's code: the one kept, else replayed (the strategies
+    shared among `processes`) and kept. Each strategy trades in its own account, so sharing
+    them out changes no result."""
+    from spy0dte.scoreboard import code_version
+
+    version = code_version()
+    try:
+        kept = json.loads(_path(data_dir, day).read_text())
+        if kept.get("version") == version:
+            return kept["own"]
+    except (OSError, ValueError):
+        pass
+    names = compared(data_dir, day)
+    shares = [s for s in (names[i::processes] for i in range(max(processes, 1))) if s]
+    own: dict = {}
+    if len(shares) > 1:
+        with ProcessPoolExecutor(len(shares), mp_context=get_context("spawn")) as pool:
+            for part in pool.map(own_day, [data_dir] * len(shares), [day] * len(shares), shares):
+                own |= part
+    elif shares:
+        own = own_day(data_dir, day, shares[0])
+    _path(data_dir, day).parent.mkdir(parents=True, exist_ok=True)
+    _path(data_dir, day).write_text(json.dumps({"day": str(day), "version": version, "own": own}))
+    return own
 
 
 def _replay(data_dir: Path, day: date, version: str):

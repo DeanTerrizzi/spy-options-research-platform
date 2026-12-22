@@ -770,6 +770,12 @@ the same numbers as the app (`src/spy0dte/app/menubar.py`), every 30 seconds, an
 your login. **Quit** in its menu puts it away until you next open SPY Bot (or log in);
 `uv run spy0dte-menubar uninstall` removes it for good.
 
+- **The day's review**, on Today under the day's result: after the evening run, the day from
+  every side, in plain words. It covers SPY's day and the straddle, the night before, what the
+  morning said and what came, and the paper trades sorted every way (with the Greeks). Then live
+  against the backtest, the strategies' own exits replayed like for like, a few hindsight checks,
+  and the live days so far. Each part folds away. `uv run python -m spy0dte.day_review DAY --print`
+  makes one by hand.
 - **Today's game plan**, at the top of Today: before the open it's the day's plan, during
   the session a one-line summary (click **Show plan** for all of it), and after the close
   the next trading day's. It has:

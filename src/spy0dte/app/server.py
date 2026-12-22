@@ -15,6 +15,7 @@ listens on this Mac (127.0.0.1). It never reads `.env`.
                                  and the readings before (fear.py; information only)
     GET /api/night?day=...       SPY's night before a session (8 PM to 4 AM, since 23-hour trading
                                  began 12/6/2026), its parts and the usual (night_study.py)
+    GET /api/review?day=...      the day's review, made by the evening run (day_review.py), worded
     GET /api/timeframes?day=...  SPY on every timeframe, 1 minute to a year: its trend, its last
                                  bar's patterns, and how the next bar went after them before
     GET /api/trade-paths?day=...&strategy=NAME
@@ -2007,6 +2008,12 @@ def create_app(data_dir: Path, project: Path | None = None) -> FastAPI:
         from spy0dte import night_study
 
         return night_study.reading(data_dir, _day_or_today(day))
+
+    @app.get("/api/review")
+    def get_review(day: str | None = None):
+        from spy0dte import day_review
+
+        return day_review.read(data_dir, _day_or_today(day))
 
     @app.get("/api/timeframes")
     def get_timeframes(day: str | None = None):

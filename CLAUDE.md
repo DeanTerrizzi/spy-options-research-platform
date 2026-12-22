@@ -60,6 +60,18 @@ asking), has Claude put the latest closed trading day in a few plain sentences f
 - **No alarm:** a missing key or a failed call is a `said.problem`. It describes and changes no
   trade. Each summary is kept in data/summaries/DAY.json.
 
+The step before the safe copy, "review the day" (`day_review.py`, 2026-12-22, the owner: "in the
+future I want the analysis and research automated"), does what docs/DAY-REVIEWS.md did by hand:
+- **What it reads:** only what the bot and the run already saved (big_move_days' case, the night,
+  the forecasts and the flag's forward record, the paper trades, costs, reconcile, quality,
+  messages, the run's record so far).
+- **Like for like:** each strategy's own exits are replayed once a day and kept (`exits_live.own_of`,
+  shared among processes: the same results).
+- **Kept:** data/reviews/DAY.json (`FORMAT`), worded when read (`sections`) for the Today page's
+  card (`/api/review`) and the evening summary. The reviews by hand are in data/reviews/by-hand/.
+- **Kept honest:** hindsight is labeled as such, and a review never changes a rule. A stretch of days
+  worth writing up still goes into docs/DAY-REVIEWS.md.
+
 ## Strategies
 
 Strategies subclass `OptionScalper` (`strategy.py`) and implement `find_setup`; the list

@@ -1033,6 +1033,20 @@ tr:hover .go { opacity: 1; }
 .night-reading { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
 .night-move { font-size: 34px; font-weight: 650; font-variant-numeric: tabular-nums; }
 .night-spark { width: 100%; height: 44px; margin-top: 14px; }
+/* The day's review: each part a fold, its lines as a list, the paper trades' table */
+.review-headline { padding: 0 18px 10px; font-size: 15px; font-weight: 600; color: var(--text-primary); }
+.review-part { border-top: 1px solid var(--grid); }
+.review-part summary { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 18px; list-style: none; font-weight: 600; color: var(--text-secondary); }
+.review-part summary::-webkit-details-marker { display: none; }
+.review-part summary:hover { background: var(--hover); }
+.review-part summary > .icon { width: 14px; height: 14px; color: var(--text-muted); transition: transform .12s; flex: none; }
+.review-part[open] summary > .icon { transform: rotate(90deg); }
+.review-lines { margin: 0; padding: 0 18px 12px 36px; line-height: 1.55; }
+.review-lines li + li { margin-top: 4px; }
+.review-part .table-wrap { padding: 0 18px 14px; overflow-x: auto; }
+.review-table { max-width: 640px; }
+.review-table td, .review-table th { padding: 5px 8px; }
+.review-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .night-table td { padding: 6px 8px; vertical-align: top; }
 .night-table td:first-child { color: var(--text-secondary); white-space: nowrap; }
 .night-table .num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }

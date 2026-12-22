@@ -667,6 +667,11 @@ def evening(data_dir: Path, run, tell=None) -> None:
             (said.note if fine else said.problem)(sent)
         if sent and sent.startswith("not updated") and tell:
             tell("SPY bot backup recorder", f"Its code was {sent}.")
+    # The day from every side, in words (shown on the Today page, handed to the evening summary)
+    with run.step("review the day") as said:  # day_review.py
+        from spy0dte import day_review
+
+        said.note(day_review.keep(data_dir, day_review.day_of(now), run.record()))
     with run.step("make the safe copy") as said:  # off this disk, if a place is chosen
         from spy0dte import safe_copy
 

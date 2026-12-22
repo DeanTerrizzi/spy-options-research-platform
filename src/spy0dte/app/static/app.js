@@ -732,6 +732,35 @@ const hhmm12 = (hhmm) => {  // "21:00" -> "9:00 PM"
 };
 const usualWord = (x) => (x == null ? "" : x >= 1.25 ? "busier than usual" : x <= 0.8 ? "quieter than usual" : "about usual");
 
+// The day's review (day_review.py): made by the evening run, worded by the server, shown as text.
+function drawReview(r) {
+  const found = r && r.found;
+  $("review-card").classList.toggle("hidden", !found);
+  if (!found) return;
+  $("review-headline").textContent = r.title;
+  $("review-made").textContent = r.made_at
+    ? `made ${new Date(r.made_at).toLocaleString("en-US", { weekday: "short", hour: "numeric", minute: "2-digit", timeZone: NY })}`
+    : "";
+  const parts = $("review-parts");
+  parts.replaceChildren();
+  for (const s of r.sections) {
+    const part = el("details", { class: "review-part" },
+      el("summary", {}, el("span", { text: s.title }), icon("chevron")),
+      el("ul", { class: "review-lines" }, ...s.lines.map((line) => el("li", { text: line }))));
+    part.open = s.title !== "The running";
+    if (s.table && s.table.length > 1) {
+      const [head, ...rows] = s.table;
+      part.append(el("div", { class: "table-wrap" }, el("table", { class: "table review-table" },
+        el("thead", {}, el("tr", {}, ...head.map((h, i) => el("th", { class: i ? "num" : null, text: h })))),
+        el("tbody", {}, ...rows.map((row) => el("tr", {}, ...row.map((cell, i) => el("td", {
+          class: i === 0 ? null : i === row.length - 1 ? `num ${cell.startsWith("+") ? "gain" : cell.startsWith("−") ? "loss" : ""}` : "num",
+          text: cell,
+        }))))))));
+    }
+    parts.append(part);
+  }
+}
+
 function drawNight(n) {
   const found = n && n.found;
   $("night-card").classList.toggle("hidden", !found);
@@ -775,18 +804,20 @@ async function refreshToday() {
     if (state.plan && state.plan.day !== day) hidePlan();
     if (!state.plan) refreshPastPlan(day).catch((error) => { console.error("the day's plan", error); hidePlan(); });
   }
-  const [report, bars, markets, frames, fearNow, nightNow] = await Promise.all([
+  const [report, bars, markets, frames, fearNow, nightNow, review] = await Promise.all([
     api(`/api/day?day=${day}`), api(`/api/chart?day=${day}`),
     api(`/api/markets?day=${day}`).catch((error) => { console.error("the markets", error); return null; }),
     api(`/api/timeframes?day=${day}`).catch((error) => { console.error("the timeframes", error); return null; }),
     api(`/api/fear?day=${day}`).catch((error) => { console.error("the fear gauge", error); return null; }),
     api(`/api/night?day=${day}`).catch((error) => { console.error("the night", error); return null; }),
+    api(`/api/review?day=${day}`).catch((error) => { console.error("the review", error); return null; }),
     isToday ? refreshPlan().catch((error) => console.error("the plan", error)) : null,
   ]);
   drawMarkets(markets);
   drawTimeframes(frames);
   drawFear(fearNow);
   drawNight(nightNow);
+  drawReview(review);
   const m = market();
   $("today-title").textContent = isToday ? "Today" : isYesterday ? "Yesterday" : longDay(day);
   $("today-sub").textContent = isToday
@@ -5591,7 +5622,7 @@ loadGlossary().catch((error) => console.error("the glossary", error));
 
 const TOUR = [
   { view: "today", title: "Today: the day at a glance",
-    text: () => "Before the open this is the game plan: a checklist of everything the bot needs, what happened overnight, and the price levels to watch. During the day it's SPY's chart, each strategy's result and every paper trade. The arrow beside an open position or a strategy shows the option's price through each trade; click a trade to replay it. Yesterday, just below it, is the same page for the trading day before, with its game plan as it stood that morning." },
+    text: () => "Before the open this is the game plan: a checklist of everything the bot needs, what happened overnight, and the price levels to watch. During the day it's SPY's chart, each strategy's result and every paper trade. The arrow beside an open position or a strategy shows the option's price through each trade; click a trade to replay it. After the close, the evening run adds the day's review, the day from every side in plain words. Yesterday, just below it, is the same page for the trading day before, with its game plan as it stood that morning." },
   { view: "scanner", title: "Scanner: stocks with news of their own",
     text: () => "Every US stock at $10 or more with a million shares a day, watched for news about it alone: earnings, an analyst's rating, a drug trial, a deal. Each one is listed by how far it has moved since its news, against its usual day, with its options' bid and ask, every minute while the bot trades. It only watches and records; whether trading on it pays is tested on the years before." },
   { view: "performance", title: "Performance: the record",

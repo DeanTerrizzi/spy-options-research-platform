@@ -866,6 +866,16 @@ _TERMS: tuple[tuple[str, str, str, str, tuple[str, ...]], ...] = (
         ("23-hour trading", "Overnight session"),
     ),
     (
+        "day-review",
+        "The day's review",
+        "Results",
+        "Each evening the bot looks back at the day from every side: SPY's day and the straddle, "
+        "what the morning said and what came, the paper trades sorted every way, live against the "
+        "backtest, the strategies' own exits like for like, and the live days so far. It "
+        "describes; it never changes a rule.",
+        ("Day review", "Review"),
+    ),
+    (
         "fear-greed",
         "Fear and greed",
         "The market",
