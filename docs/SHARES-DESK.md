@@ -92,3 +92,12 @@ counts is what a rule adds to holding as long.
   trade held a few days moves about 2.5% either way. With about 35 weekly bets, the cautious end
   clears zero only if the edge is bigger than the decades say, so the likely verdict is "unclear".
 - It tests the pattern with $10,000 of shares a rule, nothing about leverage, options or more money.
+
+## Read its verdict with this in mind (2026-12-22)
+
+Its rule stays as written; this only says how to read what it gives. The research auditor found,
+on the wider desk's plan (docs/WIDER-DESK.md), that a weekly bet here isn't independent of the next:
+the dip rules hold for days, and in most pairs of back-to-back weeks with trades, some of both
+weeks' trades were open on the same days. That makes the cautious end look surer than it is, so a
+"beats chance" here is weaker evidence than its 95% says. The wider desk counts trades open on the
+same days as one bet.

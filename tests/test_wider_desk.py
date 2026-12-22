@@ -136,10 +136,12 @@ def _desk(results, family="dips", through="2029-01-03"):
     """A kept desk whose family's closed trades, one a week from 2026-12-28, made `results`:
     each its (pnl, against chance)."""
     rule = wd.FAMILIES[family][0]
+    monday = date(2026, 12, 28)
     trades = [{"rule": rule, "market": "SPY", "open": False, "pnl": p, "against": a,
-               "bought": {"day": str(date(2026, 12, 28) + timedelta(weeks=k))}}
+               "bought": {"day": str(monday + timedelta(weeks=k))},
+               "sold": {"day": str(monday + timedelta(weeks=k, days=2))}}
               for k, (p, a) in enumerate(results)]  # fmt: skip
-    bets = len(shares_desk._bets(trades))
+    bets = len(wd._bets(trades))
     families = {f: {"closed": len(trades) if f == family else 0, "pnl": 0.0,
                     "bets": bets if f == family else 0} for f in wd.FAMILIES}  # fmt: skip
     return {"since": "2026-12-23", "through": through, "markets": ["SPY"], "trades": trades,
@@ -148,7 +150,24 @@ def _desk(results, family="dips", through="2029-01-03"):
             "verdicts": {}}  # fmt: skip
 
 
-def test_a_family_is_judged_at_120_weekly_bets_or_on_its_last_day():
+def test_trades_open_on_the_same_days_or_bought_the_same_week_are_one_bet():
+    def b(bought, sold, against):
+        return {"bought": {"day": bought}, "sold": {"day": sold}, "against": against}
+
+    closed = [
+        b("2027-01-04", "2027-01-11", 10.0),  # a Monday, held a week...
+        b("2027-01-08", "2027-01-12", 30.0),  # ...this one bought the Friday: open alongside
+        b("2027-01-11", "2027-01-13", 20.0),  # bought the day the first was sold: still open
+        b("2027-01-13", "2027-01-14", -6.0),  # bought as the last one sold, but the same week
+        b("2027-01-19", "2027-01-20", 5.0),  # the week after, none open: a bet of its own
+        b("2027-01-26", "2027-01-27", None),  # no chance to set it against: left out
+    ]
+    assert wd._bets(closed) == [pytest.approx(13.5), 5.0]
+    weekly = shares_desk._bets(closed)
+    assert len(weekly) == 3 > len(wd._bets(closed))  # stricter than counting by the week
+
+
+def test_a_family_is_judged_at_120_bets_or_on_its_last_day():
     found = _desk([(10.0, 5.0)] * 119)
     assert not wd.due(found, "dips") and not wd.due(found, "calendar")
     assert wd.due(_desk([(10.0, 5.0)] * 120), "dips")
@@ -223,8 +242,9 @@ def _session(day, minutes, price):
 
 def _alpaca(days, price):
     def get(url, keys):
+        n = 1 if "timeframe=1Min" in url else 5
         rows = [{"t": t.astimezone(UTC).strftime("%Y-%m-%dT%H:%M:%SZ"), "o": p, "h": p, "l": p,
-                 "c": p, "v": 100} for d in days for t, p in _session(d, 5, price)]  # fmt: skip
+                 "c": p, "v": 100} for d in days for t, p in _session(d, n, price)]  # fmt: skip
         return {"bars": {"QQQ": rows}, "next_page_token": None}
 
     return get
@@ -241,25 +261,59 @@ def _record_context(tmp_path, days, price):
         (folder / f"{d}.csv").write_text("\n".join(lines) + "\n")
 
 
-def test_a_funds_days_are_kept_only_when_they_line_up_with_the_bots_own(tmp_path, monkeypatch):
+def price(k):  # cents apart from minute to minute, so a candle off by one shows
+    return round(500 + 0.1 * k, 2)
+
+
+def _fetch(tmp_path, days, now, theirs=price):
+    return wd.fetch_market(tmp_path, "QQQ", keys=("k", "s"), get=_alpaca(days, theirs), now=now,
+                           log=lambda _: None)  # fmt: skip
+
+
+def test_each_evenings_days_must_be_stamped_as_the_bots_own_minute_for_minute(
+    tmp_path, monkeypatch
+):
     days = _days(8, date(2026, 11, 2))
     now = datetime.combine(days[-1], datetime.min.time(), ET) + timedelta(hours=18)
     monkeypatch.setattr(wd, "FROM", days[0])
+    _record_context(tmp_path, days[5:6], lambda k: price(k + 1))  # one day stamped a minute off
+    with pytest.raises(ValueError, match="aren't stamped as the bot's own"):
+        _fetch(tmp_path, days, now)
+    assert wd.load_market(tmp_path, "QQQ") == []  # nothing kept
+    _record_context(tmp_path, days[5:6], price)
+    assert _fetch(tmp_path, days, now) == 8  # a day the bot didn't record has nothing to check
+    kept = wd.load_market(tmp_path, "QQQ")
+    assert [d.day for d in kept] == days
+    assert kept[0].decide == price(385) and kept[0].close == price(390)  # 3:55 PM, and 4 PM
+    assert wd.recorded(tmp_path, "QQQ", days[5]).decide == price(385)
+    assert _fetch(tmp_path, [], now) == 0  # nothing new
 
-    def price(k):  # cents apart from minute to minute, so a candle off by one shows
-        return round(500 + 0.1 * k, 2)
 
+def test_a_day_is_kept_only_once_its_close_is_in(tmp_path, monkeypatch):
+    days = _days(3, date(2026, 11, 2))
+    monkeypatch.setattr(wd, "FROM", days[0])
+    early = datetime.combine(days[-1], datetime.min.time(), ET) + timedelta(hours=16, minutes=10)
+    assert _fetch(tmp_path, days, early) == 2  # today's close isn't 16 minutes past yet
+    late = early + timedelta(minutes=10)
+    assert _fetch(tmp_path, days, late) == 1  # only the day not kept yet
+    assert [d.day for d in wd.load_market(tmp_path, "QQQ")] == days
+
+
+def test_the_years_must_agree_with_the_bots_own_at_3_55(tmp_path, monkeypatch):
+    days = _days(30, date(2026, 10, 1))  # a long fetch: five-minute candles
+    now = datetime.combine(days[-1], datetime.min.time(), ET) + timedelta(hours=18)
+    monkeypatch.setattr(wd, "FROM", days[0])
     _record_context(tmp_path, days[:6], lambda k: price(k + 1))  # stamped a minute off
     with pytest.raises(ValueError, match="don't line up"):
-        wd.fetch_market(tmp_path, "QQQ", keys=("k", "s"), get=_alpaca(days, price), now=now,
-                        log=lambda _: None)  # fmt: skip
-    assert wd.load_market(tmp_path, "QQQ") == []  # nothing kept
+        _fetch(tmp_path, days, now)
     _record_context(tmp_path, days[:6], price)
-    added = wd.fetch_market(tmp_path, "QQQ", keys=("k", "s"), get=_alpaca(days, price), now=now,
-                            log=lambda _: None)  # fmt: skip
-    kept = wd.load_market(tmp_path, "QQQ")
-    assert added == 8 and [d.day for d in kept] == days
-    assert kept[0].decide == price(385) and kept[0].close == price(390)  # 3:55 PM, and 4 PM
-    assert wd.recorded(tmp_path, "QQQ", days[0]).decide == price(385)
-    assert wd.fetch_market(tmp_path, "QQQ", keys=("k", "s"), get=_alpaca([], price), now=now,
-                           log=lambda _: None) == 0  # fmt: skip
+    assert _fetch(tmp_path, days, now) == 30
+
+
+def test_a_damaged_verdict_file_is_never_read_as_no_verdict(tmp_path):
+    assert wd.load_verdicts(tmp_path) == {}
+    path = tmp_path / wd.VERDICT_FILE
+    path.parent.mkdir(parents=True)
+    path.write_text('{"dips": {"verdi')
+    with pytest.raises(ValueError):
+        wd.load_verdicts(tmp_path)

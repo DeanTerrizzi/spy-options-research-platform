@@ -167,7 +167,8 @@ Each one written down before looking, judged walk-forward, confirmed on years no
    (about a year and a half) or on 2028-11-22. From 2026-12-23 the wider desk (docs/WIDER-DESK.md,
    the owner: "give the shares and swing rules more room to prove themselves") keeps those nine and
    the swing desk's other four in SPY, QQQ, IWM and DIA, the dips and the calendar rules each
-   judged once at 120 weekly bets (spring 2030 for the dips) or on 2030-12-20; and the swing desk's
+   judged once at 120 bets or on 2030-12-20 (likely "unclear": the dips have about 12.5 bets a
+   year when overlapping trades count as one); and the swing desk's
    held options are priced at 3:55 PM even after the recorder stops keeping their strikes.
 8. Days to expiry (2026-11-07, the owner's): the same day trades bought as options 1 to 7 days
    out instead of the same day, which lose less to time decay. Rule written down before

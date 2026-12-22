@@ -65,7 +65,8 @@ From 2026-12-23 (docs/WIDER-DESK.md) the service also keeps, at the rules' minut
 ask of every option the desk holds (`keep_held`, data/swing/held/, from tastytrade, read only):
 the recorder keeps only the strikes near SPY each day, so an option left far behind by a big
 move went unrecorded the day it was sold (three trades, sold 11/20, 11/23 and 12/21). The
-desk prices from either file (`snapshot`).
+desk sells by them only where the recorder kept no quote (`snapshot`'s `held`), never buys
+from them, and sets them against the recorder's where both kept one (`held_check`).
 
     uv run python -m spy0dte.swing
 """
@@ -537,24 +538,52 @@ def calibration(data_dir: Path, vix: dict | None = None) -> dict:
 # --- the swing desk: every rule's forward record, at real option prices ---
 
 
-def snapshot(data_dir: Path, day: date) -> dict[str, dict]:
-    """The recorded longer-dated options of `day` as they stood at 3:55 PM (the latest
-    snapshot then, from the recorder's file or the desk's own of the options it holds):
-    symbol to its row."""
-    by = datetime.combine(day, datetime.min.time(), ET) + QUOTE_BY
+def _latest(path: Path, by: datetime) -> dict[str, dict]:
+    """A file's quotes as they stood at `by` (each symbol's latest row then)."""
     latest: dict[str, tuple[datetime, dict]] = {}
-    for path in (data_dir / "swing" / f"{day}.csv", data_dir / HELD_FOLDER / f"{day}.csv"):
-        if not path.exists():
-            continue
-        with open(path, newline="") as f:
-            for row in csv.DictReader(f):
-                try:
-                    ts = datetime.fromisoformat(row["ts"])
-                except (KeyError, ValueError):
-                    continue
-                if ts <= by and (row["symbol"] not in latest or ts >= latest[row["symbol"]][0]):
-                    latest[row["symbol"]] = (ts, row)
+    if not path.exists():
+        return {}
+    with open(path, newline="") as f:
+        for row in csv.DictReader(f):
+            try:
+                ts = datetime.fromisoformat(row["ts"])
+            except (KeyError, ValueError):
+                continue
+            if ts <= by and (row["symbol"] not in latest or ts >= latest[row["symbol"]][0]):
+                latest[row["symbol"]] = (ts, row)
     return {symbol: row for symbol, (_, row) in latest.items()}
+
+
+def snapshot(data_dir: Path, day: date, held: bool = False) -> dict[str, dict]:
+    """The recorded longer-dated options of `day` as they stood at 3:55 PM (the latest
+    snapshot then): symbol to its row. With `held`, the quotes the desk kept of the options
+    it holds (`keep_held`) are added for those the recorder no longer kept, only to sell
+    by: never to buy from, nor in the calibration."""
+    by = datetime.combine(day, datetime.min.time(), ET) + QUOTE_BY
+    found = _latest(data_dir / "swing" / f"{day}.csv", by)
+    if held:
+        kept = _latest(data_dir / HELD_FOLDER / f"{day}.csv", by)
+        found |= {symbol: row for symbol, row in kept.items() if symbol not in found}
+    return found
+
+
+def held_check(data_dir: Path, day: date) -> str:
+    """The desk's own 3:55 PM quotes set against the recorder's, on the options both kept
+    that day, in a sentence ("" when none were)."""
+    by = datetime.combine(day, datetime.min.time(), ET) + QUOTE_BY
+    kept = _latest(data_dir / HELD_FOLDER / f"{day}.csv", by)
+    recorded = _latest(data_dir / "swing" / f"{day}.csv", by)
+    gaps = []
+    for symbol in kept.keys() & recorded.keys():
+        for side in ("bid", "ask"):
+            a, b = _price(kept[symbol], side), _price(recorded[symbol], side)
+            if a and b:
+                gaps.append(abs(a - b))
+    if not gaps:
+        return ""
+    n = len(gaps) // 2
+    return (f"Its own 3:55 PM quotes against the recorder's: {n} option{'' if n == 1 else 's'} "
+            f"in both, at most ${max(gaps):.2f} apart.")  # fmt: skip
 
 
 # --- the options the desk holds, priced at 3:55 PM whether the recorder keeps them or not ---
@@ -604,22 +633,32 @@ async def _quotes(symbols: list[str]) -> dict[str, tuple[float | None, float | N
     return found
 
 
-def keep_held(data_dir: Path, now: datetime | None = None, quotes=None, log=print) -> int:
+def keep_held(
+    data_dir: Path, now: datetime | None = None, quotes=None, log=print, clock=None
+) -> int:
     """At the rules' minute (`decide_at`), the bid and ask of every option the swing desk
-    holds, added to data/swing/held/DAY.csv. `quotes(symbols)` gives {symbol: (bid, ask)}.
-    Returns how many were kept."""
+    holds, added to data/swing/held/DAY.csv, stamped when they came (`clock`, or `now`) and
+    not kept if that's after the 3:55 PM prices (`QUOTE_BY`). `quotes(symbols)` gives
+    {symbol: (bid, ask)}. Returns how many were kept."""
     import asyncio
 
-    now = now or datetime.now(ET)
+    if clock is None:
+        clock = (lambda: now) if now is not None else (lambda: datetime.now(ET))
     symbols = held_symbols(data_dir)
     if not symbols:
         return 0
     found = asyncio.run(_quotes(symbols)) if quotes is None else quotes(symbols)
-    rows = [[now.astimezone(UTC).isoformat(), s, *found[s]] for s in symbols if s in found]
+    at = clock()  # stamped once the quotes are in: never earlier than they could have been
+    day = at.astimezone(ET).date()
+    if at > datetime.combine(day, datetime.min.time(), ET) + QUOTE_BY:
+        log(f"Swing desk: the held options' quotes came at {at.astimezone(ET):%H:%M:%S}, too "
+            "late for the 3:55 PM prices: not kept.")  # fmt: skip
+        return 0
+    rows = [[at.astimezone(UTC).isoformat(), s, *found[s]] for s in symbols if s in found]
     if not rows:
         log(f"Swing desk: no quotes for the {len(symbols)} options it holds.")
         return 0
-    path = data_dir / HELD_FOLDER / f"{now.date()}.csv"
+    path = data_dir / HELD_FOLDER / f"{day}.csv"
     path.parent.mkdir(parents=True, exist_ok=True)
     fresh = not path.exists()
     with open(path, "a", newline="") as f:
@@ -628,7 +667,7 @@ def keep_held(data_dir: Path, now: datetime | None = None, quotes=None, log=prin
             writer.writerow(["ts", "symbol", "bid", "ask"])
         writer.writerows(["" if v is None else v for v in row] for row in rows)
     log(f"Swing desk: {len(rows)} of {len(symbols)} held options priced at "
-        f"{now.astimezone(ET):%H:%M:%S}.")  # fmt: skip
+        f"{at.astimezone(ET):%H:%M:%S}.")  # fmt: skip
     return len(rows)
 
 
@@ -644,7 +683,7 @@ def held_when_due(data_dir: Path, now=None, sleep=None, quotes=None, log=print) 
         return 0
     if now() < at:
         sleep((at - now()).total_seconds())
-    return keep_held(data_dir, now(), quotes=quotes, log=log)
+    return keep_held(data_dir, quotes=quotes, log=log, clock=now)
 
 
 def _price(row: dict | None, side: str) -> float | None:
@@ -699,7 +738,7 @@ def _booked(data_dir: Path, t: Trade, done: bool, series: list[Day], index: dict
                 early, out = k < out or not done, k
                 break
     left = series[out]
-    bid = _price(snapshot(data_dir, left.day).get(symbol), "bid") if symbol else None
+    bid = _price(snapshot(data_dir, left.day, held=True).get(symbol), "bid") if symbol else None
     return {
         "rule": t.rule,
         "open": not (done or early),

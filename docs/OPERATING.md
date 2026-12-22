@@ -1517,12 +1517,13 @@ In shares a round trip costs a few cents, so the same kind of rule is also kept 
 buy SPY after a fall, $10,000 of its shares each, judged once at its 100th trade. The **wider
 desk** (from December 23, 2026, docs/WIDER-DESK.md, `src/spy0dte/wider_desk.py`) gives them
 more room: those nine and the swing desk's other four rules, in SPY, QQQ, IWM and DIA
-(the other three funds' 3:55 PM prices from Alpaca, refused unless they line up with the
-bot's own recording of them). The rules that buy after a fall and the rules that buy on fixed
-dates are each judged once, at 120 weekly bets or on December 20, 2030, against the same money
-held as long at random, at a bar that allows for both and the shares desk's. Its plan says
-plainly that only an edge of about 0.4% a trade or more can show by then. Nothing trades on
-either desk.
+(the other three funds' prices from Alpaca, refused unless they line up minute for minute with
+the bot's own recording of them). The rules that buy after a fall and the rules that buy on
+fixed dates are each judged once, at 120 bets or on December 20, 2030, against the same money
+held as long at random, at a bar of 0.05/3 each. A bet is the trades open on the same days or
+bought in the same week, whatever the fund or rule, so the dips have only about 12.5 bets a
+year. Its plan says plainly that the likely verdict is "unclear": the dips would need to come
+out about 0.6% to 0.9% a bet ahead, against the decades' 0.3%. Nothing trades on either desk.
 
 ### Do option sellers get paid?
 

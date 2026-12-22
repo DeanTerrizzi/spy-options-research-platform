@@ -2394,7 +2394,7 @@ function drawWider(w) {
   $("sw-wider-sub").textContent = !w ? ""
     : `Thirteen rules in SPY, QQQ, IWM and DIA, $10,000 of shares each, from ${longDay(w.since, dated)}. ${Object.entries(w.families).map(([f, x]) => (verdicts[f]
       ? `${names[f][0].toUpperCase()}${names[f].slice(1)}: judged ${verdicts[f].verdict}.`
-      : `${names[f][0].toUpperCase()}${names[f].slice(1)}: ${x.bets} of ${w.judge.bets} weekly bets.`)).join(" ")} Each family is judged once then, or on ${longDay(w.judge.by, dated)}.`;
+      : `${names[f][0].toUpperCase()}${names[f].slice(1)}: ${x.bets} of ${w.judge.bets} bets.`)).join(" ")} Each family is judged once then, or on ${longDay(w.judge.by, dated)}.`;
   const family = (r) => (r.family ? `${names[r.family]} · judged` : "described only");
   fill($("sw-wider-rows"), (w ? w.rules : []).map((x) => el("tr", {},
     el("td", { title: x.source }, el("span", { class: "strong", text: x.rule }), el("span", { class: "flag", text: family(x) })),
@@ -2416,7 +2416,7 @@ function drawWider(w) {
   }));
   $("sw-wider-note").textContent = !w ? "" : [
     ...Object.values(verdicts).map((v) => v.words),
-    "Against chance: what a trade made beyond the same $10,000 in the same fund bought (or, for breakout-20's shorts, sold short) at 3:55 PM on any day of the record and held as long, with the same costs. At the judgment, a family's trades bought in the same week count as one bet, whatever the fund or rule.",
+    "Against chance: what a trade made beyond the same $10,000 in the same fund bought (or, for breakout-20's shorts, sold short) at 3:55 PM on any day of the record and held as long, with the same costs. At the judgment, a family's trades open on the same days or bought in the same week count as one bet, whatever the fund or rule.",
   ].join(" ");
 
   const trades = (w ? w.trades : []).slice().sort((a, b) => (a.bought.day < b.bought.day ? 1 : a.bought.day > b.bought.day ? -1 : 0)).slice(0, 40);

@@ -601,7 +601,7 @@ _ENTRIES: tuple[dict, ...] = (
         '"The shares desk", once only, at its 100th trade or on 11/22/2028: whether the nine '
         "rules that buy SPY after a fall, kept in $10,000 of its shares each from 11/23/2026, "
         "beat holding SPY as long at random after costs (the Swing trades page). Nothing trades "
-        'on it. "The wider desk", once for each of its two families, at 120 weekly bets or on '
+        'on it. "The wider desk", once for each of its two families, at 120 bets or on '
         "12/20/2030: whether the rules that buy after a fall, and the rules that buy on fixed "
         "dates, kept in $10,000 of shares of SPY, QQQ, IWM and DIA each from 12/23/2026, beat "
         "holding the same fund as long at random after costs (the Swing trades page). Nothing "

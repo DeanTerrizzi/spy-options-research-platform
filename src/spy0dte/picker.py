@@ -582,7 +582,13 @@ def evening(data_dir: Path, run, tell=None) -> None:
         except Exception as e:  # noqa: BLE001 - the saved history still serves
             said.problem(f"Couldn't fetch VIX from Cboe ({type(e).__name__}: {e})"[:200])
         swing.update(data_dir)  # the rules over the years
-        said.note(swing.desk_line(swing.update_forward(data_dir)))  # at real option prices
+        found = swing.update_forward(data_dir)  # at real option prices
+        checked = (
+            swing.held_check(data_dir, date.fromisoformat(found["through"]))
+            if (found["through"])
+            else ""
+        )  # its own 3:55 PM quotes against the recorder's
+        said.note(" ".join(filter(None, [swing.desk_line(found), checked])))
     with run.step("keep the shares desk's paper trades") as said:  # nine dip rules, in shares
         from spy0dte import shares_desk
 

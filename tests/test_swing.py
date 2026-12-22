@@ -398,10 +398,28 @@ def test_the_options_the_desk_holds_are_priced_at_3_55_whether_recorded_or_not(t
     assert swing.keep_held(tmp_path, at, quotes=quotes, log=lambda _: None) == 1
     assert asked == [[held]]
     _swing_day(tmp_path, at.date(), [("SPY270115C00731000", 10.0, 10.2)])  # the recorder's own
-    book = swing.snapshot(tmp_path, at.date())
+    book = swing.snapshot(tmp_path, at.date(), held=True)  # to sell by
     assert swing._price(book[held], "bid") == 12.5 and swing._price(book[held], "ask") == 12.8
     assert swing._price(book["SPY270115C00731000"], "bid") == 10.0
+    assert held not in swing.snapshot(tmp_path, at.date())  # never to buy from, nor calibrate
+    assert swing.held_check(tmp_path, at.date()) == ""  # none in both
     assert swing._tastytrade(held) == "SPY   261218C00740000"
+    # Where both kept an option, the recorder's quote is the one used; the two are compared
+    near = "SPY270115C00731000"
+    swing.keep_held(tmp_path, at, quotes=lambda s: {held: (12.5, 12.8), near: (10.05, 10.2)},
+                    log=lambda _: None)  # fmt: skip
+    kept = {"rules": [], "open": [{"bought": {"symbol": held}}, {"bought": {"symbol": near}}]}
+    (tmp_path / swing.FORWARD_FILE).write_text(json.dumps(kept))
+    swing.keep_held(tmp_path, at, quotes=lambda s: {held: (12.5, 12.8), near: (10.05, 10.2)},
+                    log=lambda _: None)  # fmt: skip
+    assert swing._price(swing.snapshot(tmp_path, at.date(), held=True)[near], "bid") == 10.0
+    assert swing.held_check(tmp_path, at.date()) == (
+        "Its own 3:55 PM quotes against the recorder's: 1 option in both, at most $0.05 apart."
+    )
+    # Quotes that come after the 3:55 PM prices aren't kept
+    late = datetime(2026, 12, 29, 15, 56, 5, tzinfo=ET)
+    assert swing.keep_held(tmp_path, late, quotes=quotes, log=lambda _: None) == 0
+    assert not (tmp_path / swing.HELD_FOLDER / "2026-12-29.csv").exists()
 
 
 def test_the_held_options_are_priced_at_the_rules_minute_and_never_after(tmp_path, monkeypatch):
@@ -416,8 +434,8 @@ def test_the_held_options_are_priced_at_the_rules_minute_and_never_after(tmp_pat
         slept.append(seconds)
         clock[0] += timedelta(seconds=seconds)
 
-    def keep(data_dir, now, quotes=None, log=print):
-        kept.append(now)
+    def keep(data_dir, now=None, quotes=None, log=print, clock=None):
+        kept.append(clock())  # stamped by the clock, once the quotes are in
         return 1
 
     monkeypatch.setattr(swing, "keep_held", keep)

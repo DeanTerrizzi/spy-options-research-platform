@@ -153,8 +153,8 @@ All at real option prices, after fees, judged out of sample:
 The [roadmap](docs/ROADMAP.md) says what comes next. The shares desk, a forward test of nine
 published dip-buying rules held for days in SPY's shares (where costs are tiny), started on
 Nov 23, 2026. The [wider desk](docs/WIDER-DESK.md) gives those rules and the calendar rules
-more room from Dec 23, 2026: four index funds, each family judged once at 120 weekly bets or in
-December 2030. Each rule was written before its first day.
+more room from Dec 23, 2026: four index funds, each family judged once in December 2030. Each
+rule was written before its first day, and the plan says the likely verdict is "unclear".
 
 ## Screenshots
 
