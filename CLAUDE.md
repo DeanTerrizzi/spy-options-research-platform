@@ -101,6 +101,12 @@ strategy instead; on 2026-11-08, before any day traded it, they asked for each s
 chosen ratio back, so the walk's choice trades from 2026-11-09 as first planned. A new strategy is a day trade (style "day"); research ideas
 are day trades in SPY's same-day options held for hours, not scalps.
 
+`exits_live.py` (2026-12-22, at the owner's asking; docs/EXITS-LIVE.md) sets the chosen exits
+against each strategy's own on every live day from 10/28, both from today's code on the same
+recordings. Over the 38 days to 12/21 the chosen ones came out +$152,000 ahead, beyond luck by
+day. They're the same bet made about 3.8 times bigger: more lost on most days, far more made on
+the busy ones, in busy weeks. It only describes; it changes no exit.
+
 Every indicator lives in `indicators.py`, updated one candle at a time. Every strategy
 keeps the 30-minute trend (`self.htf`, a `TrendTracker` seeded each morning from earlier
 days' 30-minute closes) and the Choppiness Index (`self.chop`), behind the shared filters

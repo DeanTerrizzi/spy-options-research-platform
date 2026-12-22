@@ -17,11 +17,11 @@ engineering below exists so that answer can be trusted.
 
 | | |
 |---|---|
-| **Built** | September to November 2026, 330+ commits |
-| **Code** | About 66,000 lines of Python in 136 modules, plus 10,500 of HTML, CSS and JavaScript |
-| **Tests** | About 1,075 tests (21,000 lines), run by GitHub Actions on every push |
+| **Built** | September to December 2026, 370+ commits |
+| **Code** | About 72,000 lines of Python in 151 modules, plus 10,500 of HTML, CSS and JavaScript |
+| **Tests** | About 1,085 tests (21,000 lines), run by GitHub Actions on every push |
 | **Live data** | Every quote of SPY's same-day options, 15 strikes each side, since Sept 28, 2026 |
-| **History** | SPY's minute candles since 2016; same-day option quotes by the minute since 2020 (1,451 days) |
+| **History** | SPY's minute candles since 2016; same-day option quotes by the minute, 2020 to Dec 2, 2026 (1,469 days) |
 | **Strategies** | About 130: scalps, day trades, credit spreads, each paper trading in its own account |
 | **Stack** | Python 3.12, FastAPI, pywebview, scikit-learn, the tastytrade API, vanilla JS, launchd, systemd, uv, ruff, pytest |
 
@@ -34,7 +34,7 @@ engineering below exists so that answer can be trusted.
 - **Paper trades every strategy live.** Each strategy has its own simulated account, filled
   against live quotes with pessimistic assumptions. A risk guard enforces daily limits,
   pauses around high-impact news, and closes everything before the close.
-- **Re-tests everything every evening.** A run of 38 named steps scores each strategy on
+- **Re-tests everything every evening.** A run of 44 named steps scores each strategy on
   every recorded day, picks the next day's strategies by walk-forward rules, grades data
   quality, fills gaps from the backup recorder, runs the research studies, and copies the
   day's data off the machine.
@@ -55,7 +55,7 @@ flowchart LR
   PAPER --> DATA
   PI[Raspberry Pi<br/>backup recorder] -- Syncthing --> DATA
   SVC[launchd service] --> REC
-  SVC --> NIGHT[Evening run<br/>38 recorded steps]
+  SVC --> NIGHT[Evening run<br/>44 recorded steps]
   DATA --> NIGHT
   NIGHT --> SCORE[Scoreboard, picker,<br/>report card]
   NIGHT --> RES[Research studies]
@@ -124,7 +124,7 @@ value, anything shaped like a key, an email address, or a home folder.
 
 ## Testing
 
-- About 1,075 pytest tests, written alongside the code: strategies, the engine and its fills,
+- About 1,085 pytest tests, written alongside the code: strategies, the engine and its fills,
   risk limits, every research study's rules, the evening run, the backup recorder's gap
   filling, the app's API, and the publishing check above.
 - GitHub Actions runs `ruff format --check`, `ruff check` and the full suite on Linux from a
