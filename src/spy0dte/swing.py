@@ -61,6 +61,12 @@ would, even if its rule hasn't let go; an open one is valued at the latest bid. 
 they trade a few times a month, so the record builds slowly; it's the one test no backtest
 can flatter. It only measures: nothing here trades.
 
+From 2026-12-23 (docs/WIDER-DESK.md) the service also keeps, at the rules' minute, the bid and
+ask of every option the desk holds (`keep_held`, data/swing/held/, from tastytrade, read only):
+the recorder keeps only the strikes near SPY each day, so an option left far behind by a big
+move went unrecorded the day it was sold (three trades, sold 11/20, 11/23 and 12/21). The
+desk prices from either file (`snapshot`).
+
     uv run python -m spy0dte.swing
 """
 
@@ -73,7 +79,7 @@ import json
 import os
 import statistics
 from dataclasses import dataclass
-from datetime import date, datetime, timedelta
+from datetime import UTC, date, datetime, timedelta
 from pathlib import Path
 
 from spy0dte import history, holidays
@@ -96,6 +102,9 @@ MIN_TRADES = 20  # a rule judged on fewer says nothing
 FORWARD_SINCE = date(2026, 10, 23)  # from when the recorder keeps the same contracts each day
 FORWARD_FILE = Path(history.HISTORY_DIR) / "swing-forward.json"
 QUOTE_BY = timedelta(hours=15, minutes=55, seconds=59)  # the snapshot a trade is priced at
+HELD_FOLDER = Path("swing") / "held"  # the 3:55 PM quotes of the options the desk holds
+HELD_FROM = date(2026, 12, 23)  # the first day they're kept
+HELD_START = timedelta(minutes=8)  # the service starts the snapshot this long before the minute
 MONTH_AT_LEAST = 21  # days to expiry of the month-out option bought (nearest MONTH_OUT)
 SELL_BY = 7  # days to expiry: an option still held then is sold, whatever its rule says
 MIN_CALIBRATION = 20  # recorded days before the estimate prices at real volatility, not VIX
@@ -530,21 +539,112 @@ def calibration(data_dir: Path, vix: dict | None = None) -> dict:
 
 def snapshot(data_dir: Path, day: date) -> dict[str, dict]:
     """The recorded longer-dated options of `day` as they stood at 3:55 PM (the latest
-    snapshot then): symbol to its row."""
-    path = data_dir / "swing" / f"{day}.csv"
-    if not path.exists():
-        return {}
+    snapshot then, from the recorder's file or the desk's own of the options it holds):
+    symbol to its row."""
     by = datetime.combine(day, datetime.min.time(), ET) + QUOTE_BY
     latest: dict[str, tuple[datetime, dict]] = {}
-    with open(path, newline="") as f:
-        for row in csv.DictReader(f):
-            try:
-                ts = datetime.fromisoformat(row["ts"])
-            except (KeyError, ValueError):
-                continue
-            if ts <= by and (row["symbol"] not in latest or ts >= latest[row["symbol"]][0]):
-                latest[row["symbol"]] = (ts, row)
+    for path in (data_dir / "swing" / f"{day}.csv", data_dir / HELD_FOLDER / f"{day}.csv"):
+        if not path.exists():
+            continue
+        with open(path, newline="") as f:
+            for row in csv.DictReader(f):
+                try:
+                    ts = datetime.fromisoformat(row["ts"])
+                except (KeyError, ValueError):
+                    continue
+                if ts <= by and (row["symbol"] not in latest or ts >= latest[row["symbol"]][0]):
+                    latest[row["symbol"]] = (ts, row)
     return {symbol: row for symbol, (_, row) in latest.items()}
+
+
+# --- the options the desk holds, priced at 3:55 PM whether the recorder keeps them or not ---
+
+
+def decide_at(day: date) -> datetime:
+    """When the rules decide on `day`: 3:55 PM, or 12:55 on a half day."""
+    closes = history.EARLY_CLOSE if history.early_close(day) else history.CLOSE
+    return datetime.combine(day, closes, ET) - DECIDE_BEFORE
+
+
+def held_symbols(data_dir: Path) -> list[str]:
+    """The options the swing desk holds, as last kept."""
+    found = load_forward(data_dir) or {}
+    return sorted({s for b in found.get("open", []) if (s := b.get("bought", {}).get("symbol"))})
+
+
+def _tastytrade(symbol: str) -> str:
+    """SPY261218C00740000 as tastytrade names it, "SPY   261218C00740000"."""
+    root = symbol[: len(symbol) - 15]
+    return f"{root:<6}{symbol[-15:]}"
+
+
+async def _quotes(symbols: list[str]) -> dict[str, tuple[float | None, float | None]]:
+    """Each option's bid and ask from tastytrade's quotes (read only: it never sends an
+    order)."""
+    from tastytrade import Session
+    from tastytrade.market_data import get_market_data_by_type
+
+    if not (os.environ.get("TT_SECRET") and os.environ.get("TT_REFRESH")):
+        from spy0dte.recorder import load_env
+
+        load_env(Path(".env"))
+
+    def number(value) -> float | None:
+        try:
+            found = float(value)
+        except (TypeError, ValueError):
+            return None
+        return found if found == found else None
+
+    found = {}
+    async with Session() as session:
+        data = await get_market_data_by_type(session, options=[_tastytrade(s) for s in symbols])
+        for m in data:
+            found[m.symbol.replace(" ", "")] = (number(m.bid), number(m.ask))
+    return found
+
+
+def keep_held(data_dir: Path, now: datetime | None = None, quotes=None, log=print) -> int:
+    """At the rules' minute (`decide_at`), the bid and ask of every option the swing desk
+    holds, added to data/swing/held/DAY.csv. `quotes(symbols)` gives {symbol: (bid, ask)}.
+    Returns how many were kept."""
+    import asyncio
+
+    now = now or datetime.now(ET)
+    symbols = held_symbols(data_dir)
+    if not symbols:
+        return 0
+    found = asyncio.run(_quotes(symbols)) if quotes is None else quotes(symbols)
+    rows = [[now.astimezone(UTC).isoformat(), s, *found[s]] for s in symbols if s in found]
+    if not rows:
+        log(f"Swing desk: no quotes for the {len(symbols)} options it holds.")
+        return 0
+    path = data_dir / HELD_FOLDER / f"{now.date()}.csv"
+    path.parent.mkdir(parents=True, exist_ok=True)
+    fresh = not path.exists()
+    with open(path, "a", newline="") as f:
+        writer = csv.writer(f)
+        if fresh:
+            writer.writerow(["ts", "symbol", "bid", "ask"])
+        writer.writerows(["" if v is None else v for v in row] for row in rows)
+    log(f"Swing desk: {len(rows)} of {len(symbols)} held options priced at "
+        f"{now.astimezone(ET):%H:%M:%S}.")  # fmt: skip
+    return len(rows)
+
+
+def held_when_due(data_dir: Path, now=None, sleep=None, quotes=None, log=print) -> int:
+    """The service's call, a few minutes before the rules' minute: wait for it, then keep the
+    held options' quotes. Too late (past the minute the desk prices at) keeps nothing."""
+    import time as clock
+
+    now = now or (lambda: datetime.now(ET))
+    sleep = sleep or clock.sleep
+    at = decide_at(now().date()) + timedelta(seconds=2)
+    if now().date() < HELD_FROM or now() > at + timedelta(seconds=50):
+        return 0
+    if now() < at:
+        sleep((at - now()).total_seconds())
+    return keep_held(data_dir, now(), quotes=quotes, log=log)
 
 
 def _price(row: dict | None, side: str) -> float | None:
@@ -827,7 +927,12 @@ def main() -> None:
     parser.add_argument("--fetch", action="store_true", help="first save Cboe's VIX history")
     older = "first save SPY's days from 2016 from Alpaca (with your keys)"
     parser.add_argument("--fetch-older", action="store_true", help=older)
+    parser.add_argument("--held", action="store_true", help="the service's 3:55 PM quotes of "
+                        "the options the desk holds")  # fmt: skip
     args = parser.parse_args()
+    if args.held:
+        held_when_due(args.data, log=lambda m: print(m, flush=True))
+        return
     if args.fetch:
         fetch_vix(args.data)
     if args.fetch_older:

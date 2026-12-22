@@ -639,6 +639,7 @@ class Supervisor:
             self._level_watch()
             self._big_flag_if_due()
             self._scanner_if_due()
+            self._swing_held_if_due()
             self._nap(60)
 
     def _event_cards(self) -> None:
@@ -726,6 +727,32 @@ class Supervisor:
                 )
         except Exception as e:  # noqa: BLE001
             self.log(f"couldn't make the 9:45 big-day flag: {e!r}")
+
+    def _swing_held_if_due(self) -> None:
+        """While trading, once a day a few minutes before 3:55 PM (12:55 on a half day): the
+        quotes of the options the swing desk holds at the rules' minute (swing.keep_held, in its
+        own process, which waits for the minute: docs/WIDER-DESK.md). It reads quotes only.
+        Never raises."""
+        try:
+            from spy0dte import swing
+
+            now = datetime.now(ET)
+            at = swing.decide_at(now.date())
+            if self.record_only or self.child is None or not at - swing.HELD_START <= now < at:
+                return
+            marker = self.marker("swing-held")
+            if marker.exists():
+                return
+            marker.touch()  # counts as a try even if it fails
+            with open(self.logs / f"{now:%Y-%m-%d}.log", "a") as out:
+                subprocess.Popen(
+                    [sys.executable, "-m", "spy0dte.swing", "--held"],
+                    cwd=self.project,
+                    stdout=out,
+                    stderr=subprocess.STDOUT,
+                )
+        except Exception as e:  # noqa: BLE001
+            self.log(f"couldn't price the swing desk's options: {e!r}")
 
     def _night_watch_if_due(self) -> None:
         """On a backup recorder, through the night (4:05 PM to 9:10 AM while futures trade):

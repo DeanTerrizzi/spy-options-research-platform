@@ -1090,11 +1090,15 @@ tr:hover .go { opacity: 1; }
 #winners-table .flag, #premium-table .flag, #edge-table .flag { color: var(--text-muted); font-weight: 500; margin-left: 6px; font-size: 11.5px; }
 #winners-toggle, #premium-toggle, #edge-toggle, #overlap-toggle, #nightly-toggle { margin: 0; white-space: nowrap; }
 /* Swing trades: a rule's source under its name; numbers and dates keep to a line */
-#sw-desk-table .flag, #sw-rules-table .flag, #sw-trades-table .flag, #sw-shares-table .flag, #sw-share-trades-table .flag { color: var(--text-muted); font-weight: 500; margin-left: 6px; font-size: 11.5px; }
+#sw-desk-table .flag, #sw-rules-table .flag, #sw-trades-table .flag, #sw-shares-table .flag, #sw-share-trades-table .flag,
+#sw-wider-table .flag, #sw-wider-trades-table .flag { color: var(--text-muted); font-weight: 500; margin-left: 6px; font-size: 11.5px; }
 #sw-desk-table td:first-child .flag, #sw-rules-table td:first-child .flag, #sw-trades-table .flag.below,
-#sw-shares-table td:first-child .flag, #sw-share-trades-table .flag.below { display: block; margin-left: 0; margin-top: 2px; }
-#sw-desk-table td, #sw-rules-table td, #sw-trades-table td, #sw-shares-table td, #sw-share-trades-table td { vertical-align: top; }
-#sw-desk-table .num, #sw-rules-table .num, #sw-trades-table .num, #sw-shares-table .num, #sw-share-trades-table .num { white-space: nowrap; }
+#sw-shares-table td:first-child .flag, #sw-share-trades-table .flag.below,
+#sw-wider-table td:first-child .flag, #sw-wider-trades-table .flag.below { display: block; margin-left: 0; margin-top: 2px; }
+#sw-desk-table td, #sw-rules-table td, #sw-trades-table td, #sw-shares-table td, #sw-share-trades-table td,
+#sw-wider-table td, #sw-wider-funds td, #sw-wider-trades-table td { vertical-align: top; }
+#sw-desk-table .num, #sw-rules-table .num, #sw-trades-table .num, #sw-shares-table .num, #sw-share-trades-table .num,
+#sw-wider-table .num, #sw-wider-funds .num, #sw-wider-trades-table .num { white-space: nowrap; }
 /* Targets and trailing stops (Exit lab): a strategy's style and its best exit's result after it */
 #rr-table .flag { color: var(--text-muted); font-weight: 500; margin-left: 6px; font-size: 11.5px; }
 #rr-table td.num, #rr-table th.num { white-space: nowrap; }
@@ -1107,6 +1111,7 @@ tr:hover .go { opacity: 1; }
 }
 @media (max-width: 1240px) {  /* SPY's move again (in shares, the P&L moves with it) */
   #sw-share-trades-table th:nth-child(5), #sw-share-trades-table td:nth-child(5) { display: none; }
+  #sw-wider-trades-table th:nth-child(4), #sw-wider-trades-table td:nth-child(4) { display: none; }
 }
 /* The evening run's steps (Data page): what happened wraps, the rest keep to a line */
 #nightly-table th, #nightly-table td { white-space: nowrap; }

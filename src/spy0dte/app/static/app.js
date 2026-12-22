@@ -2334,6 +2334,7 @@ async function refreshSwing() {
   const data = await api("/api/swing");
   drawSwing(data.research, data.desk);
   drawShares(data.shares);
+  drawWider(data.wider);
 }
 
 // The shares desk: nine rules that buy SPY after a fall, kept in $10,000 of shares each
@@ -2378,6 +2379,59 @@ function drawShares(s) {
       el("td", { class: "num", text: String(b.bought.shares) }),
       sold,
       el("td", { class: `num ${tone(b.spy_move)}`, text: pct(b.spy_move) }),
+      el("td", { class: `num strong ${tone(b.pnl)}`, text: money(b.pnl), title: b.open ? "Worth its latest 3:55 PM price, if sold then" : `After $${b.fees.toFixed(2)} of fees` }),
+      el("td", { class: `num ${b.open || b.against == null ? "muted" : ""}`, text: b.open || b.against == null ? "–" : money(b.against) }),
+    );
+  }));
+}
+
+function drawWider(w) {
+  const dated = { month: "long", day: "numeric", year: "numeric" };
+  const names = { dips: "the dips", calendar: "the calendar rules" };
+  const verdicts = (w && w.verdicts) || {};
+  for (const id of ["sw-wider-table", "sw-wider-funds"]) $(id).classList.toggle("hidden", !w);
+  $("sw-wider-empty").classList.toggle("hidden", Boolean(w));
+  $("sw-wider-sub").textContent = !w ? ""
+    : `Thirteen rules in SPY, QQQ, IWM and DIA, $10,000 of shares each, from ${longDay(w.since, dated)}. ${Object.entries(w.families).map(([f, x]) => (verdicts[f]
+      ? `${names[f][0].toUpperCase()}${names[f].slice(1)}: judged ${verdicts[f].verdict}.`
+      : `${names[f][0].toUpperCase()}${names[f].slice(1)}: ${x.bets} of ${w.judge.bets} weekly bets.`)).join(" ")} Each family is judged once then, or on ${longDay(w.judge.by, dated)}.`;
+  const family = (r) => (r.family ? `${names[r.family]} · judged` : "described only");
+  fill($("sw-wider-rows"), (w ? w.rules : []).map((x) => el("tr", {},
+    el("td", { title: x.source }, el("span", { class: "strong", text: x.rule }), el("span", { class: "flag", text: family(x) })),
+    el("td", { class: "num", text: String(x.closed) }),
+    el("td", { class: "num", text: x.closed ? String(x.won) : "–" }),
+    el("td", { class: `num ${x.closed ? tone(x.pnl) : "muted"}`, text: x.closed ? money(x.pnl) : "–" }),
+    el("td", { class: `num ${x.against == null ? "muted" : ""}`, text: x.against == null ? "–" : money(x.against) }),
+    el("td", { class: `num ${x.open ? "" : "muted"}`, text: x.open ? String(x.open) : "–" }),
+  )));
+  fill($("sw-wider-fund-rows"), (w ? w.markets : []).map((m) => {
+    const x = w.by_market[m];
+    return el("tr", {},
+      el("td", { class: "strong", text: m }),
+      el("td", { class: "num", text: String(x.closed) }),
+      el("td", { class: `num ${x.closed ? tone(x.pnl) : "muted"}`, text: x.closed ? money(x.pnl) : "–" }),
+      el("td", { class: `num ${x.against == null ? "muted" : ""}`, text: x.against == null ? "–" : money(x.against) }),
+      el("td", { class: `num ${x.held ? tone(x.held.pnl) : "muted"}`, text: x.held ? money(x.held.pnl) : "–" }),
+    );
+  }));
+  $("sw-wider-note").textContent = !w ? "" : [
+    ...Object.values(verdicts).map((v) => v.words),
+    "Against chance: what a trade made beyond the same $10,000 in the same fund bought (or, for breakout-20's shorts, sold short) at 3:55 PM on any day of the record and held as long, with the same costs. At the judgment, a family's trades bought in the same week count as one bet, whatever the fund or rule.",
+  ].join(" ");
+
+  const trades = (w ? w.trades : []).slice().sort((a, b) => (a.bought.day < b.bought.day ? 1 : a.bought.day > b.bought.day ? -1 : 0)).slice(0, 40);
+  $("sw-wider-trades-empty").classList.toggle("hidden", trades.length > 0);
+  $("sw-wider-trades-table").classList.toggle("hidden", !trades.length);
+  fill($("sw-wider-trade-rows"), trades.map((b) => {
+    const note = (text) => el("span", { class: "flag below", text });
+    const sold = b.open
+      ? el("td", { class: "nowrap" }, "Still held", note(`worth on ${swingDay(b.sold.day)}`))
+      : el("td", { class: "nowrap", title: `Held ${plural(b.held, "trading day")}` }, swingDay(b.sold.day), note(`at ${b.sold.price.toFixed(2)}`));
+    return el("tr", {},
+      el("td", { class: "strong nowrap" }, b.rule, note(b.way < 0 ? `${b.market}, sold short` : b.market)),
+      el("td", { class: "nowrap" }, swingDay(b.bought.day), note(`at ${b.bought.price.toFixed(2)}`)),
+      sold,
+      el("td", { class: `num ${tone(b.move)}`, text: pct(b.move) }),
       el("td", { class: `num strong ${tone(b.pnl)}`, text: money(b.pnl), title: b.open ? "Worth its latest 3:55 PM price, if sold then" : `After $${b.fees.toFixed(2)} of fees` }),
       el("td", { class: `num ${b.open || b.against == null ? "muted" : ""}`, text: b.open || b.against == null ? "–" : money(b.against) }),
     );
@@ -5634,7 +5688,7 @@ const TOUR = [
   { view: "kinds", title: "Big & ordinary days: who wins when",
     text: () => "Every strategy sorted by the days it makes money on: SPY's biggest days, the ordinary rest, both, or neither, at real option prices since 2023. The evening run adds each new day, and \"New days\" shows only the days since this page began, the honest test of where a strategy belongs. Click a strategy for its own page." },
   { view: "swing", title: "Swing trades: held for days",
-    text: () => "Published rules for trades held for days, tested on SPY's years of history against holding as long at random. The swing desk keeps seven on paper at the real recorded prices of the option each would have bought, and the shares desk nine that buy SPY after a fall, in $10,000 of its shares each, from November 23. Nothing here trades yet." },
+    text: () => "Published rules for trades held for days, tested on SPY's years of history against holding as long at random. The swing desk keeps seven on paper at the real recorded prices of the option each would have bought, the shares desk nine that buy SPY after a fall, in $10,000 of its shares each, from November 23, and the wider desk thirteen in SPY, QQQ, IWM and DIA from December 23, judged over about four years. Nothing here trades yet." },
   { view: "research", title: "Exit lab and Conditions: research",
     text: () => "Two pages for digging. The Exit lab replays every entry with other targets, stops, holding times and trailing stops, on the recorded days and over years of minutes; Conditions shows when trades have worked, by everything known at the entry, and by the time of day over the years. Both are for exploring: a finding counts only once a full backtest confirms it." },
   { view: "learning", title: "Machine learning",

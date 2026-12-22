@@ -708,8 +708,9 @@ the app is enough to see it.
 
 **Swing trades** (under Strategies in the sidebar) is the swing rules' page: the swing
 desk's paper trades at real recorded option prices (each rule's record, and every trade with
-what it paid and got), the seven rules over SPY's years against holding as long at random,
-and how the estimate's option prices compare with the recorded ones. Nothing on it trades.
+what it paid and got), the shares desk and the wider desk in shares, the seven rules over
+SPY's years against holding as long at random, and how the estimate's option prices compare
+with the recorded ones. Nothing on it trades.
 
 **Performance** has a switch above its numbers, **Every day / This run**. Results from
 before the trading code last changed aren't the same experiment, so *This run* counts only
@@ -1507,6 +1508,21 @@ then, as an options trader would. A trade still open is valued at the latest bid
 them the rules trade a few times a month, so the record builds slowly, but it's real prices,
 which no backtest can flatter. The app's Swing trades page shows the desk, each trade, the
 rules over the years, and the calibration; the evening run's record says where it stands.
+From December 23, 2026 the service also keeps, at 3:55 PM, the bid and ask of every option
+the desk holds: the recorder keeps only the strikes near SPY each day, so three trades sold
+after big moves (November 20 and 23, December 21) had gone unpriced.
+
+In shares a round trip costs a few cents, so the same kind of rule is also kept there. The
+**shares desk** (from November 23, 2026, docs/SHARES-DESK.md) keeps nine published rules that
+buy SPY after a fall, $10,000 of its shares each, judged once at its 100th trade. The **wider
+desk** (from December 23, 2026, docs/WIDER-DESK.md, `src/spy0dte/wider_desk.py`) gives them
+more room: those nine and the swing desk's other four rules, in SPY, QQQ, IWM and DIA
+(the other three funds' 3:55 PM prices from Alpaca, refused unless they line up with the
+bot's own recording of them). The rules that buy after a fall and the rules that buy on fixed
+dates are each judged once, at 120 weekly bets or on December 20, 2030, against the same money
+held as long at random, at a bar that allows for both and the shares desk's. Its plan says
+plainly that only an edge of about 0.4% a trade or more can show by then. Nothing trades on
+either desk.
 
 ### Do option sellers get paid?
 

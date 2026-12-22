@@ -373,3 +373,60 @@ def test_option_prices_are_calibrated_against_vix(tmp_path, monkeypatch):
     assert found["scale"] == 1.0  # not enough days yet: priced at VIX itself
     monkeypatch.setattr(swing, "MIN_CALIBRATION", 2)
     assert swing.calibration(tmp_path)["scale"] == 0.9
+
+
+def test_the_options_the_desk_holds_are_priced_at_3_55_whether_recorded_or_not(tmp_path):
+    import json
+    from datetime import datetime
+
+    from spy0dte.models import ET
+
+    held = "SPY261218C00740000"  # left behind by a fall: no longer among the recorder's strikes
+    kept = {"rules": [], "open": [{"rule": "rsi2-dip", "bought": {"symbol": held}},
+                                  {"rule": "opex-week", "bought": {"symbol": None}}]}  # fmt: skip
+    assert swing.keep_held(tmp_path, quotes=lambda s: {}, log=lambda _: None) == 0  # none kept
+    (tmp_path / swing.FORWARD_FILE).parent.mkdir(parents=True)
+    (tmp_path / swing.FORWARD_FILE).write_text(json.dumps(kept))
+    assert swing.held_symbols(tmp_path) == [held]
+    asked = []
+
+    def quotes(symbols):
+        asked.append(symbols)
+        return {held: (12.5, 12.8)}
+
+    at = datetime(2026, 12, 28, 15, 55, 2, tzinfo=ET)
+    assert swing.keep_held(tmp_path, at, quotes=quotes, log=lambda _: None) == 1
+    assert asked == [[held]]
+    _swing_day(tmp_path, at.date(), [("SPY270115C00731000", 10.0, 10.2)])  # the recorder's own
+    book = swing.snapshot(tmp_path, at.date())
+    assert swing._price(book[held], "bid") == 12.5 and swing._price(book[held], "ask") == 12.8
+    assert swing._price(book["SPY270115C00731000"], "bid") == 10.0
+    assert swing._tastytrade(held) == "SPY   261218C00740000"
+
+
+def test_the_held_options_are_priced_at_the_rules_minute_and_never_after(tmp_path, monkeypatch):
+    from datetime import datetime
+
+    from spy0dte.models import ET
+
+    clock = [datetime(2026, 12, 28, 15, 50, tzinfo=ET)]
+    slept, kept = [], []
+
+    def sleep(seconds):
+        slept.append(seconds)
+        clock[0] += timedelta(seconds=seconds)
+
+    def keep(data_dir, now, quotes=None, log=print):
+        kept.append(now)
+        return 1
+
+    monkeypatch.setattr(swing, "keep_held", keep)
+    assert swing.held_when_due(tmp_path, now=lambda: clock[0], sleep=sleep) == 1
+    assert kept == [datetime(2026, 12, 28, 15, 55, 2, tzinfo=ET)] and slept == [302.0]
+    clock[0] = datetime(2026, 12, 28, 15, 56, tzinfo=ET)  # too late for 3:55's price
+    assert swing.held_when_due(tmp_path, now=lambda: clock[0], sleep=sleep) == 0
+    clock[0] = datetime(2026, 12, 24, 12, 52, tzinfo=ET)  # a half day: the rules decide at 12:55
+    swing.held_when_due(tmp_path, now=lambda: clock[0], sleep=sleep)
+    assert kept[-1] == datetime(2026, 12, 24, 12, 55, 2, tzinfo=ET)
+    clock[0] = datetime(2026, 12, 22, 15, 54, tzinfo=ET)  # before the first day it's kept
+    assert swing.held_when_due(tmp_path, now=lambda: clock[0], sleep=sleep) == 0 and len(kept) == 2

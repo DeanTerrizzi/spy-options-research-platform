@@ -587,6 +587,13 @@ def evening(data_dir: Path, run, tell=None) -> None:
         from spy0dte import shares_desk
 
         said.note(shares_desk.evening(data_dir))  # and its one judgment, the evening it's due
+    with run.step("keep the wider desk's paper trades") as said:  # 13 rules, 4 funds, in shares
+        from spy0dte import wider_desk
+
+        line, troubles = wider_desk.evening(data_dir)  # each family judged once, when due
+        for trouble in troubles:
+            said.problem(trouble)
+        said.note(line)
     with run.step("describe every timeframe's patterns") as said:  # the app's card, kept a week
         from spy0dte import timeframes
 

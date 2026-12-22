@@ -894,10 +894,10 @@ def test_the_tour_goes_only_to_pages_that_exist(tmp_path):
 
 
 def test_the_swing_page_reads_what_the_evening_run_kept(tmp_path):
-    from spy0dte import shares_desk, swing
+    from spy0dte import shares_desk, swing, wider_desk
 
     client = TestClient(create_app(tmp_path))
-    before = {"research": None, "desk": None, "shares": None}
+    before = {"research": None, "desk": None, "shares": None, "wider": None}
     assert client.get("/api/swing").json() == before  # before any
     research = {"days": 3, "rules": [], "tried": 7, "judged": 14}
     desk = {"since": "2026-10-23", "rules": [], "closed": 0, "won": 0, "pnl": 0, "open": []}
@@ -906,8 +906,10 @@ def test_the_swing_page_reads_what_the_evening_run_kept(tmp_path):
     (tmp_path / swing.SWING_FILE).write_text(json.dumps(research))
     (tmp_path / swing.FORWARD_FILE).write_text(json.dumps(desk))
     (tmp_path / shares_desk.FILE).write_text(json.dumps(shares))
+    wider = {"since": "2026-12-23", "families": {}, "rules": [], "trades": [], "open": []}
+    (tmp_path / wider_desk.FILE).write_text(json.dumps(wider))
     found = client.get("/api/swing").json()
-    assert found == {"research": research, "desk": desk, "shares": shares}
+    assert found == {"research": research, "desk": desk, "shares": shares, "wider": wider}
 
 
 def test_the_cheaper_ways_card_reads_the_nightly_summary(tmp_path):

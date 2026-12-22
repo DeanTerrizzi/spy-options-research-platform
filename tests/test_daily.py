@@ -631,3 +631,35 @@ def test_the_stock_scanner_runs_beside_the_bot_and_comes_back_if_it_stops(tmp_pa
     pi.child = object()
     pi._scanner_if_due()
     assert len(started) == 2  # nor on the backup recorder
+
+
+def test_the_swing_desks_options_are_priced_once_a_day_just_before_3_55(tmp_path, monkeypatch):
+    from datetime import datetime
+
+    from spy0dte import daily
+
+    now = [at(15, 40)]
+
+    class Clock(datetime):
+        @classmethod
+        def now(cls, tz=None):
+            return now[0]
+
+    started = []
+    monkeypatch.setattr(daily, "datetime", Clock)
+    monkeypatch.setattr(daily.subprocess, "Popen", lambda command, **kw: started.append(command))
+    (tmp_path / "data" / "logs").mkdir(parents=True)
+    supervisor = daily.Supervisor(tmp_path)
+    supervisor.child = object()  # the bot is running
+    supervisor._swing_held_if_due()
+    assert started == []  # too early
+    now[0] = at(15, 50)
+    supervisor._swing_held_if_due()
+    supervisor._swing_held_if_due()
+    assert started == [[daily.sys.executable, "-m", "spy0dte.swing", "--held"]]  # once
+    now[0] = at(15, 56)
+    supervisor._swing_held_if_due()
+    pi = daily.Supervisor(tmp_path, record_only=True)
+    pi.child, now[0] = object(), at(15, 51, day=TRADING_DAY + timedelta(days=1))
+    pi._swing_held_if_due()
+    assert len(started) == 1  # not after the minute, nor on the backup recorder

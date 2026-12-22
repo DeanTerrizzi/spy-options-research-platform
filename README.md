@@ -17,9 +17,9 @@ engineering below exists so that answer can be trusted.
 
 | | |
 |---|---|
-| **Built** | September to December 2026, 370+ commits |
-| **Code** | About 72,000 lines of Python in 151 modules, plus 10,500 of HTML, CSS and JavaScript |
-| **Tests** | About 1,095 tests (21,000 lines), run by GitHub Actions on every push |
+| **Built** | September to December 2026, 380+ commits |
+| **Code** | About 74,000 lines of Python in 153 modules, plus 10,500 of HTML, CSS and JavaScript |
+| **Tests** | About 1,110 tests (21,000 lines), run by GitHub Actions on every push |
 | **Live data** | Every quote of SPY's same-day options, 15 strikes each side, since Sept 28, 2026 |
 | **History** | SPY's minute candles since 2016; same-day option quotes by the minute, 2020 to Dec 2, 2026 (1,469 days) |
 | **Strategies** | About 130: scalps, day trades, credit spreads, each paper trading in its own account |
@@ -34,7 +34,7 @@ engineering below exists so that answer can be trusted.
 - **Paper trades every strategy live.** Each strategy has its own simulated account, filled
   against live quotes with pessimistic assumptions. A risk guard enforces daily limits,
   pauses around high-impact news, and closes everything before the close.
-- **Re-tests everything every evening.** A run of 45 named steps scores each strategy on
+- **Re-tests everything every evening.** A run of 46 named steps scores each strategy on
   every recorded day, picks the next day's strategies by walk-forward rules, grades data
   quality, fills gaps from the backup recorder, runs the research studies, writes a review of
   the day, and copies the day's data off the machine.
@@ -124,7 +124,7 @@ value, anything shaped like a key, an email address, or a home folder.
 
 ## Testing
 
-- About 1,095 pytest tests, written alongside the code: strategies, the engine and its fills,
+- About 1,110 pytest tests, written alongside the code: strategies, the engine and its fills,
   risk limits, every research study's rules, the evening run, the backup recorder's gap
   filling, the app's API, and the publishing check above.
 - GitHub Actions runs `ruff format --check`, `ruff check` and the full suite on Linux from a
@@ -152,7 +152,9 @@ All at real option prices, after fees, judged out of sample:
 
 The [roadmap](docs/ROADMAP.md) says what comes next. The shares desk, a forward test of nine
 published dip-buying rules held for days in SPY's shares (where costs are tiny), started on
-Nov 23, 2026. Its rule was written before its first day.
+Nov 23, 2026. The [wider desk](docs/WIDER-DESK.md) gives those rules and the calendar rules
+more room from Dec 23, 2026: four index funds, each family judged once at 120 weekly bets or in
+December 2030. Each rule was written before its first day.
 
 ## Screenshots
 

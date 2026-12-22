@@ -47,8 +47,8 @@ listens on this Mac (127.0.0.1). It never reads `.env`.
                                  in (timeofday.py, as the evening run kept it)
     GET /api/storage             how much disk each kind of recorded data takes
     GET /api/strategies          the scoreboard (every strategy, every day) and the picks
-    GET /api/swing               swing trades: the rules over SPY's years, the swing desk, and
-                                 the shares desk (shares_desk.py)
+    GET /api/swing               swing trades: the rules over SPY's years, the swing desk, the
+                                 shares desk (shares_desk.py) and the wider desk (wider_desk.py)
     GET /api/day-kinds           which strategies make money on big days, ordinary days, both or
                                  neither (day_kinds.py, as the evening run kept it)
     GET /api/calculator?amount=&span=&contracts=&grow=&only=&leave=&stop_after=&risk=&source=
@@ -2206,10 +2206,11 @@ def create_app(data_dir: Path, project: Path | None = None) -> FastAPI:
 
     @app.get("/api/swing")
     def get_swing():
-        from spy0dte import shares_desk, swing
+        from spy0dte import shares_desk, swing, wider_desk
 
         return JSONResponse({"research": swing.load(data_dir), "desk": swing.load_forward(data_dir),
-                             "shares": shares_desk.load(data_dir)})  # fmt: skip
+                             "shares": shares_desk.load(data_dir),
+                             "wider": wider_desk.load(data_dir)})  # fmt: skip
 
     @app.get("/api/day-kinds")
     def get_day_kinds():

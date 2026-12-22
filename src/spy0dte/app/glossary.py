@@ -573,6 +573,15 @@ _TERMS: tuple[tuple[str, str, str, str, tuple[str, ...]], ...] = (
         ("pullback rules", "dip rules"),
     ),
     (
+        "wider-desk",
+        "Wider desk",
+        "Testing honestly",
+        "The shares desk's nine dip rules and the swing desk's calendar and trend rules, kept on "
+        "paper from 12/23/2026 in $10,000 of shares each of SPY, QQQ, IWM and DIA. The dips and "
+        "the calendar rules are each judged once, at 120 weekly bets or on 12/20/2030.",
+        ("wider shares desk",),
+    ),
+    (
         "drag",
         "Drag",
         "Testing honestly",

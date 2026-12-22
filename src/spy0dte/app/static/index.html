@@ -1162,7 +1162,7 @@
         </div>
       </header>
       <div class="view-body">
-        <div class="note" id="swing-note">Nothing here trades: the bot trades same-day options only. Each rule decides at 3:55 PM from what was known then. The swing desk books what it would have done at the real prices of the option recorded that day, and the shares desk what nine rules that buy SPY after a fall would have done with $10,000 of its shares each.</div>
+        <div class="note" id="swing-note">Nothing here trades: the bot trades same-day options only. Each rule decides at 3:55 PM from what was known then. The swing desk books what it would have done at the real prices of the option recorded that day, the shares desk what nine rules that buy SPY after a fall would have done with $10,000 of its shares each, and the wider desk the same nine and the swing desk's other rules in SPY, QQQ, IWM and DIA.</div>
         <div class="tiles">
           <div class="tile"><div class="tile-label">Closed trades</div><div class="tile-value" id="sw-closed">–</div><div class="tile-note" id="sw-closed-note"></div></div>
           <div class="tile"><div class="tile-label"><span data-term="pnl">P&amp;L</span> <span class="muted">· after costs</span></div><div class="tile-value" id="sw-pnl">–</div><div class="tile-note">at real option prices</div></div>
@@ -1227,6 +1227,42 @@
             <tbody id="sw-share-trade-rows"></tbody>
           </table>
           <div id="sw-share-trades-empty" class="empty hidden"><div class="empty-title">No trade yet</div><div>The nine rules traded about 68 times a year between them on 2016 to 2026: a trade shows here the evening a rule makes it.</div></div>
+        </section>
+
+        <section class="card flush" aria-labelledby="sw-wider-title">
+          <div class="card-head padded">
+            <div>
+              <h2 id="sw-wider-title">The <span data-term="wider-desk">wider desk</span></h2>
+              <div class="muted small" id="sw-wider-sub"></div>
+            </div>
+          </div>
+          <table class="table" id="sw-wider-table">
+            <thead><tr><th>Rule</th><th class="num">Closed</th><th class="num">Won</th><th class="num"><span data-term="pnl">P&amp;L</span></th>
+              <th class="num" title="Dollars a trade beyond the same $10,000 in the same fund held as long from any day of the record"><span data-term="against-chance">Against chance</span></th><th class="num">Open now</th></tr></thead>
+            <tbody id="sw-wider-rows"></tbody>
+          </table>
+          <table class="table" id="sw-wider-funds">
+            <thead><tr><th>Fund</th><th class="num">Closed</th><th class="num"><span data-term="pnl">P&amp;L</span></th>
+              <th class="num"><span data-term="against-chance">Against chance</span></th><th class="num" title="The same $10,000 held in the fund from the record's first day">Held from the start</th></tr></thead>
+            <tbody id="sw-wider-fund-rows"></tbody>
+          </table>
+          <p class="table-note" id="sw-wider-note"></p>
+          <div id="sw-wider-empty" class="empty hidden"><div class="empty-title">Not kept yet</div><div>The evening run starts the wider desk after the next close. Its record begins with Wednesday, December 23.</div></div>
+        </section>
+
+        <section class="card flush" aria-labelledby="sw-wider-trades-title">
+          <div class="card-head padded">
+            <div>
+              <h2 id="sw-wider-trades-title">Its latest trades</h2>
+              <div class="muted small">Whole shares of $10,000, a cent worse than the fund's 3:55 PM price each way, less the SEC's and FINRA's fees on the sale; one still open is worth its latest price. The newest 40.</div>
+            </div>
+          </div>
+          <table class="table" id="sw-wider-trades-table">
+            <thead><tr><th>Rule <span class="muted">· fund</span></th><th>Bought</th><th>Sold</th><th class="num" title="The fund's move from the buy, the trade's way">Move</th><th class="num"><span data-term="pnl">P&amp;L</span></th>
+              <th class="num" title="Beyond the same $10,000 in the same fund held as long from any day of the record"><span data-term="against-chance">Against chance</span></th></tr></thead>
+            <tbody id="sw-wider-trade-rows"></tbody>
+          </table>
+          <div id="sw-wider-trades-empty" class="empty hidden"><div class="empty-title">No trade yet</div><div>The rules traded about 460 times a year between them in the four funds on 2017 to 2026: a trade shows here the evening a rule makes it.</div></div>
         </section>
 
         <section class="card flush" aria-labelledby="sw-rules-title">

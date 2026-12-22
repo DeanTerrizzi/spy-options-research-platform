@@ -1016,6 +1016,31 @@ telling the owner ("SPY bot: the shares desk"); the verdict is kept (shares-desk
 never redone. Don't change the rules or the judgment meanwhile: a changed version is a new forward
 test. It only measures.
 
+## The wider desk
+
+`wider_desk.py` (2026-12-22, the owner: "give the shares and swing rules more room to prove
+themselves"; docs/WIDER-DESK.md, its plan written first) is a second forward test beside the
+shares desk and the swing desk, which stay as they are.
+- **The rules:** the shares desk's nine dip rules and the swing desk's three calendar rules
+  (`FAMILIES`, each family judged), and breakout-20 (`DESCRIBED`, kept, shorts sold in shares),
+  each unchanged, through shares_desk.trades and swing.trades.
+- **The funds:** SPY, QQQ, IWM and DIA (`MARKETS`), $10,000 a rule a fund from 2026-12-23, booked
+  as the shares desk books (`result`; a short a cent worse each way, fees on the short sale).
+  QQQ's, IWM's and DIA's days come from Alpaca's five-minute candles since 2016
+  (`fetch_market`, data/history/wider-desk/), refused unless their 3:55 PM prices line up with the
+  bot's own recording (data/context/) on 80% of the days both have; only the 3:55 price, since
+  the recording's last candle misses the closing auction.
+- **Judged once each** (`judge`, `evening`, the step "keep the wider desk's paper trades"): at 120
+  weekly bets or when prices reach 2030-12-20, at one-sided 1 − 0.05/3 (`LEVEL`: this desk's two
+  judgments and the shares desk's), money made in all and in both halves; the owner is told ("SPY
+  bot: the wider desk"), the verdicts kept (wider-desk-verdict.json) and never redone. Don't change
+  the rules, funds or judgment meanwhile: a changed version is a new forward test.
+- **The swing desk's prices:** from 12/23 the service keeps, at the rules' minute, the bid and ask
+  of every option the swing desk holds (`daily._swing_held_if_due`, `swing.keep_held`, tastytrade's
+  quotes read only, data/swing/held/), which `swing.snapshot` reads beside the recorder's file: the
+  recorder keeps only the strikes near SPY each day, so three trades sold after big moves went
+  unpriced. It only measures.
+
 ## Every strategy, 2023 to 2026
 
 docs/REPORT-2023-2026.md (2026-11-14, the owner: "let's focus on 2023 to 2026 with all my
