@@ -2,13 +2,126 @@
 
 A look back at a trading day from every side: the market, the forecast, the bot's running, its
 paper trades, live against the backtest, and what else could have been done. The newest day is
-first. Each day's numbers are kept in `data/reviews/DAY.json`, read from what the bot and the
-evening run already saved (none typed by hand).
+first.
+
+**From 2026-12-22 the evening run writes each day's review itself** (`day_review.py`, the step
+"review the day", at the owner's asking: "in the future I want the analysis and research
+automated"). It's kept in `data/reviews/DAY.json` and shown on the app's Today page, under the
+day's result ("The day's review"; the Yesterday tab or the day stepper for earlier days). Every
+live day from 10/28 has one. Each part is read from what the bot and the evening run already saved,
+none typed by hand. The reviews written by hand below keep their numbers in
+`data/reviews/by-hand/DAY.json`. This document keeps what a stretch of days says together.
 
 **How to read "could have done better":** a *like for like* line replays the same recording
 through the same backtest with one thing changed. A *hindsight* line uses something known only at
 the close: it describes the day, it isn't a rule. A review never changes a rule. An idea from one
 day is tested over the years, and on days it hasn't seen, before anything trades it.
+
+## December 3 to 21, 2026: thirteen days, +$64,632
+
+Each day's own review is on the Today page. These are the 13 trading days after the last review by
+hand, from the reviews the evening run now writes.
+
+| Day | SPY | Moved, low to high | The straddle | 9:45 flag | Paper | Own exits instead, like for like |
+|---|---|---|---|---|---|---|
+| Thu 12/3 | +0.03% | 1.05% | +$19 | quiet | **−$1,966** | +$833 |
+| Fri 12/4 | −1.48% | 1.43% | +$159 | quiet | **+$191** | −$380 |
+| Mon 12/7 | −0.97% | 0.92% | −$206 | quiet | **−$1,950** | +$123 |
+| Tue 12/8 | +0.46% | 0.90% | −$249 | quiet | **−$3,482** | +$2,042 |
+| Wed 12/9 | +0.04% | 1.81% | −$56 | usual | **−$2,439** | +$1,587 |
+| Thu 12/10 | −2.93% | 3.15% | +$1,142 | big | **+$29,432** | −$20,961 |
+| Fri 12/11 | +0.28% | 1.37% | −$218 | usual | **−$7,334** | +$3,898 |
+| Mon 12/14 | −1.12% | 2.03% | +$540 | quiet | **+$21,688** | −$18,221 |
+| Tue 12/15 | −1.28% | 1.93% | +$379 | quiet | **+$5,135** | −$3,894 |
+| Wed 12/16 | +1.10% | 1.58% | +$147 | quiet | **+$1,324** | +$389 |
+| Thu 12/17 | +3.30% | 2.07% | +$521 | quiet | **+$14,518** | −$9,390 |
+| Fri 12/18 | +1.14% | 1.91% | +$432 | quiet | **+$15,186** | −$8,495 |
+| Mon 12/21 | +0.58% | 0.70% | −$229 | quiet | **−$5,671** | +$4,743 |
+
+*SPY* is the change from the close before. *The straddle* is one at-the-money call and put bought at
+the ask at 9:46 and sold at the bid at 3:45. *Own exits instead* is what the strategies' own exits
+would have changed, replayed on the same recording: plus means they'd have done better.
+
+### What the thirteen days say together
+
+**Four days made it all.** The paper accounts made $64,632 and were green on 7 of the 13 days.
+12/10, 12/14, 12/17 and 12/18 made $80,824 between them. The other nine lost $16,192.
+
+**Mid-December was the busiest stretch the bot has recorded.** From 12/9 to 12/18, eight sessions
+in a row moved 1.37% or more from low to high, each busier than 80% of days since 2023. SPY fell 5.0%
+from the 12/9 close to the 12/15 close ($724.64 to $688.53), then rose 5.6% to $727.32 by 12/18.
+Chips led both ways (SMH −4.2% on 12/10, +3.8% on 12/17).
+
+**Still about 22 straddles.** The straddle paid on 8 of the 13 days and the bot was green on 7 of
+those 8. The exception is 12/3, when the straddle made $19, about even. It lost on the 5 days the
+straddle didn't pay. Over all 37 live days with both, the bot moved like 23.2 straddles (correlation
+0.90). It was green or red with the straddle on 35 of 37 days. What's left over is +$1,430 a day,
+give or take $1,121: no more than luck.
+
+**How the money was made: early entries held to the close.**
+- **Trades held to the day's end** made $105,407 (472 trades, 340 won).
+- **Trades stopped out** lost $53,690 (1,167 trades). Those that reached a target made $11,807.
+- **By entry time:** entered 9:30 to 10:59, +$58,741; from 11:00 on, +$5,893.
+- **Puts against calls:** puts made $45,767 and calls $19,643.
+- **By the Greeks:** direction +$74,390, gamma +$32,495, time decay −$40,750, volatility +$4,496.
+  The spread cost $2,693 and fees $2,384.
+
+The puts held all day on 12/10, 12/14 and 12/15 and the calls held all day on 12/17 and 12/18 made
+the money. That's the same shape as 11/5, 11/17 and 11/20.
+
+**The 9:45 flag called quiet on 10 of the 13 days. On four of them, SPY moved about 2%.** On 12/14,
+12/15, 12/17 and 12/18 SPY moved more than on 93% of days since 2023. By the flag's own measure
+those days weren't big: the rest of the day's size wasn't above the 70th percentile of the 250 days
+before. So the flag counts itself right. But the straddle paid on
+7 of the 10 quiet calls, and the bot's trades after those calls made $41,898.
+- **Its one test** asks whether skipping the bot's trades on quiet-flagged days beats skipping as
+  many days at random. Over its 13 quiet calls so far, skipping would have cost $30,910. It's judged
+  once, at 40 quiet calls.
+- **What it shows:** the flag measures a day's size against the past year. What pays the bot is the
+  move against what the options priced at 9:46. They aren't the same thing. The research found the
+  same over the years (big_days.py, surprise_days.py): a big day can be told by 9:45 about 7 times in
+  10, but a day that moves more than the options priced can't.
+- **What it doesn't show:** this is a description, not a verdict, and no rule changes.
+
+**The chosen exits again won the busy days and lost the rest.** Like for like over the 13 days, the
+chosen exits made $58,667 and the strategies' own $10,941. The chosen ones did better on 6 days
+(12/4, 12/10, 12/14, 12/15, 12/17, 12/18): the six SPY ended furthest from the close before, 1.12% or
+more, and each a day the straddle paid. Own did better on the other 7, by up to $4,743 a day
+(12/21). docs/EXITS-LIVE.md has all 38 live days.
+
+**Live beat the backtest on 10 of 13 days**, by $6,096 together. The biggest gaps were 12/18
+(+$2,644), 12/16 (+$1,330), 12/10 (+$868) and 12/14 (+$830). The trades both made matched closely
+(within $323 on any day; $4 on 12/18), so most of the difference came from trades only one of them
+made. The backtest allows each candle a second longer than live on purpose, and on 11/17 and 12/1
+that was why it missed fills live got; these days weren't looked at trade by trade. Over all 38
+live days live is $7,102 ahead.
+
+**The losing days.**
+- **12/11, −$7,334, the worst:** the day after the CPI fall. VIX was 26 before the open. SPY rallied 1.26%
+  from 9:46 to 11:34, then gave most of it back. Calls lost $5,550 (66 trades, 6 won), and 25
+  strategies hit their $200 daily loss limit, the most of these 13 days.
+- **12/21, −$5,671:** a quiet day (0.70%, quieter than 69% of days since 2023). 158 trades were stopped
+  out and none of them won. The strategies' own exits would have lost $4,743 less.
+- **12/9, −$2,439, the Fed's decision:** SPY swung 1.81% and closed flat. It fell 1.43% from 10:09 to
+  2:19, through the 2:00 decision. Then it swung up 0.71%, down 0.93% to its low at 3:21, and up
+  1.29% into the close. The straddle lost $56.
+- **12/7 and 12/8:** quiet and choppy. The flag called both quiet, and the straddle lost both days.
+
+**12/10, +$29,432, the best:** CPI at 8:30, then SPY fell all day, −2.93% to $703.42 at 3:59, a range
+of 3.15% (busier than 99% of days since 2023). The flag said big (48%), and it was right. 89 puts made
+$30,762; the 39 trades entered 10:00 to 10:29 made $16,822. The straddle made $1,142, 3.05 times
+its price.
+
+**SPY's night (23-hour trading from 12/7):** each night traded 250 to 353 minutes between 8 PM and
+4 AM, 155,000 to 435,000 shares (the most the night before CPI). That's a fraction of the 2 million or
+so before the open. The study of whether the night tells the day starts counting 12/23
+(docs/OVERNIGHT-SESSION.md).
+
+**The running:** the Mac was awake and on the charger at 8:00 every morning, and every day's data
+graded good. It went on battery mid-afternoon on 12/4 (80%), 12/10, and 12/16 (100%), and the
+bot still ran to the close. The evening run's DNS failure on 12/3 (the night's futures and SPY's
+night) was caught up the next evening. The backup recorder's Friday copy was missing on 12/4 and
+has been whole since. Only the evening summary waits, for its Anthropic key.
 
 ## Wednesday, December 2, 2026: a rotation that left SPY flat, −$5,414
 
