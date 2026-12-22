@@ -30,6 +30,8 @@ from pathlib import Path
 from spy0dte.models import ET
 
 FOLDER = "overnight"
+MORNING = "morning"  # the morning's fetch, for the app before the evening keeps the day whole
+DELAY = 16  # minutes: Alpaca's free plan gives every exchange's trades 15 minutes late
 SYMBOLS = ("SPY", "QQQ")
 OPEN = time(9, 30)
 PARTS = (("after hours", time(16), time(20)), ("night", time(20), time(4)),
@@ -69,11 +71,12 @@ def parts(rows: list[list], symbol: str = "SPY") -> dict[str, int]:
     return found
 
 
-def fetch(day: date, keys: tuple[str, str], get=None) -> list[list]:
-    """Every symbol's minutes over `day`'s span, as rows for the file."""
+def fetch(day: date, keys: tuple[str, str], get=None, until: datetime | None = None) -> list[list]:
+    """Every symbol's minutes over `day`'s span (to `until`, if sooner), as rows for the file."""
     from spy0dte import history
 
     start, end = span(day)
+    end = min(end, until) if until else end
     rows = []
     for symbol in SYMBOLS:
         pages = history.alpaca_pages(symbol, start, end, keys, **({"get": get} if get else {}))
@@ -85,8 +88,8 @@ def fetch(day: date, keys: tuple[str, str], get=None) -> list[list]:
     return rows
 
 
-def save(data_dir: Path, day: date, rows: list[list]) -> Path:
-    path = path_of(data_dir, day)
+def save(data_dir: Path, day: date, rows: list[list], path: Path | None = None) -> Path:
+    path = path or path_of(data_dir, day)
     path.parent.mkdir(parents=True, exist_ok=True)
     scratch = path.with_suffix(".tmp")
     with scratch.open("w", newline="") as f:
@@ -142,13 +145,38 @@ def keep(data_dir: Path, today: date, said=None, keys=None, get=None) -> str:
     return "; ".join(kept) if kept else "nothing new to keep"
 
 
+def morning(data_dir: Path, now: datetime | None = None, keys=None, get=None) -> str:
+    """The night so far, fetched before the bot starts, for the app's Today page: the trading
+    day's span to `DELAY` minutes ago, into data/overnight/morning/DAY.csv. The evening keeps the
+    whole day apart (`keep`), so this never stands in for it."""
+    from datetime import timedelta
+
+    from spy0dte import history, holidays
+
+    now = (now or datetime.now(ET)).astimezone(ET)
+    if not holidays.is_trading_day(now.date()):
+        return "not a trading day"
+    keys = keys or history.alpaca_keys()
+    if keys is None:
+        return "no Alpaca keys"
+    rows = fetch(now.date(), keys, get, until=now - timedelta(minutes=DELAY))
+    if not any(r[0] == "SPY" for r in rows):
+        return "nothing yet"
+    save(data_dir, now.date(), rows, data_dir / FOLDER / MORNING / f"{now.date()}.csv")
+    return words(now.date(), rows)
+
+
 def main() -> None:
     parser = argparse.ArgumentParser(description="SPY's night, from the last close to the open")
     parser.add_argument("--day", type=date.fromisoformat, help="keep this trading day's night")
+    parser.add_argument("--morning", action="store_true", help="the night so far, for the app")
     parser.add_argument("--data", type=Path, default=Path("data"))
     args = parser.parse_args()
     from spy0dte import history
 
+    if args.morning:
+        print(morning(args.data))
+        return
     keys = history.alpaca_keys()
     if keys is None:
         raise SystemExit("No Alpaca keys: uv run spy0dte-history --alpaca-keys")

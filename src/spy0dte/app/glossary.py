@@ -857,6 +857,15 @@ _TERMS: tuple[tuple[str, str, str, str, tuple[str, ...]], ...] = (
         (),
     ),
     (
+        "night-session",
+        "SPY's night",
+        "The market",
+        "Since 23-hour trading began on 12/6/2026, SPY trades from 8 PM to 4 AM too. The Today "
+        "page shows that night before each session: its move, range and volume, against the usual "
+        "nights. Information only: whether it tells the day is judged once, about March 2027.",
+        ("23-hour trading", "Overnight session"),
+    ),
+    (
         "fear-greed",
         "Fear and greed",
         "The market",

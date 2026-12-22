@@ -725,6 +725,48 @@ function drawFear(f) {
     + "Information only: on 2023-2024, fear told neither the strategies' calls from their puts nor SPY's next days beyond luck.";
 }
 
+const hhmm12 = (hhmm) => {  // "21:00" -> "9:00 PM"
+  if (!hhmm) return "";
+  const [h, m] = hhmm.split(":").map(Number);
+  return `${((h + 11) % 12) + 1}:${String(m).padStart(2, "0")} ${h < 12 ? "AM" : "PM"}`;
+};
+const usualWord = (x) => (x == null ? "" : x >= 1.25 ? "busier than usual" : x <= 0.8 ? "quieter than usual" : "about usual");
+
+function drawNight(n) {
+  const found = n && n.found;
+  $("night-card").classList.toggle("hidden", !found);
+  if (!found) return;
+  const night = n.night || {};
+  $("night-as-of").textContent = n.source === "morning"
+    ? `the morning's look, to ${hhmm12(n.as_of)}` : "the whole night, to 9:30 AM";
+  const move = $("night-move");
+  move.textContent = pct(n.move * 100);
+  move.className = `night-move ${n.move > 0 ? "gain" : n.move < 0 ? "loss" : ""}`;
+  $("night-move-label").textContent = `since the last close, to $${n.last.toFixed(2)}`;
+  drawSpark($("night-spark"), n.path);
+  $("night-spark-note").textContent = "From the last close to the open, in percent";
+  const usual = (key) => {
+    const x = n.vs_usual[key];
+    return x == null ? "" : ` · ${x.toFixed(2)}× the usual, ${usualWord(x)}`;
+  };
+  const rows = [
+    ["After hours", `${n.minutes["after hours"]} minutes traded, from the close to 8 PM`],
+    ["The night", night.minutes
+      ? `${night.minutes} minutes traded, 8 PM to 4 AM · range ${(night.range * 100).toFixed(2)}%${usual("night_range")}`
+      : "no trading between 8 PM and 4 AM"],
+  ];
+  if (night.minutes) {
+    rows.push(["Its high and low", `$${night.high.toFixed(2)} at ${hhmm12(night.high_at)} · $${night.low.toFixed(2)} at ${hhmm12(night.low_at)}`]);
+    rows.push(["Its volume", `${compact.format(night.volume)} shares${usual("night_volume")}`]);
+  }
+  rows.push(["Before the open", `${n.minutes["before the open"]} minutes, ${compact.format(n.pre_volume)} shares, 4:00 to 9:30${usual("pre_volume")}`]);
+  fill($("night-rows"), rows.map(([label, says]) => el("tr", {}, el("td", { text: label }), el("td", { text: says }))));
+  const early = n.nights_behind < n.usual_from
+    ? ` "The usual" starts once ${n.usual_from} nights stand behind it (${n.nights_behind} so far).` : "";
+  $("night-note").textContent = "SPY has traded through the night since 23-hour trading began on Dec 6, 2026. "
+    + `Information only: whether the night tells how big the day will be is judged once, at its ${n.judge_at}th day (about March 2027).${early}`;
+}
+
 async function refreshToday() {
   const day = dayInput.value || todayNY();
   const isToday = day === todayNY(), isYesterday = day === yesterdayNY();
@@ -733,16 +775,18 @@ async function refreshToday() {
     if (state.plan && state.plan.day !== day) hidePlan();
     if (!state.plan) refreshPastPlan(day).catch((error) => { console.error("the day's plan", error); hidePlan(); });
   }
-  const [report, bars, markets, frames, fearNow] = await Promise.all([
+  const [report, bars, markets, frames, fearNow, nightNow] = await Promise.all([
     api(`/api/day?day=${day}`), api(`/api/chart?day=${day}`),
     api(`/api/markets?day=${day}`).catch((error) => { console.error("the markets", error); return null; }),
     api(`/api/timeframes?day=${day}`).catch((error) => { console.error("the timeframes", error); return null; }),
     api(`/api/fear?day=${day}`).catch((error) => { console.error("the fear gauge", error); return null; }),
+    api(`/api/night?day=${day}`).catch((error) => { console.error("the night", error); return null; }),
     isToday ? refreshPlan().catch((error) => console.error("the plan", error)) : null,
   ]);
   drawMarkets(markets);
   drawTimeframes(frames);
   drawFear(fearNow);
+  drawNight(nightNow);
   const m = market();
   $("today-title").textContent = isToday ? "Today" : isYesterday ? "Yesterday" : longDay(day);
   $("today-sub").textContent = isToday

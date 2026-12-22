@@ -152,6 +152,15 @@ the audit, 2026-11-30, at the owner's asking). The bot trades the regular sessio
   8 PM) keeps its window, so it reads as it was trained.
 - **New readings:** a reading of the night is new research, judged on days to come with its plan
   written first.
+- **What the night tells** (`night_study.py`, docs/OVERNIGHT-SESSION.md, its plan written first,
+  2026-12-22): the night's range and volume against the 20 nights before, with the 9:45 flag's
+  chance, against the flag alone. It's futures_morning.py's test, judged once at 60 days from
+  12/23 (about late March 2027) by the evening step "set SPY's night against the big-day flag",
+  which tells the owner ("SPY bot: SPY's night and the big-day flag").
+- **On the Today page:** "SPY's night" card (`/api/night`, `night_study.reading`), information only.
+  It reads the evening's whole file, or before then the morning's look: the service fetches the
+  night so far from 9:00 until the bot starts (`daily._night_if_due`, `overnight_session.morning`,
+  into data/overnight/morning/), 15 minutes late as Alpaca's free minutes are.
 
 ## Economic news
 

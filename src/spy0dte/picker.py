@@ -633,6 +633,10 @@ def evening(data_dir: Path, run, tell=None) -> None:
         from spy0dte import futures_morning
 
         said.note(futures_morning.evening(data_dir))
+    with run.step("set SPY's night against the big-day flag") as said:  # night_study.py
+        from spy0dte import night_study
+
+        said.note(night_study.evening(data_dir, tell))  # judged once, at its 60th day
     with run.step("score the event cards and add the day's events") as said:  # event_odds.py
         from spy0dte import event_odds
 

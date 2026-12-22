@@ -595,6 +595,9 @@ _ENTRIES: tuple[dict, ...] = (
         '"The futures and the big-day flag", once only, about March 2027: whether the 30 '
         "futures kept each night add anything to the 9:45 big-day flag, judged on the 60 days "
         "they've been kept for. News only. "
+        "\"SPY's night and the big-day flag\", once only, about late March 2027: whether SPY's "
+        "trading between 8 PM and 4 AM (23-hour trading began 12/6/2026) adds anything to the 9:45 "
+        "big-day flag, judged on its first 60 days from 12/23. News only. "
         '"The shares desk", once only, at its 100th trade or on 11/22/2028: whether the nine '
         "rules that buy SPY after a fall, kept in $10,000 of its shares each from 11/23/2026, "
         "beat holding SPY as long at random after costs (the Swing trades page). Nothing trades "
@@ -611,6 +614,7 @@ _ENTRIES: tuple[dict, ...] = (
             "SPY bot: futures overnight",
             "SPY bot: level break",
             "SPY bot: the futures and the big-day flag",
+            "SPY bot: SPY's night and the big-day flag",
             "SPY bot: the shares desk",
             "SPY bot: tomorrow's strategies",
             "SPY bot: the week in review",

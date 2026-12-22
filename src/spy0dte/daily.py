@@ -116,6 +116,17 @@ def until_final(now: datetime, patience: timedelta = timedelta(minutes=10)) -> f
 
 
 FORECAST_FROM = time(9, 12)  # the morning's day-type forecast (day_types.py), for the app
+NIGHT_FROM = time(9, 0)  # the night so far (overnight_session.morning), for the app
+
+
+def night_due(now: datetime) -> bool:
+    """Whether it's the time for the morning's look at SPY's night: a trading day, from 9:00 until
+    the bot starts (Alpaca's free minutes come 15 minutes late, so the night to 4 AM and the
+    pre-market to about 8:45 are in by then)."""
+    from spy0dte.holidays import is_trading_day
+
+    local = now.astimezone(ET)
+    return is_trading_day(local.date()) and NIGHT_FROM <= local.time() < SESSION_START
 
 
 def forecast_due(now: datetime) -> bool:
@@ -463,6 +474,7 @@ class Supervisor:
             self._snapshot_if_due()
             if not self.record_only:
                 self._forecast_if_due()
+                self._night_if_due()
             self._stay_awake_until_start()
             if self.record_only:
                 self._night_watch_if_due()  # last: it can take a minute
@@ -799,6 +811,28 @@ class Supervisor:
                 )
         except Exception as e:  # noqa: BLE001
             self.log(f"couldn't make the morning's day-type forecast: {e!r}")
+
+    def _night_if_due(self) -> None:
+        """The morning's look at SPY's night for the app, once a day. Never raises, and trades
+        nothing: it only writes data/overnight/morning/DAY.csv."""
+        if not night_due(datetime.now(ET)):
+            return
+        marker = self.marker("night")
+        if marker.exists():
+            return
+        marker.touch()  # counts as a try even if it hangs
+        self.log("fetching SPY's night for the app")
+        try:
+            with open(self.logs / f"{datetime.now(ET):%Y-%m-%d}.log", "a") as out:
+                subprocess.run(
+                    [sys.executable, "-m", "spy0dte.overnight_session", "--morning"],
+                    cwd=self.project,
+                    stdout=out,
+                    stderr=subprocess.STDOUT,
+                    timeout=180,
+                )
+        except Exception as e:  # noqa: BLE001
+            self.log(f"couldn't fetch SPY's night: {e!r}")
 
     def _refresh_calendar(self) -> None:
         """A backup recorder's copy of the week's economic calendar, once a day (the paper
