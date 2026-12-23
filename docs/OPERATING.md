@@ -1734,9 +1734,9 @@ uv run spy0dte-daily uninstall   # remove the service
 ### The evening run, and its record
 
 After the close the service scores the day, picks tomorrow's strategies, and works through
-the analyses and the housekeeping: about twenty steps in all. Each is fenced off, so one
-failing never stops the rest; only the scoring and the picks, which the rest are built on,
-stop the run if they fail. The run keeps a record of itself (`src/spy0dte/nightly.py`,
+the analyses and the housekeeping: about 45 steps, in 45 minutes or so. Each is fenced off,
+so one failing never stops the rest; only the scoring and the picks, which the rest are built
+on, stop the run if they fail. The run keeps a record of itself (`src/spy0dte/nightly.py`,
 `data/nightly/DAY.json`, `uv run spy0dte-nightly`): each step, how long it took, a few
 words on what it did, and what went wrong if it failed. It's saved after every step, so a
 run cut short shows where it stopped.
