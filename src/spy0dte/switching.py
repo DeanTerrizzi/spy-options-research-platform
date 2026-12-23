@@ -6,6 +6,10 @@ nothing from when the flag was made. It's set against not switching: `TOP` avera
 of the month's list, sitting out the same hours. A second version, `every day`, sits nothing out on
 either side. Both are judged.
 
+Kept in data/switching/: a file for each month's choice, each day and the verdict, written once,
+with a day in its name (so the nightly safe copy takes it). record.json is made from them for the
+app.
+
 Its results are worked out from the bot's own paper fills. The evening step (`evening`) makes a
 month's choice from the days before it, books each finished day once, and judges the account once
 (`judge`) at the `JUDGE_DAYS`th day counted, the owner told then. It changes no trade.
@@ -18,6 +22,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import statistics
 from datetime import date, datetime, timedelta
 from pathlib import Path
@@ -28,7 +33,8 @@ from spy0dte.models import ET
 SINCE = date(2027, 1, 4)  # the first day: the plan was written before it
 TOP = 10
 MEMORY = 120  # trading days replayed
-STARTED = 0.9  # of the month's list, for a day to count
+STARTED = 0.5  # of the month's list, for a day to count; the rest count as zero on both sides
+WAIT = 5  # trading days into a month that its choice waits for the last day before it
 JUDGE_DAYS = 500
 JUDGE_BY = date(2029, 12, 31)  # judged then on fewer, if there are LEAST
 LEAST = 250
@@ -39,8 +45,8 @@ VERSIONS = {
 }
 SIDE = 1 - 0.025 / len(VERSIONS)  # each range's one-sided confidence
 SETTLED = timedelta(minutes=5)  # after the close, before a day's fills are read
-FILE = Path(history.HISTORY_DIR) / "switching.json"
-VERDICT_FILE = Path(history.HISTORY_DIR) / "switching-verdict.json"
+FOLDER = Path("switching")
+FILE = FOLDER / "record.json"
 TITLE = "SPY bot: the switching account"
 
 
@@ -93,6 +99,11 @@ def choose(data_dir: Path, month: str, now: datetime) -> tuple[dict | None, str]
 
     first = first_day(month)
     past = [d for d in days_to_replay(data_dir, day_kinds.SINCE) if d < first]
+    last = holidays.previous_trading_day(first)
+    while history.early_close(last):  # half days aren't replayed
+        last = holidays.previous_trading_day(last)
+    if last not in past and now.date() < holidays.trading_days_from(first, WAIT)[-1]:
+        return None, f"{month} waits for {last}'s prices"
     kept = [(d, day_kinds.kept(data_dir, d)) for d in past[-MEMORY - 30 :]]
     if missing := [str(d) for d, k in kept if k is None]:
         return None, f"{month} waits for the replay of {', '.join(missing[-3:])}"
@@ -104,6 +115,7 @@ def choose(data_dir: Path, month: str, now: datetime) -> tuple[dict | None, str]
     if len(rows) < 2 * TOP:
         return None, f"{month} has only {len(rows)} strategies to choose from"
     return {
+        "month": month,
         "made": now.isoformat(timespec="seconds"),
         "from": days[0]["day"],
         "through": days[-1]["day"],
@@ -168,6 +180,12 @@ def _side(values: list[float]) -> tuple[float, float]:
     return margin, statistics.fmean(values)
 
 
+def size(days: list[dict], mine: str, average: str) -> float:
+    """How many times as much the account's days swing as the average strategies'."""
+    swing = statistics.stdev(d[average] for d in days)
+    return statistics.stdev(d[mine] for d in days) / swing if swing else 1.0
+
+
 def reading(days: list[dict], of) -> dict:
     """The average day of `of`, its range (the wider of the one by day and the one by month), and
     each half's average."""
@@ -195,26 +213,39 @@ def reading(days: list[dict], of) -> dict:
     }
 
 
+def judged_days(days: list[dict]) -> list[dict]:
+    return [d for d in days if d["day"] <= str(JUDGE_BY)][:JUDGE_DAYS]
+
+
+def due(days: list[dict], left_out: list[dict]) -> bool:
+    """At the `JUDGE_DAYS`th day, or once every day through `JUDGE_BY` is in."""
+    done = max((d["day"] for d in days + left_out), default="")
+    return len(judged_days(days)) >= JUDGE_DAYS or done >= str(JUDGE_BY)
+
+
 def judge(days: list[dict], today: date) -> dict:
-    """The one judgment, of each version, on the first `JUDGE_DAYS` days counted."""
-    days = days[:JUDGE_DAYS]
-    versions = {}
+    """The one judgment, of each version."""
+    days = judged_days(days)
+    out = {"judged": str(today), "days": len(days), "versions": {}}
+    if len(days) < LEAST:
+        return out
     for name, (mine, average) in VERSIONS.items():
+        times = size(days, mine, average)
         account = reading(days, lambda d, a=mine: d[a])
         gap = reading(days, lambda d, a=mine, b=average: d[a] - d[b])
+        # Against average strategies sized up to swing as much: is it more than a bigger bet?
+        sized = reading(days, lambda d, a=mine, b=average, k=times: d[a] - k * d[b])
+        better = gap["passes"] and sized["passes"]
         verdict = (
-            "it works" if account["passes"] and gap["passes"]
-            else "switching helps, but it doesn't pay" if gap["passes"]
+            "it works" if better and account["passes"]
+            else "switching helps, but it doesn't pay" if better
+            else "it could be just a bigger bet" if gap["passes"]
             else "no better than not switching" if gap["per_day"] <= 0
             else "unclear"
         )  # fmt: skip
-        versions[name] = {"account": account, "gap": gap, "verdict": verdict}
-    return {"judged": str(today), "days": len(days), "through": days[-1]["day"],
-            "versions": versions}  # fmt: skip
-
-
-def due(days: list[dict], today: date) -> bool:
-    return len(days) >= JUDGE_DAYS or (today >= JUDGE_BY and len(days) >= LEAST)
+        out["versions"][name] = {"account": account, "gap": gap, "sized": sized,
+                                 "size": round(times, 2), "verdict": verdict}  # fmt: skip
+    return out | {"through": days[-1]["day"]}
 
 
 def _dollars(x: float) -> str:
@@ -223,11 +254,13 @@ def _dollars(x: float) -> str:
 
 def verdict_words(v: dict) -> str:
     """Each version's verdict in a sentence, with its averages."""
+    if not v["versions"]:
+        return f"Only {v['days']} days counted by {JUDGE_BY:%B %Y}: too few to judge."
     said = [f"Over {v['days']} days of switching each month to the {TOP} best lately."]
     for name, x in v["versions"].items():
         made, ahead = _dollars(x["account"]["per_day"]), _dollars(x["gap"]["per_day"])
         said.append(f"{name.capitalize()}: {x['verdict']} ({made} a day, {ahead} against {TOP} "
-                    "average strategies).")  # fmt: skip
+                    f"average strategies, on days {x['size']:.1f} times as big).")  # fmt: skip
     if any(x["verdict"] == "it works" for x in v["versions"].values()):
         said.append("The bar for real money is unchanged.")
     elif all(x["verdict"] == "unclear" for x in v["versions"].values()):
@@ -239,9 +272,40 @@ def verdict_words(v: dict) -> str:
 
 
 def load(data_dir: Path) -> dict | None:
-    """The record as last kept (None before it). A damaged one raises: it's never begun again."""
+    """The record as last put together for the app (None before it)."""
     path = data_dir / FILE
     return json.loads(path.read_text()) if path.exists() else None
+
+
+def _write(path: Path, content: dict) -> None:
+    """Whole or not at all, even if the Mac stops in the middle."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    part = path.with_suffix(".part")
+    part.write_text(json.dumps(content, indent=1))
+    os.replace(part, path)
+
+
+def _month_path(data_dir: Path, month: str) -> Path:
+    return data_dir / FOLDER / f"month-{first_day(month)}.json"
+
+
+def _day_path(data_dir: Path, day: str) -> Path:
+    return data_dir / FOLDER / f"{day}.json"
+
+
+def kept(data_dir: Path) -> tuple[dict[str, dict], list[dict], dict | None]:
+    """What was written: each month's choice, every day done, and the verdict. A damaged file
+    raises, and so does a month whose days are here without its choice: nothing is chosen again
+    once its days are in."""
+    folder = data_dir / FOLDER
+    months = [json.loads(p.read_text()) for p in sorted(folder.glob("month-*.json"))]
+    choices = {c["month"]: c for c in months}
+    days = [json.loads(p.read_text()) for p in sorted(folder.glob("2*.json"))]
+    if gone := sorted({d["month"] for d in days} - set(choices)):
+        raise ValueError(f"the switching account's choice for {gone[0]} is missing: bring it back "
+                         "with  uv run spy0dte-safe-copy restore")  # fmt: skip
+    verdicts = [json.loads(p.read_text()) for p in sorted(folder.glob("verdict-*.json"))]
+    return choices, days, verdicts[0] if verdicts else None
 
 
 def totals(days: list[dict], choices: dict[str, dict]) -> dict:
@@ -266,50 +330,43 @@ def _quiet(days: list[dict]) -> int:
     return sum(d["quiet_from"] is not None for d in days)
 
 
-def record(data_dir: Path, now: datetime | None = None) -> tuple[dict, list[str]]:
-    """The record brought up to `now`: each month chosen once its last day before is over, each
-    day booked once; and what kept one from being done."""
-    now = (now or datetime.now(ET)).astimezone(ET)
-    found = load(data_dir) or {"choices": {}, "days": [], "left_out": []}
-    done = {d["day"] for d in found["days"] + found["left_out"]}
+def bring_up(data_dir: Path, now: datetime) -> list[str]:
+    """Chooses each month once its last day before is over and books each finished day, once and
+    in order; returns what kept one from being done."""
+    choices, days, _ = kept(data_dir)
+    done = {d["day"] for d in days}
     troubles: list[str] = []
     day = SINCE
     while _over(holidays.previous_trading_day(day), now):
         month = _month(day)
-        if month not in found["choices"]:
+        if month not in choices:
             choice, trouble = choose(data_dir, month, now)
             if choice is None:
                 troubles.append(f"The switching account: {trouble}.")
                 break  # the days after wait too, in order
-            found["choices"][month] = choice
+            choices[month] = choice
+            _write(_month_path(data_dir, month), choice)
         if not _over(day, now):
             break
         if str(day) not in done:
-            entry = booked(data_dir, day, found["choices"][month])
-            found["left_out" if "left_out" in entry else "days"].append(entry)
+            entry = booked(data_dir, day, choices[month])
+            _write(_day_path(data_dir, str(day)), entry)
             if "left_out" in entry:
                 troubles.append(f"The switching account leaves out {day}: {entry['left_out']}.")
         day = holidays.next_trading_day(day)
-    return found | {
-        "since": str(SINCE),
-        "top": TOP,
-        "memory": MEMORY,
-        "judge": {"days": JUDGE_DAYS, "by": str(JUDGE_BY)},
-        "totals": totals(found["days"], found["choices"]),
-        "made": now.isoformat(timespec="seconds"),
-    }, troubles
+    return troubles
 
 
 def desk_line(found: dict) -> str:
     """The record in a sentence or two."""
-    if found.get("verdict"):
+    if found["verdict"]:
         return found["verdict"]["words"]
     t = found["totals"]
-    if not found["choices"]:
+    if not t["months"]:
         return f"The switching account starts {SINCE:%B} {SINCE.day}, {SINCE.year}."
-    month = max(found["choices"])
-    ten = ", ".join(found["choices"][month]["names"][:3])
-    said = f"The switching account: {ten} and {TOP - 3} more for {first_day(month):%B}"
+    last = t["months"][-1]
+    said = (f"The switching account: {', '.join(list(last['by'])[:3])} and {TOP - 3} more for "
+            f"{first_day(last['month']):%B}")  # fmt: skip
     if not t["days"]:
         return f"{said}; no day booked yet."
     return (f"{said}; {_dollars(t['switching'])} over {t['days']} day{'s' * (t['days'] != 1)}, "
@@ -317,39 +374,43 @@ def desk_line(found: dict) -> str:
 
 
 def evening(data_dir: Path, tell=None, now: datetime | None = None) -> tuple[str, list[str]]:
-    """The evening step: the record brought up to date and kept, and the one judgment the first
-    evening it's due (the owner told then). Returns the record in a sentence, and troubles."""
+    """The evening step: the months chosen and the days booked, the one judgment the first evening
+    it's due (the owner told then), and the record put together for the app. Returns the record in
+    a sentence, and troubles."""
     now = (now or datetime.now(ET)).astimezone(ET)
-    found, troubles = record(data_dir, now)
-    kept = data_dir / VERDICT_FILE
-    verdict = json.loads(kept.read_text()) if kept.exists() else None
-    path = data_dir / FILE
-    path.parent.mkdir(parents=True, exist_ok=True)
-    if verdict is None and due(found["days"], now.date()):
-        verdict = judge(found["days"], now.date())
+    troubles = bring_up(data_dir, now)
+    choices, every, verdict = kept(data_dir)
+    days = [d for d in every if "left_out" not in d]
+    left_out = [d for d in every if "left_out" in d]
+    if verdict is None and due(days, left_out):
+        verdict = judge(days, now.date())
         verdict["words"] = verdict_words(verdict)
-        kept.write_text(json.dumps(verdict, indent=1))  # kept before telling: never twice
+        # Kept before telling: never twice
+        _write(data_dir / FOLDER / f"verdict-{now.date()}.json", verdict)
         if tell is None:
             from spy0dte.notify import notify as tell
         tell(TITLE, verdict["words"])
-    found["verdict"] = verdict
-    path.write_text(json.dumps(found, indent=1))
+    found = {
+        "since": str(SINCE),
+        "top": TOP,
+        "memory": MEMORY,
+        "judge": {"days": JUDGE_DAYS, "by": str(JUDGE_BY)},
+        "totals": totals(days, choices),
+        "left_out": len(left_out),
+        "verdict": verdict,
+        "made": now.isoformat(timespec="seconds"),
+    }
+    _write(data_dir / FILE, found)
     return desk_line(found), troubles
-
-
-def card(data_dir: Path) -> dict | None:
-    """What the app's card shows: the record without its days."""
-    found = load(data_dir)
-    return found and {
-        k: found.get(k) for k in ("since", "top", "memory", "judge", "totals", "verdict", "made")
-    } | {"left_out": len(found["left_out"])}
 
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--data", type=Path, default=Path("data"))
     args = parser.parse_args()
-    found = load(args.data) or record(args.data)[0] | {"verdict": None}
+    if (found := load(args.data)) is None:
+        print("The evening run hasn't kept it yet.")
+        return
     for m in found["totals"]["months"]:
         print(f"{m['month']}  {m['days']} days: {_dollars(m['switching'])}, against "
               f"{_dollars(m['average'])}. {', '.join(m['by'])}")  # fmt: skip

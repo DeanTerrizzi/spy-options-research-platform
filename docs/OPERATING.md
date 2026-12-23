@@ -1547,9 +1547,9 @@ at its 60th month (November 2031).
 strategies that change with the market. Before each month it switches to the ten strategies that made
 the most over the last 120 trading days replayed at real option prices, one contract a trade, counted
 from the bot's own paper fills. One version opens nothing after the 9:45 flag on days it calls quiet;
-the other trades every day. Each is set against ten average strategies trading the same hours, and
-judged once, at the 500th day (about the end of 2028), each at one-sided 0.0125. The plan says going in
-that "unclear" is the likeliest answer: on 2024 to 2026 following recent winners didn't beat luck. The
+the other trades every day. Each is set against ten average strategies trading the same hours, as they
+are and sized up to swing as much, and judged once, at the 500th day (about the end of 2028), each at
+one-sided 0.0125. The plan says going in that "unclear" is the likeliest answer: on 2024 to 2026 following recent winners didn't beat luck. The
 Strategies page shows it. Nothing trades on it.
 
 ### Do option sellers get paid?

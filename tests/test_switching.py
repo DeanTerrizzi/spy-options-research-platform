@@ -85,13 +85,18 @@ def test_a_month_waits_for_a_day_not_replayed_yet(tmp_path, years):
     whole, years[last] = years[last], None
     assert sw.choose(tmp_path, "2027-01", _at(last)) == (
         None, "2027-01 waits for the replay of 2026-12-31")  # fmt: skip
-    found, troubles = sw.record(tmp_path, _at(sw.SINCE))
-    assert found["choices"] == {} and found["days"] == [] and len(troubles) == 1  # its days too
+    assert len(sw.bring_up(tmp_path, _at(sw.SINCE))) == 1  # its days wait too
+    assert sw.kept(tmp_path) == ({}, [], None)
     years[last] = whole
-    found, troubles = sw.record(tmp_path, _at(last))
-    assert list(found["choices"]) == ["2027-01"] and not troubles
+    assert sw.bring_up(tmp_path, _at(last)) == []
+    assert list(sw.kept(tmp_path)[0]) == ["2027-01"]
     years[last] = {"day": str(last), "none": True}  # one that can't be replayed is passed over
     assert sw.choose(tmp_path, "2027-01", _at(last))[0]["through"] == "2026-12-30"
+    del years[last]  # its prices never came: waited for, but not for good
+    assert "waits for 2026-12-31's prices" in sw.choose(tmp_path, "2027-01", _at(last))[1]
+    assert "waits for" in sw.choose(tmp_path, "2027-01", _at(date(2027, 1, 7)))[1]
+    late, _ = sw.choose(tmp_path, "2027-01", _at(date(2027, 1, 8)))
+    assert late["through"] == "2026-12-30"
 
 
 def test_a_day_is_counted_from_the_paper_fills(tmp_path):
@@ -117,10 +122,13 @@ def test_a_day_is_counted_from_the_paper_fills(tmp_path):
 def test_a_day_most_strategies_didnt_start_is_left_out_for_both(tmp_path):
     choice = {"names": NAMES[:10], "list": NAMES}
     assert "started 0 of the 30" in sw.booked(tmp_path, sw.SINCE, choice)["left_out"]
-    picker.save_trading(tmp_path, sw.SINCE, NAMES[:26])
+    picker.save_trading(tmp_path, sw.SINCE, NAMES[:14])
     assert "left_out" in sw.booked(tmp_path, sw.SINCE, choice)
-    picker.save_trading(tmp_path, sw.SINCE, NAMES[3:])  # nine in ten: the missing count as zero
-    assert sw.booked(tmp_path, sw.SINCE, choice)["switching"] == 0.0
+    # The report card can drop many after they lose: they count as zero, and the day still counts
+    picker.save_trading(tmp_path, sw.SINCE, NAMES[8:])
+    _trade(tmp_path, "s09", sw.SINCE, 10, 0, 30.0)
+    day = sw.booked(tmp_path, sw.SINCE, choice)
+    assert day["switching"] == 30.0 and day["average"] == 10.0  # over all 30, started or not
 
 
 def test_the_record_books_a_day_once_and_never_changes_a_choice(tmp_path, years):
@@ -133,19 +141,32 @@ def test_the_record_books_a_day_once_and_never_changes_a_choice(tmp_path, years)
         picker.save_trading(tmp_path, day, NAMES)
     _trade(tmp_path, "s29", first, 10, 0, 50.0)
     sw.evening(tmp_path, now=_at(first, 12))  # the session isn't over
-    assert sw.load(tmp_path)["days"] == []
+    assert sw.kept(tmp_path)[1] == []
     said, _ = sw.evening(tmp_path, now=_at(first))
     assert "+$50 over 1 day, against +$17 for 10 average strategies" in said
-    before = sw.load(tmp_path)
+    choices, days, _ = sw.kept(tmp_path)
     _trade(tmp_path, "s29", first, 11, 0, 50.0)  # what comes later changes nothing booked
     for k in range(30):
         next(iter(years.values()))["trades"][k][3] = -1e6 * k
     sw.evening(tmp_path, now=_at(date(2027, 1, 6)))  # an evening missed is caught up
-    after = sw.load(tmp_path)
-    assert after["choices"] == before["choices"] and after["days"][0] == before["days"][0]
-    assert [d["day"] for d in after["days"]] == ["2027-01-04", "2027-01-05"]
-    assert [d["day"] for d in after["left_out"]] == ["2027-01-06"]  # never started that day
-    assert after["totals"]["months"][0]["days"] == 2
+    after = sw.kept(tmp_path)
+    assert after[0] == choices and after[1][0] == days[0]
+    assert [(d["day"], "left_out" in d) for d in after[1]] == [
+        ("2027-01-04", False), ("2027-01-05", False), ("2027-01-06", True)]  # fmt: skip
+    found = sw.load(tmp_path)
+    assert found["totals"]["months"][0]["days"] == 2 and found["left_out"] == 1
+
+
+def test_a_choice_gone_missing_is_never_made_again(tmp_path, years):
+    from spy0dte import safe_copy
+
+    picker.save_trading(tmp_path, sw.SINCE, NAMES)
+    sw.evening(tmp_path, now=_at(sw.SINCE))
+    copied = safe_copy.day_files(tmp_path)["2027-01-04"]  # both are taken off this disk
+    assert {p.name for p in copied} >= {"month-2027-01-04.json", "2027-01-04.json"}
+    (tmp_path / sw.FOLDER / "month-2027-01-04.json").unlink()
+    with pytest.raises(ValueError, match="2027-01 is missing"):
+        sw.evening(tmp_path, now=_at(date(2027, 1, 5)))
 
 
 def _days(n: int, mine, average) -> list[dict]:
@@ -161,13 +182,20 @@ def _days(n: int, mine, average) -> list[dict]:
 
 def test_the_one_judgment_takes_each_version_by_itself():
     wave = [30.0, -20.0]
-    v = sw.judge(_days(520, lambda i: 40 + wave[i % 2], lambda i: 5.0), date(2028, 12, 27))
+    v = sw.judge(_days(520, lambda i: 40 + wave[i % 2], lambda i: 5 + 30 * (-1) ** i),
+                 date(2028, 12, 27))  # fmt: skip
     assert v["days"] == 500  # on the first 500 only
     sat, every = v["versions"]["quiet days sat out"], v["versions"]["every day"]
     assert sat["verdict"] == "it works" and sat["account"]["per_day"] == 45.0
-    assert sat["gap"]["low"] > 0 and every["verdict"] == "no better than not switching"
+    assert (
+        sat["gap"]["low"] > 0
+        and sat["size"] == 0.83
+        and every["verdict"] == "no better than not switching"
+    )
     words = sw.verdict_words(v)
-    assert "Quiet days sat out: it works (+$45 a day, +$40 against 10 average" in words
+    assert (
+        "Quiet days sat out: it works" in words and "(+$45 a day, +$40 against 10 average" in words
+    )
     assert "Every day: no better than not switching (−$45 a day" in words
 
     def verdict(mine, average):
@@ -176,7 +204,11 @@ def test_the_one_judgment_takes_each_version_by_itself():
         ]["verdict"]
 
     ahead = "switching helps, but it doesn't pay"
-    assert verdict(lambda i: -10 + wave[i % 2], lambda i: -50.0) == ahead
+    assert verdict(lambda i: -10 + wave[i % 2], lambda i: -50 + wave[i % 2]) == ahead
+    # The same days at twice the size: ahead in a good stretch, and nothing more
+    good = [60.0, -20.0]
+    assert verdict(lambda i: 2 * good[i % 2], lambda i: good[i % 2]) == (
+        "it could be just a bigger bet")  # fmt: skip
     assert verdict(lambda i: 1 + 900 * (-1) ** i, lambda i: 0.0) == "unclear"
     # Made in one half only: not enough, however far beyond luck in all
     assert verdict(lambda i: (90 if i < 250 else -1) + wave[i % 2] / 10, lambda i: 0.0) == "unclear"
@@ -189,33 +221,44 @@ def test_days_that_hang_together_by_month_widen_the_range():
     assert tight["high"] > 3 * loose["high"]  # the same swings, but a month at a time
 
 
-def test_its_judged_once_and_the_owner_told_once(tmp_path, years):
-    told, now = [], _at(date(2028, 12, 29))
-    sw.evening(tmp_path, now=_at(date(2026, 12, 31)))
-    kept = sw.load(tmp_path)
-    kept["days"] = _days(499, lambda i: 1.0 + i % 2, lambda i: 0.0)
-    assert not sw.due(kept["days"], now.date()) and sw.due(kept["days"], sw.JUDGE_BY)
-    assert not sw.due(kept["days"][:249], sw.JUDGE_BY)  # too few even then
-    kept["days"] = _days(500, lambda i: 1.0 + i % 2, lambda i: 0.0)
-    for d in kept["days"]:
-        d["month"] = "2027-01"
-        d["by"] = dict.fromkeys(kept["choices"]["2027-01"]["names"], 0.0)
-    for i, d in enumerate(kept["days"][250:]):
-        d["month"] = ["2027-02", "2027-03"][i % 2]
-    (tmp_path / sw.FILE).write_text(json.dumps(kept))
-    early = _at(date(2026, 12, 31), 18)  # nothing new to book: only the judgment is due
-    said, _ = sw.evening(tmp_path, lambda *a: told.append(a), early)
+def test_when_its_judged():
+    days = _days(520, lambda i: 1.0, lambda i: 0.0)
+    assert not sw.due(days[:499], []) and sw.due(days[:500], [])
+    last = {"day": str(sw.JUDGE_BY), "left_out": "the Mac slept"}
+    assert sw.due(days[:300], [last])  # every day through JUDGE_BY is in
+    after = [d | {"day": "2030-01-02"} for d in days[300:]]
+    assert len(sw.judged_days(days[:300] + after)) == 300  # none after it counts
+    few = sw.judge(days[:249], sw.JUDGE_BY)
+    assert few["versions"] == {}
+    assert sw.verdict_words(few) == "Only 249 days counted by December 2029: too few to judge."
+
+
+def test_its_judged_once_and_the_owner_told_once(tmp_path, years, monkeypatch):
+    told, now = [], _at(date(2027, 1, 29))
+    monkeypatch.setattr(sw, "JUDGE_DAYS", 30)
+    monkeypatch.setattr(sw, "LEAST", 10)
+    days = holidays.trading_days_from(sw.SINCE, 31)
+    for i, day in enumerate(days):
+        picker.save_trading(tmp_path, day, NAMES)
+        _trade(tmp_path, "s29", day, 10, 0, 50.0 + i)
+    monkeypatch.setattr(sw, "choose", lambda data_dir, month, now: (
+        {"month": month, "names": NAMES[:-11:-1], "list": NAMES}, ""))  # fmt: skip
+    sw.evening(tmp_path, lambda *a: told.append(a), now)
+    assert not told
+    said, _ = sw.evening(tmp_path, lambda *a: told.append(a), _at(days[-1]))
     assert [title for title, _ in told] == [sw.TITLE] and told[0][1] == said
-    again, _ = sw.evening(tmp_path, lambda *a: told.append(a), early)
-    assert again == said and len(told) == 1
+    again, _ = sw.evening(tmp_path, lambda *a: told.append(a), _at(date(2027, 3, 1)))
+    assert again == said and len(told) == 1 and sw.kept(tmp_path)[2]["days"] == 30
 
 
 def test_a_damaged_record_is_never_begun_again(tmp_path):
-    (tmp_path / sw.FILE).parent.mkdir(parents=True)
-    (tmp_path / sw.FILE).write_text("{half")
+    broken = tmp_path / sw.FOLDER / "month-2027-01-04.json"
+    broken.parent.mkdir(parents=True)
+    for path in (broken, tmp_path / sw.FILE):
+        path.write_text("{half")
     with pytest.raises(ValueError):
         sw.evening(tmp_path, now=_at(sw.SINCE))
-    assert (tmp_path / sw.FILE).read_text() == "{half"
+    assert broken.read_text() == "{half"
     page = TestClient(create_app(tmp_path)).get("/api/strategies")
     assert page.status_code == 200 and page.json()["switching"] is None  # the page still opens
 
@@ -227,4 +270,3 @@ def test_the_app_shows_the_record(tmp_path, years):
     found = client.get("/api/strategies").json()["switching"]
     assert found["since"] == "2027-01-04" and found["judge"]["days"] == 500
     assert list(found["totals"]["months"][0]["by"])[0] == "s29" and found["left_out"] == 0
-    assert "choices" not in found  # the days themselves stay out of the page

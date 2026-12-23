@@ -1228,15 +1228,19 @@ the stamp isn't read, and once_a_day's replay stands until the day is replayed a
 time. No one strategy is ever going to last forever"; docs/SWITCHING.md, its plan written first) keeps a paper
 account that switches each month:
 - **The choice:** before a month's first day, the ten strategies that made the most over the last 120 replayed
-  days (day_kinds.py), from those the paper trader trades. It uses only days before the month and never changes.
+  days (day_kinds.py), from those the paper trader started (without the report card's losers). It uses only days
+  before the month and never changes.
 - **A day** is counted once from the paper fills, set against ten average strategies of the month's list. Two
-  versions (`VERSIONS`): quiet days (big_days' flag) sat out from when the flag was made, and every day. The second
-  was added, and the bar made stricter, on 12/23, before the first day.
+  versions (`VERSIONS`): quiet days (big_days' flag) sat out from when the flag was made, and every day.
+- **Kept** in data/switching/, a dated file for each choice and day, written once (`kept` raises if a month's
+  choice is gone but its days are here: restore it, never choose again); record.json is made from them.
 - **Judged once** (`judge`), at the 500th day from 2027-01-04, each version at one-sided 0.0125, by day and by
-  month, the wider range used. The owner is told ("SPY bot: the switching account"); the verdict is kept
-  (data/history/switching-verdict.json) and never redone. Don't change the rule or the judgment meanwhile.
-- **Known going in:** on 2024 to 2026 eight ways of following recent winners didn't beat luck, and which day of
-  the month it switches moved the result by $13,000. Judge it on days to come only.
+  month, the wider range used. It must beat average strategies sized up to swing as much, too: the ten best lately
+  swing 1.8 times as much, so they win a good stretch by size alone. The owner is told ("SPY bot: the switching
+  account"); the verdict is never redone. Don't change the rule or the judgment meanwhile (both were tightened on
+  12/23, before the first day, after the research auditor's review).
+- **Known going in:** on 2024 to 2026 eight ways of following recent winners didn't beat luck, and which day it
+  switches moved the result by $13,000. Judge it on days to come only.
 
 The evening step "keep the switching account's paper record"; a card on the Strategies page (`/api/strategies`).
 It changes no trade.

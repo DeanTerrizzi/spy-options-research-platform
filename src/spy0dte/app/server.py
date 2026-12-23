@@ -1216,7 +1216,7 @@ def switching_account(data_dir: Path) -> dict | None:
     from spy0dte import switching
 
     try:
-        return switching.card(data_dir)
+        return switching.load(data_dir)
     except (OSError, ValueError, KeyError):  # a damaged file mustn't take the page down
         return None
 
