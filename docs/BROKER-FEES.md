@@ -1,0 +1,76 @@
+# What the broker charges
+
+The owner, 2026-12-22: "let's do some extensive research on this bot and see how we can improve it
+and possibly find an edge."
+
+This one isn't a test of a rule. It's arithmetic on trades already replayed (docs/ONCE-A-DAY.md's days) and
+brokers' own price lists, read on 2026-12-23. Nothing about the bot changes with it.
+
+**In short:** the broker's fee is the whole of what the average trade loses. At a broker that charges no
+commission, the same trades would have about broken even over four years instead of losing $150,000. That
+isn't an edge: breaking even isn't a profit. But it's the largest improvement anyone here has found, and the only one
+that doesn't depend on luck.
+
+## The numbers
+
+From January 2023 to November 13, 2026 the strategies that buy options made 153,368 trades in the replay, one
+contract each, buying at the ask and selling at the bid. After tastytrade's fees they lost $150,119: **$0.98 a
+trade. The fees were $1.24 a trade.**
+
+| Broker | Commission on SPY options | A round trip, all fees | The same trades, 4 years | Average trade |
+| --- | --- | --- | --- | --- |
+| Interactive Brokers | $0.65 a contract, $1 an order at least, each way | $2.09 | −$280,000 | −$1.83 |
+| tastytrade (what the bot counts) | $1.00 to open, free to close | $1.24 | −$150,000 | −$0.98 |
+| Tradier Pro | none, for $10 a month | $0.20 | +$10,000 | +$0.07 |
+| Alpaca | none | $0.08 | +$28,000 | +$0.18 |
+| Public, orders by API | none, and 6 cents a contract back | about −$0.03 | +$45,000 | +$0.30 |
+
+A round trip is one contract bought and sold. What's left where there's no commission is what the exchanges, the
+clearing house and the regulators charge everyone.
+
+**How sure is it that this isn't an edge?** At Alpaca's fees the strategies together make $29 on an average
+day, and an ordinary day swings by $6,700. That's nothing you could tell from luck (t 0.1). 59 of the
+106 option buyers would have been ahead over the four years instead of 39, and still none beyond luck.
+
+## The catches
+
+- **The fill can be worse where the commission is free.** Two professors sent the same option orders to six
+  brokers with their own money, about 7,000 trades in 2024. The share of the gap between bid and ask they got back
+  went from 51.5% (Vanguard) and 40.5% (Fidelity) to 7.2% (Robinhood). The more a broker was paid for its customers'
+  orders, the worse the price. None of the brokers above was among the six. On a gap of $1.30, the bot's average
+  round trip, the best and the worst would be $1.15 apart: **about as much as the commission saves.**
+- **SPY may leave less room for that.** The options the bot buys are usually quoted a cent apart, with no price in
+  between. And the bot's own count already assumes the worst fill, the ask and the bid. That's
+  reasoning, not something measured.
+- **Trading a lot costs extra.** A customer who sends 390 or more option orders a day, averaged over a month, is
+  counted as a professional, and Alpaca then charges $0.40 a contract. All the strategies together make about 160
+  round trips a day, 320 orders, plus the ones that never fill. A handful of strategies wouldn't come close.
+- **Same-day options near the close.** Alpaca takes no new SPY same-day trades after 3:30 PM and may start selling
+  what's still open at 3:45, the very minute the bot sells.
+- **Prices.** The bot's live option prices come free with the tastytrade account. Alpaca's cost extra (about $99 a
+  month when last listed). Using tastytrade's prices to trade somewhere else is a question for tastytrade.
+
+## What to do with it
+
+- **Nothing now.** Paper trades go on paying tastytrade's fees. That's the harder test, and the results stay
+  comparable. The bar for real money (docs/ROADMAP.md, the app's Ready for real money page) doesn't move.
+- **When a strategy does meet the bar**, the order code should be written for a broker with no commission first.
+  Before choosing, send the same one-contract order to two brokers a few dozen times and compare the prices. That
+  costs little and answers the first catch for SPY.
+- **Interactive Brokers**, the second broker the owner had in mind, is the dearest here for one contract at a time,
+  because of its $1 minimum an order.
+
+## Where the numbers are from
+
+- Alpaca's [fee schedule](https://alpaca.markets/disclosures), revised December 11, 2026: no commission; $0.015 and
+  $0.025 a contract passed through each way; the 390-order rule. Its
+  [same-day option times](https://docs.alpaca.markets/us/docs/options-expiration-0-dte-faq).
+- Public's [fee schedule](https://public.com/disclosures/customer-fee-schedule/) and
+  [API page](https://public.com/api): the rebate is $0.06 a contract through the API, for those who enroll.
+- [Tradier's prices](https://tradier.com/individuals/pricing): $0.0775 a contract for clearing and $0.02 for
+  the regulator, each way.
+- tastytrade's [commissions and fees](https://tastytrade.com/commissions-and-fees), and Interactive Brokers' as the
+  bot has them (`fees.py`, September 2026).
+- Huang and Schwarz's letters on their paper "Some Anonymous Trades Are More Equal than Others": to the
+  [SEC](https://www.sec.gov/comments/4-887/4887-753447-2321514.pdf) (April 2026, the table of brokers) and to
+  [FINRA](https://www.finra.org/sites/default/files/NoticeComment/FINRA_Notice_26-15_signed.pdf) (September 2026).
