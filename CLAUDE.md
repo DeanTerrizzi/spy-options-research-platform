@@ -1318,10 +1318,11 @@ published rules built on trades somebody has to make, exactly as published, on t
 papers' data. Judged once (three things, `check`, refused once run):
 - **Rebalancing** (funds putting 60/40 back; Harvey, Mazzoleni and Melone), SPY against IEF: failed
   (944 days, −$0.15 a day on $25,000). The code reproduced the paper's own years first.
-- **Its last-half-hour push in SPY:** failed (t 0.5): there until 2023, gone since.
+- **Its last-half-hour push in SPY:** failed (t 0.5): there on 2016 to March 2023, not seen since.
 - **Treasuries at the month's end** (IEF bought at 3:56 PM three trading days before a month's last,
-  sold on the last): passed, +0.146% a month over T-bills after costs (95 months, t 2.2), shrinking
-  (0.30% in 2019-2020, 0.06% since 2025). Worth $5 to $15 a month on $10,000.
+  sold on the last): passed, +0.146% a month over T-bills after costs (95 months, t 2.2), shrinking:
+  about half of it came in 2019-2020, and since 2021 it's within luck (0.096%, t 1.2). Worth $5 to $15
+  a month on $10,000, where a single month swings by about $66.
 
 It only measures. Nothing here gives the bot a direction for SPY.
 
@@ -1341,8 +1342,8 @@ the news of the time was tagged with, because Alpaca's leaves out most companies
 failed: take it for any new stock study.
 - **Night and day** (`night_and_day.py`, docs/NIGHT-AND-DAY.md): Lou, Polk and Skouras's overnight and
   daytime patterns, four rules. All four point the paper's way before costs (+1.2 to +3.5 hundredths
-  of a percent a session, none beyond luck) and lose after them (costs 4.7 to 5.9). Too small to pay a
-  small account, not shown to be gone.
+  of a percent a session, none beyond luck) and lose after them (costs 4.7 to 5.9). Not seen to pay a
+  small account, and not shown to be gone.
 - **Auction fade** (`auction_fade.py`, docs/AUCTION-FADE.md): limit orders waiting on the other side
   of the opening and closing auctions, hedged with SPY: eight versions, then a second round of three
   by the last trade before 4:00, the best case. None was a finalist. The closing auction lands 0.03%
@@ -1363,13 +1364,17 @@ Before testing another published stock pattern, look it up there. It only measur
 
 ## What the broker charges
 
-docs/BROKER-FEES.md (2026-12-23) is arithmetic, not a test. The option buyers' 153,368 replayed trades
-lost $0.98 each, and tastytrade's fees are $1.24 a round trip. With no commission (Alpaca, about
-$0.08) the same trades about break even (+$0.18, t 0.1), and at Interactive Brokers' $2.09 they lose
-$1.83. It's no edge, but it's the largest sure improvement found. Paper trades keep paying
-tastytrade's fees, and the bar for real money doesn't move. The owner chose to stay with tastytrade
-for now (2026-10-25): don't raise it again before it's time to write order code, and then put the
-choice to them first, with small real fills at two brokers set side by side.
+docs/BROKER-FEES.md (2026-12-23) is arithmetic, not a test. tastytrade's fees are $1.24 a round trip.
+Give both sets of exits when quoting what they do to the option buyers' replayed trades, because the
+exits traded now were chosen partly from the same days:
+- **At their own exits** (233,804 trades): −$2.60 each at tastytrade, −$1.44 with no commission (Alpaca,
+  about $0.08), −$3.45 at Interactive Brokers ($2.09). They lose $1.36 before any fee.
+- **At the exits traded now** (153,368 trades): −$0.98, +$0.18 (t 0.1) and −$1.83.
+
+It's no edge, but it's the largest saving found, if another broker fills as well. Paper trades keep
+paying tastytrade's fees, and the bar for real money doesn't move. The owner chose to stay with
+tastytrade for now (2026-10-25): don't raise it again before it's time to write order code, and then
+put the choice to them first, with small real fills at two brokers set side by side.
 
 ## The roadmap
 

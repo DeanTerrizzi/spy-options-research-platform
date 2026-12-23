@@ -129,10 +129,14 @@ changed rule is a new idea, judged on days to come.
 
 # Results (2026-12-22, 11:40 PM)
 
-**In short:** one of the three passed. Holding Treasuries for a month's last three trading days still
-earns a little more than cash, as published, but less each year. The rebalancing rule, the one with
-the bigger promise, has stopped paying since its paper's data ended, and its last-half-hour footprint in
-SPY went with it. **Nothing here gives the bot a direction for SPY.**
+*(Reworded on 2026-12-23 after the auditor's second look: some sentences said more than the figures do. No
+figure or verdict changed.)*
+
+**In short:** one of the three passed. Holding Treasuries for a month's last three trading days earned a
+little more than cash over 2019 to 2026, about half of it in 2019 and 2020. The rebalancing rule, the one
+with the bigger promise, made nothing after costs on the days since its paper's data ended (March 2023), and
+its last-half-hour footprint in SPY isn't there on those days either. **Nothing here gives the bot a
+direction for SPY.**
 
 | | Judged on | A day, or month, after costs | t | Both halves up | Verdict |
 | --- | --- | --- | --- | --- | --- |
@@ -147,9 +151,10 @@ On the paper's own days (1997-09-10 to 2023-03-17) the rule made 8.4% a year wit
 paper's: −0.37 and −0.26). Read the other way, its appendix gives signals further from the paper's own
 table (a day-to-day correlation of 0.73 against 0.61), so that reading was dropped, on the signals alone.
 
-## Rebalancing: it worked, and then it stopped
+## Rebalancing: nothing after costs since March 2023
 
-- **By year, after costs, on $25,000:** 2023 +$663, 2024 +$221, 2025 −$303, 2026 −$723.
+- **By year, after costs, on $25,000:** 2023 +$663, 2024 +$221, 2025 −$303, 2026 −$723. An ordinary year
+  swings by about $1,300, more than any of these.
 - **Before any cost** it made $1,656 in all (Sharpe ratio 0.3), $1,077 of it in 2023. The authors' note that
   the results grew stronger through 2025 doesn't show here.
 - **The two halves of the signal:** the calendar half +$685, all from before 2025; the drift half −$922.
@@ -157,25 +162,28 @@ table (a day-to-day correlation of 0.73 against 0.61), so that reading was dropp
 - **When in the day:** on 2016 to early 2023 the push came in the last half hour (t 3.4). On the days
   since, it isn't there (t 0.5).
 - **What this doesn't say:** the days are few for an edge this size (it would have passed one time in
-  four to two in five). It says there's no sign of it left, not that there never was one.
+  four to two in five). There's no sign of it on these days. That isn't proof it's gone.
 
-## Treasuries at the month's end: a small thing that holds up
+## Treasuries at the month's end: small, and shrinking
 
 - **Bought at 3:56 PM three trading days before a month's last, sold at 3:56 PM on the last:** +0.146% a
   month beyond Treasury bills after costs, 54 of 95 months up. On $10,000 that's about $15 a month.
-- **It's those days and not others.** Moved up to 15 sessions earlier or 5 later, the same three-day hold
-  never did as well. Three days at random lost 0.04%. The rest of each month lost 0.34%.
+- **It's around those days** (worked out after the check, so it only describes). Moved up to 15 sessions
+  earlier or 5 later, the same three-day hold never did as well: one or two sessions away it made 0.08% to
+  0.12%, and three away 0.02% or less. Three days at random lost 0.04%. The rest of each month lost 0.34%.
 - **It isn't a few lucky months:** without the three best and the three worst it's 0.142%. The middle
   month made 0.114%.
 - **It's shrinking:** 0.30% a month in 2019-2020, 0.13% in 2021-2022, 0.10% in 2023-2024 and 0.06% since.
   2026 is down (−1.0% in all). So the honest guess for the months ahead is nearer 0.05% to 0.10%.
+- **Since 2021 alone it's within luck:** 0.096% a month (t 1.2). And the paper is dated November 22, 2019, so
+  most of 2019 came before it: from 2020 on it's 0.132% (t 1.8), a little under the bar it was judged at (2.0).
 - **TLT** (20 years and over, described) made +0.19%, with a much bumpier ride (t 1.4).
 - **Chance:** with three things judged here, at least one would pass by luck about 6 times in 100. This
-  one had the paper's 28 years behind it first.
+  one had the paper's 29 years behind it first.
 
 ## What to do with it
 
 It isn't for the bot: it trades SPY options, and a move of a tenth of a percent in Treasuries is smaller than
-what an option on them costs to trade. For money sitting idle it's a real, small extra: the fund for three
-days a month, Treasury bills for the rest. The next step is the one the plan named, a paper record on the
-months to come.
+what an option on them costs to trade. It's no reason to move money either: since 2021 it's within luck, and on
+$10,000 a single month swings by about $66, against the $5 to $15 it might make. The next step is the one the
+plan named, a paper record on the months to come (docs/MONTH-END.md).

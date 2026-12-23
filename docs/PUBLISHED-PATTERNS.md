@@ -87,7 +87,8 @@ first, on this project's own prices, with real costs, and judged at the end on d
 
 ## What came of it (2026-12-23)
 
-**None of the 212 is an edge this account could take.** It ran once; 207 had enough months to judge.
+**None of the 207 judged is an edge this account could take.** It ran once. The other five of the 212 had too
+few months to judge.
 
 ### The typical pattern
 
@@ -99,8 +100,8 @@ The middle one of the 207, per month, before any costs:
 | Bigger stocks | 0.41% | 0.17% | 0.14% | 30 of 207 |
 | By size | 0.36% | 0.10% | 0.05% | 21 of 207 |
 
-In stocks big enough to trade cheaply, most of what a paper finds is gone once it's out. What's left, a
-twentieth to a sixth of a percent a month, is about what trading both sides costs (0.1% to 0.3%).
+In bigger stocks, most of what a paper finds is gone once it's out. What's left, a twentieth to a sixth of a
+percent a month, is about what trading both sides costs (0.1% to 0.3%).
 
 ### Dividend months, the one named beforehand: gone
 

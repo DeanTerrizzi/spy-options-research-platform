@@ -1206,13 +1206,14 @@ spread's sold options earn from time, the moves take back): the options are pric
 fairly. What's left is the direction, which these weeks came out ahead (over the years of
 minutes it's about zero), and the costs, which are more.
 
-**What another broker would charge** (December 23, 2026, docs/BROKER-FEES.md). Over the 153,368
-trades the option buyers made in the replay of January 2023 to November 13, 2026, the average trade
-lost $0.98, and tastytrade's fees are $1.24 of it. The same trades at a broker with no commission
-(Alpaca, about $0.08 a round trip) would have about broken even, +$0.18 a trade, which is nothing you
-could tell from luck. At Interactive Brokers, whose smallest charge is $1 an order, they'd have lost
-$1.83. So cheaper fees aren't an edge, but they're the surest improvement there is. Paper trades go on
-paying tastytrade's fees, the harder test.
+**What another broker would charge** (December 23, 2026, docs/BROKER-FEES.md). tastytrade's fees come
+to $1.24 a round trip. In the replay of January 2023 to November 13, 2026, that's about half of what the
+option buyers' average trade lost at their own exits ($2.60), and all of it at the exits they trade now
+($0.98), which were chosen partly from those same days. At a broker with no commission (Alpaca, about
+$0.08 a round trip) the same trades would have lost $1.44, or about broken even (+$0.18, nothing you
+could tell from luck). At Interactive Brokers, whose smallest charge is $1 an order, they'd have lost
+$3.45 or $1.83. So cheaper fees aren't an edge, but they're the largest saving found here, if the other
+broker fills orders as well. Paper trades go on paying tastytrade's fees, the harder test.
 
 ### Cheaper ways to trade the day trades
 
@@ -1536,10 +1537,11 @@ out about 0.6% to 0.9% a bet ahead, against the decades' 0.3%. Nothing trades on
 **Treasuries at the month's end** (from December 28, 2026, docs/MONTH-END.md,
 `src/spy0dte/month_end.py`) is a third record on the same page: $10,000 of IEF, a fund of 7- to
 10-year Treasuries, bought on paper three trading days before each month's last and sold on the last.
-Bond funds have to buy the month's new Treasuries on its last day, whatever the price. It's the only
-published rule here that passed its check on years its authors never saw (docs/FORCED-FLOWS.md):
-0.146% a month more than Treasury bills after costs, over 95 months, and shrinking. That's $5 to $15 a
-month, and it's judged once, at its 60th month (November 2031).
+The rule's authors put it down to bond funds and insurers buying then. It's the one published rule to
+pass its check here after costs, on the years after its paper's data (docs/FORCED-FLOWS.md): 0.146% a
+month more than Treasury bills over 95 months, about half of it in 2019 and 2020, and within luck since
+2021. On $10,000 that's $5 to $15 a month, while a single month swings by about $66. It's judged once,
+at its 60th month (November 2031).
 
 ### Do option sellers get paid?
 

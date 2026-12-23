@@ -226,26 +226,30 @@ Each one written down before looking, judged walk-forward, confirmed on years no
 17. Looking for an edge somewhere new (2026-12-22 and 23, the owner: "extensive research on this bot
     ... possibly find an edge"). Not SPY's own signals this time, but trades somebody has to make, and
     many small bets instead of one a day. Each plan was written first:
-    - **Forced flows** (docs/FORCED-FLOWS.md): funds putting their mix of stocks and bonds back stopped
-      paying in 2025. Treasuries over a month's last three days still pay, 0.15% a month over 95 months
-      and shrinking: a paper record runs from December 28 (docs/MONTH-END.md).
-    - **Night and day** (docs/NIGHT-AND-DAY.md): many stocks' overnight and daytime patterns are too
-      small to pay for trading them.
+    - **Forced flows** (docs/FORCED-FLOWS.md): trading ahead of funds putting their mix of stocks and
+      bonds back has made nothing after costs since its paper's data ended (March 2023). Treasuries over
+      a month's last three days passed their check, 0.15% a month over 95 months, but about half of it
+      came in 2019 and 2020, and it's within luck since 2021: a paper record runs from December 28
+      (docs/MONTH-END.md).
+    - **Night and day** (docs/NIGHT-AND-DAY.md): many stocks' overnight and daytime patterns weren't seen
+      to pay for trading them.
     - **Published patterns** (docs/PUBLISHED-PATTERNS.md): of 207, the typical one has made 0.05% to
-      0.14% a month since 2016 in stocks big enough to trade cheaply, before costs of 0.1% to 0.3%.
+      0.14% a month since 2016 in bigger stocks, before costs of 0.1% to 0.3%.
     - **The auctions** (docs/AUCTION-FADE.md): limit orders on the other side of the opening and
       closing auctions, eleven versions in two rounds, none a finalist. When the closing auction lands
       more than 0.10% off the last trade, about a quarter of that comes back by morning: 0.035%,
       against costs of 0.052%.
-    - **The broker's fees** (docs/BROKER-FEES.md) are the whole of the average trade's loss. Without a
-      commission the same trades about break even. It's no edge, but it's the surest improvement found.
+    - **The broker's fees** (docs/BROKER-FEES.md) come to $1.24 a round trip: about half of the average
+      trade's loss at the strategies' own exits, and all of it at the exits traded now, which were chosen
+      partly from the same days. Without a commission the trades still lose $1.44, or about break even.
+      It's no edge, but it's the largest saving found, if another broker fills as well.
 
 ## Step 4: real money, carefully (only once the bar is met)
 
 - Order code for tastytrade first, then IBKR (the owner asked for both on 2026-10-07). Before writing
   either, the owner decides on the broker again (they chose to stay with tastytrade for now on
   2026-10-25): at one contract a trade IBKR's fees are the dearest compared, and a broker without
-  commissions would save about $1.16 a round trip (docs/BROKER-FEES.md, 2026-12-23).
+  commissions would save about $1.16 a round trip if it fills as well (docs/BROKER-FEES.md, 2026-12-23).
 - The smallest size, the owner's two limits, a kill switch, and every fill checked against
   the broker each evening.
 - A month at the smallest size, compared with paper on the same days.

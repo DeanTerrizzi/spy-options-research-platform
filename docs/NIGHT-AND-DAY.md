@@ -119,11 +119,12 @@ In hundredths of a percent of the money, per session, over 502 sessions, with ab
 - **All four point the paper's way before costs, and none is beyond luck.** Costs were larger than each of them.
 - **Crossing the spread** instead of trading in the auctions would have cost far more: −55 to −60 a session.
 - **The bought side alone against SPY**, for an account that can't sell short: −0.5 to −5.0 a session.
-- **The 20 strongest names** did no better than the hundred.
+- **The 20 strongest names** came out a little better than the hundred in the two rules that go by past nights
+  (−2.5 and −2.1), and worse in the two that go by past days (−7.0 and −4.0).
 
 ### How sure this is
 
-- **It says "too small to pay", not "gone".** Before costs, `night after nights` made at most about 7 hundredths
+- **It says "not seen to pay", not "gone".** Before costs, `night after nights` made at most about 7 hundredths
   of a percent a night (one-sided 95%), against 5.85 of costs. `day after days` could be as much as 10.
 - **What the paper would predict.** Its headline 3.47% a month uses the average price from 9:30 to 10:00, and
   counts bigger companies for more. At the quotes right at the open its own figure is 1.88% a month, about

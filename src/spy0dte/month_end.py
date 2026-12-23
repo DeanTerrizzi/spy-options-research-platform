@@ -1,5 +1,5 @@
 """Treasuries at the month's end, kept on paper from December 2026 (docs/MONTH-END.md, its plan
-written first; 2026-12-23): the one rule that passed forced_flows.py's check, unchanged. IEF, a
+written first; 2026-12-23): the one rule to pass forced_flows.py's check, unchanged. IEF, a
 fund of 7- to 10-year Treasuries, is bought at 3:56 PM three trading days before a month's last and
 sold at 3:56 PM on the last, $10,000 of whole shares, counted by that study's own arithmetic
 (`forced_flows._held`: after costs, less what Treasury bills would have earned).
