@@ -17,9 +17,9 @@ engineering below exists so that answer can be trusted.
 
 | | |
 |---|---|
-| **Built** | September to December 2026, 380+ commits |
-| **Code** | About 74,000 lines of Python in 153 modules, plus 10,500 of HTML, CSS and JavaScript |
-| **Tests** | About 1,110 tests (21,000 lines), run by GitHub Actions on every push |
+| **Built** | September to December 2026, 400+ commits |
+| **Code** | About 76,000 lines of Python in 158 modules, plus 11,000 of HTML, CSS and JavaScript |
+| **Tests** | About 1,190 tests (23,000 lines), run by GitHub Actions on every push |
 | **Live data** | Every quote of SPY's same-day options, 15 strikes each side, since Sept 28, 2026 |
 | **History** | SPY's minute candles since 2016; same-day option quotes by the minute, 2020 to Dec 2, 2026 (1,469 days) |
 | **Strategies** | About 130: scalps, day trades, credit spreads, each paper trading in its own account |
@@ -34,7 +34,7 @@ engineering below exists so that answer can be trusted.
 - **Paper trades every strategy live.** Each strategy has its own simulated account, filled
   against live quotes with pessimistic assumptions. A risk guard enforces daily limits,
   pauses around high-impact news, and closes everything before the close.
-- **Re-tests everything every evening.** A run of 46 named steps scores each strategy on
+- **Re-tests everything every evening.** A run of 47 named steps scores each strategy on
   every recorded day, picks the next day's strategies by walk-forward rules, grades data
   quality, fills gaps from the backup recorder, runs the research studies, writes a review of
   the day, and copies the day's data off the machine.
@@ -55,7 +55,7 @@ flowchart LR
   PAPER --> DATA
   PI[Raspberry Pi<br/>backup recorder] -- Syncthing --> DATA
   SVC[launchd service] --> REC
-  SVC --> NIGHT[Evening run<br/>45 recorded steps]
+  SVC --> NIGHT[Evening run<br/>47 recorded steps]
   DATA --> NIGHT
   NIGHT --> SCORE[Scoreboard, picker,<br/>report card]
   NIGHT --> RES[Research studies]
@@ -124,7 +124,7 @@ value, anything shaped like a key, an email address, or a home folder.
 
 ## Testing
 
-- About 1,110 pytest tests, written alongside the code: strategies, the engine and its fills,
+- About 1,190 pytest tests, written alongside the code: strategies, the engine and its fills,
   risk limits, every research study's rules, the evening run, the backup recorder's gap
   filling, the app's API, and the publishing check above.
 - GitHub Actions runs `ruff format --check`, `ruff check` and the full suite on Linux from a
@@ -148,6 +148,9 @@ All at real option prices, after fees, judged out of sample:
 | Can a big day be spotted early? | Partly. A 9:45 AM forecast is right about 7 times in 10, against 3 in 10 for any day, but the options already price it in. ([big days](docs/BIG-DAYS.md)) |
 | Do better exits fix it? | No. On 2023 to 2024 at real prices, 350 exit rules (targets, stops, time stops, break-even stops) and each strategy's own choice from its past found nothing beyond luck. |
 | Does machine learning help? | No. Its walk-forward trade filter has done no better than skipping as many trades at random. |
+| What do broker fees do? | They're the whole of the average trade's loss: −$0.98 a trade, after $1.24 of fees, over 153,368 replayed trades. Without a commission the same trades break even, which still isn't an edge. ([fees](docs/BROKER-FEES.md)) |
+| Do published stock patterns still work? | Mostly not. The typical one of 207 made 0.41% a month in its paper's years, 0.17% after publication and 0.14% since 2016, in stocks big enough to trade cheaply and before any costs. ([patterns](docs/PUBLISHED-PATTERNS.md)) |
+| Is there money in trades somebody has to make? | A little. Treasuries held over each month's last three trading days passed their one check: +0.15% a month over 95 months, and shrinking. Fund rebalancing stopped paying in 2025. ([forced flows](docs/FORCED-FLOWS.md)) |
 | One profitable strategy? | Twelve ideas, each written down before testing. Eleven failed on the exploring or checking years. The one that passed its check lost money in every held-out year (2020 to 2022). ([The One](docs/THE-ONE.md)) |
 
 The [roadmap](docs/ROADMAP.md) says what comes next. The shares desk, a forward test of nine

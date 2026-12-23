@@ -39,9 +39,10 @@ day, and an ordinary day swings by $6,700. That's nothing you could tell from lu
   went from 51.5% (Vanguard) and 40.5% (Fidelity) to 7.2% (Robinhood). The more a broker was paid for its customers'
   orders, the worse the price. None of the brokers above was among the six. On a gap of $1.30, the bot's average
   round trip, the best and the worst would be $1.15 apart: **about as much as the commission saves.**
-- **SPY may leave less room for that.** The options the bot buys are usually quoted a cent apart, with no price in
-  between. And the bot's own count already assumes the worst fill, the ask and the bid. That's
-  reasoning, not something measured.
+- **SPY leaves little room for that.** At the option buyers' 22,626 paper fills so far (to December 22), the option
+  was quoted one cent apart 87% of the time, so there was no price in between to win or lose. The average gap was
+  1.27 cents. And the bot's count already assumes the worst fill, the ask and the bid. What no recording can show
+  is how each broker really fills, so the test below still comes first.
 - **Trading a lot costs extra.** A customer who sends 390 or more option orders a day, averaged over a month, is
   counted as a professional, and Alpaca then charges $0.40 a contract. All the strategies together make about 160
   round trips a day, 320 orders, plus the ones that never fill. A handful of strategies wouldn't come close.

@@ -1206,6 +1206,14 @@ spread's sold options earn from time, the moves take back): the options are pric
 fairly. What's left is the direction, which these weeks came out ahead (over the years of
 minutes it's about zero), and the costs, which are more.
 
+**What another broker would charge** (December 23, 2026, docs/BROKER-FEES.md). Over the 153,368
+trades the option buyers made in the replay of January 2023 to November 13, 2026, the average trade
+lost $0.98, and tastytrade's fees are $1.24 of it. The same trades at a broker with no commission
+(Alpaca, about $0.08 a round trip) would have about broken even, +$0.18 a trade, which is nothing you
+could tell from luck. At Interactive Brokers, whose smallest charge is $1 an order, they'd have lost
+$1.83. So cheaper fees aren't an edge, but they're the surest improvement there is. Paper trades go on
+paying tastytrade's fees, the harder test.
+
 ### Cheaper ways to trade the day trades
 
 Two ways to pay less were tried by hand on the recorded days (October 17 and 25, 2026):
@@ -1524,6 +1532,14 @@ held as long at random, at a bar of 0.05/3 each. A bet is the trades open on the
 bought in the same week, whatever the fund or rule, so the dips have only about 12.5 bets a
 year. Its plan says plainly that the likely verdict is "unclear": the dips would need to come
 out about 0.6% to 0.9% a bet ahead, against the decades' 0.3%. Nothing trades on either desk.
+
+**Treasuries at the month's end** (from December 28, 2026, docs/MONTH-END.md,
+`src/spy0dte/month_end.py`) is a third record on the same page: $10,000 of IEF, a fund of 7- to
+10-year Treasuries, bought on paper three trading days before each month's last and sold on the last.
+Bond funds have to buy the month's new Treasuries on its last day, whatever the price. It's the only
+published rule here that passed its check on years its authors never saw (docs/FORCED-FLOWS.md):
+0.146% a month more than Treasury bills after costs, over 95 months, and shrinking. That's $5 to $15 a
+month, and it's judged once, at its 60th month (November 2031).
 
 ### Do option sellers get paid?
 
@@ -2036,6 +2052,11 @@ These apply whatever the strategy wants:
 | `src/spy0dte/the_one.py` | The One: the search for one strategy that makes money after fees at real prices, with ideas written down before a single look at the checking years (docs/THE-ONE.md) |
 | `src/spy0dte/in_play.py` | The One's stocks-in-play lead: the published opening-range breakout on each day's most unusually busy stocks, with every US stock's candles from Alpaca (it failed on the exploring years) |
 | `src/spy0dte/far_options.py` | The One's options lead: ThetaData's end-of-day prices of SPY's monthly expirations, and selling month-out puts and spreads every day at those prices (none beat holding SPY on 2023-2024) |
+| `src/spy0dte/forced_flows.py` | Trades somebody has to make: funds rebalancing, and Treasuries at the month's end, tested on the years after their papers (docs/FORCED-FLOWS.md) |
+| `src/spy0dte/month_end.py` | The month-end Treasuries' paper record, kept by the evening run and judged once |
+| `src/spy0dte/night_and_day.py` | Overnight and daytime patterns in the 1,000 most traded stocks, at real auction prices (docs/NIGHT-AND-DAY.md), and the list of stocks a new study should take |
+| `src/spy0dte/auction_fade.py` | Taking the other side in the opening and closing auctions (docs/AUCTION-FADE.md) |
+| `src/spy0dte/published_patterns.py` | Which of 207 published stock patterns went on working after their papers came out (docs/PUBLISHED-PATTERNS.md) |
 | `src/spy0dte/indicator_search.py` | The One's indicator search: 67,248 versions of common indicator rules, setups and exits, traded with same-day options at the real bid and ask by the minute, on the exploring years |
 | `tests/` | Tests for all of the above |
 

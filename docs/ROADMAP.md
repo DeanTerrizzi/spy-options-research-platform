@@ -223,10 +223,25 @@ Each one written down before looking, judged walk-forward, confirmed on years no
     Audited every reading of SPY outside 9:30 to 4, guarded the day's hours, and began keeping SPY's
     night each evening. Next: the first days' checks (12/7, 12/8), then a plan for what the night
     tells about the day, judged on days to come.
+17. Looking for an edge somewhere new (2026-12-22 and 23, the owner: "extensive research on this bot
+    ... possibly find an edge"). Not SPY's own signals this time, but trades somebody has to make, and
+    many small bets instead of one a day. Each plan was written first:
+    - **Forced flows** (docs/FORCED-FLOWS.md): funds putting their mix of stocks and bonds back stopped
+      paying in 2025. Treasuries over a month's last three days still pay, 0.15% a month over 95 months
+      and shrinking: a paper record runs from December 28 (docs/MONTH-END.md).
+    - **Night and day** (docs/NIGHT-AND-DAY.md): many stocks' overnight and daytime patterns are too
+      small to pay for trading them.
+    - **Published patterns** (docs/PUBLISHED-PATTERNS.md): of 207, the typical one has made 0.05% to
+      0.14% a month since 2016 in stocks big enough to trade cheaply, before costs of 0.1% to 0.3%.
+    - **The auctions** (docs/AUCTION-FADE.md): @@FADE@@
+    - **The broker's fees** (docs/BROKER-FEES.md) are the whole of the average trade's loss. Without a
+      commission the same trades about break even. It's no edge, but it's the surest improvement found.
 
 ## Step 4: real money, carefully (only once the bar is met)
 
-- Order code for tastytrade first, then IBKR (the owner asked for both on 2026-10-07).
+- Order code for tastytrade first, then IBKR (the owner asked for both on 2026-10-07). Before writing
+  either, choose the broker again: at one contract a trade IBKR's fees are the dearest compared, and a
+  broker without commissions would save about $1.16 a round trip (docs/BROKER-FEES.md, 2026-12-23).
 - The smallest size, the owner's two limits, a kill switch, and every fill checked against
   the broker each evening.
 - A month at the smallest size, compared with paper on the same days.
