@@ -46,6 +46,7 @@ NOT_TRADING = {
     "evening_summary.py", "strike_ladder.py", "overnight_session.py", "exits_live.py",
     "night_study.py", "day_review.py", "wider_desk.py", "forced_flows.py",
     "night_and_day.py", "published_patterns.py", "auction_fade.py", "month_end.py",
+    "switching.py",
     "overnight.py", "paper.py",
     "picker.py", "portfolio.py", "premium.py", "public_copy.py",
     "quality.py", "readiness.py", "reconcile.py", "report.py", "report_card.py", "research.py",
