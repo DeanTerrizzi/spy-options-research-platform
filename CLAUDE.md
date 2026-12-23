@@ -1310,6 +1310,67 @@ range and volume from 4 PM to 9:45 against its usual (20 days before, at least 1
 when `JUDGE_DAYS` days have the facts and the flag's forward record (about March 2027), and tells
 the owner. Only days to come can test it: tastytrade keeps a few days of futures candles.
 
+## Forced flows
+
+`forced_flows.py` (2026-12-22, the owner: "let's do some extensive research on this bot and see how
+we can improve it and possibly find an edge"; docs/FORCED-FLOWS.md, its plan written first) tests
+published rules built on trades somebody has to make, exactly as published, on the days after their
+papers' data. Judged once (three things, `check`, refused once run):
+- **Rebalancing** (funds putting 60/40 back; Harvey, Mazzoleni and Melone), SPY against IEF: failed
+  (944 days, −$0.15 a day on $25,000). The code reproduced the paper's own years first.
+- **Its last-half-hour push in SPY:** failed (t 0.5): there until 2023, gone since.
+- **Treasuries at the month's end** (IEF bought at 3:56 PM three trading days before a month's last,
+  sold on the last): passed, +0.146% a month over T-bills after costs (95 months, t 2.2), shrinking
+  (0.30% in 2019-2020, 0.06% since 2025). Worth $5 to $15 a month on $10,000.
+
+It only measures. Nothing here gives the bot a direction for SPY.
+
+`month_end.py` (docs/MONTH-END.md, its plan written first) keeps that rule's paper record from
+December 2026 ($10,000 of IEF a month): the evening step "keep the month-end Treasuries' paper
+record", data/history/month-end.json, a card on the Swing trades page. Judged once, at its 60th
+month (November 2031), telling the owner ("SPY bot: Treasuries at the month's end"); the verdict is
+kept (month-end-verdict.json) and never redone. Don't change the rule or the judgment meanwhile. It
+only measures.
+
+## Many stocks: nights, days and the auctions
+
+Two studies of the 1,000 most traded US stocks, for many small bets instead of one a day (2026-12-22
+and 23, plans written first), at real auction prices. They explored on 2023-2024 and never earned a
+look at 2020-2022 or 2025-2026. Their list of stocks (`nd.load_stocks`) is Alpaca's plus every symbol
+the news of the time was tagged with, because Alpaca's leaves out most companies that merged or
+failed: take it for any new stock study.
+- **Night and day** (`night_and_day.py`, docs/NIGHT-AND-DAY.md): Lou, Polk and Skouras's overnight and
+  daytime patterns, four rules. All four point the paper's way before costs (+1.2 to +3.5 hundredths
+  of a percent a session, none beyond luck) and lose after them (costs 4.7 to 5.9). Too small to pay a
+  small account, not shown to be gone.
+- **Auction fade** (`auction_fade.py`, docs/AUCTION-FADE.md): limit orders waiting on the other side
+  of the opening and closing auctions, hedged with SPY: eight versions, then a second round of three
+  by the last trade before 4:00, the best case. None was a finalist. The closing auction lands 0.03%
+  from the last trade on average; when it's more than 0.10% away, about a quarter comes back by the
+  next open (0.035%, against costs of 0.052%).
+
+Neither trades anything. 2023-2024 are spent for these rules.
+
+## Which published patterns still work
+
+`published_patterns.py` (2026-12-22, docs/PUBLISHED-PATTERNS.md, its plan written first) judges 207
+published stock patterns on the years after each paper, from Chen and Zimmermann's free data
+(data/research/published-patterns/, fetchable again). The typical one makes 0.17% a month in bigger
+stocks after publication (0.41% in its paper's years) and 0.05% to 0.14% since 2016, before costs of
+0.1% to 0.3%. Dividend months, the one named beforehand, are gone. Four passed the bar, and none is
+an edge here: three made theirs decades ago, and the fourth is mostly the fee a short seller pays.
+Before testing another published stock pattern, look it up there. It only measures.
+
+## What the broker charges
+
+docs/BROKER-FEES.md (2026-12-23) is arithmetic, not a test. The option buyers' 153,368 replayed trades
+lost $0.98 each, and tastytrade's fees are $1.24 a round trip. With no commission (Alpaca, about
+$0.08) the same trades about break even (+$0.18, t 0.1), and at Interactive Brokers' $2.09 they lose
+$1.83. It's no edge, but it's the largest sure improvement found. Paper trades keep paying
+tastytrade's fees, and the bar for real money doesn't move. When it's time to write order code, put
+the choice of broker to the owner again first. The recommendation is one without commissions, once
+small real fills at two brokers have been set side by side.
+
 ## The roadmap
 
 `docs/ROADMAP.md` is the owner's plan, step by step (started 2026-10-29: real option prices

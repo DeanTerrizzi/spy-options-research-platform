@@ -233,9 +233,10 @@ Each one written down before looking, judged walk-forward, confirmed on years no
       small to pay for trading them.
     - **Published patterns** (docs/PUBLISHED-PATTERNS.md): of 207, the typical one has made 0.05% to
       0.14% a month since 2016 in stocks big enough to trade cheaply, before costs of 0.1% to 0.3%.
-    - **The auctions** (docs/AUCTION-FADE.md): limit orders on the other side of the opening and closing auctions, eleven versions in
-      two rounds. When the closing auction lands more than 0.10% off the last trade, about a quarter of
-      that comes back by morning: 0.035%, against costs of 0.052%. None was a finalist.
+    - **The auctions** (docs/AUCTION-FADE.md): limit orders on the other side of the opening and
+      closing auctions, eleven versions in two rounds, none a finalist. When the closing auction lands
+      more than 0.10% off the last trade, about a quarter of that comes back by morning: 0.035%,
+      against costs of 0.052%.
     - **The broker's fees** (docs/BROKER-FEES.md) are the whole of the average trade's loss. Without a
       commission the same trades about break even. It's no edge, but it's the surest improvement found.
 
