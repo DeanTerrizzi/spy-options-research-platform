@@ -47,6 +47,13 @@ long-history table does it). The check doesn't run unless this gives a Sharpe ra
 1.4 and, in the paper's regression without its extra controls, coefficients within two standard errors
 of its long-history table's (Threshold −0.37, Calendar in the last week −0.26).
 
+**One thing the paper leaves open** (added the same night, before anything was computed): its
+appendix B can be read as putting a portfolio back to 60/40 before the next day's return, or after it.
+The reading used everywhere here is the one whose signals come nearer the paper's own table of them
+(its Table C.1: a day-to-day correlation of 0.61 and a yearly spread of 0.08 for Threshold, 0.91 and
+0.16 for Calendar). That table says nothing of what came after a signal, so choosing by it can't
+flatter the result.
+
 **The check, once:** 2023-03-20 to 2026-12-22, the days after the paper's data.
 - **Traded for real prices:** SPY and IEF (the 7-10 year Treasury fund). Each day's signal is worked
   out from the 3:55 PM prices, every return being from one 3:55 PM to the next (12:55 on a half day),
@@ -57,7 +64,8 @@ of its long-history table's (Threshold −0.37, Calendar in the last week −0.2
 - **It passes** if its average day after costs is above zero at one-sided 97.5% (two ideas are
   checked here, so 0.05 / 2), and both halves of the days made money.
 - **Described beside it, not judged:** SPY alone (no Treasury leg), each half of the signal, each
-  year, and the same days without the ten best.
+  year, the same days without the ten best, and the result before any cost or interest (added the
+  same night, before anything was computed: it tells "no edge" from "an edge the costs eat").
 
 **When in the day:** the paper says nothing about it, and it decides whether an option that expires
 the same day can use it. Explored on 2016-01-04 to 2023-03-17 with SPY's minutes: SPY's move in each of
