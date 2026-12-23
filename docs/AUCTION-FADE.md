@@ -1,0 +1,106 @@
+# Taking the other side in the auctions
+
+The owner, 2026-12-22: "let's do some extensive research on this bot and see how we can improve it
+and possibly find an edge."
+
+This is the plan, written and committed before anything in it was computed. The code is
+`src/spy0dte/auction_fade.py`. It only measures: nothing here trades.
+
+## Why this
+
+Every idea so far ran into the same wall: the edge, if any, was smaller than the cost of getting in and
+out. There are two moments a day when a small order pays no spread at all: the **opening auction** at
+9:30 and the **closing auction** at 4:00. Everyone in an auction gets one price. And they're the two
+moments when some people have to trade whatever the price is: at the open, orders that piled up
+overnight (many of them from small investors); at the close, funds that must match an index. When too
+many of them are on one side, the price is pushed off course, and someone patient can be paid for taking
+the other side.
+
+**What's published:**
+
+- **The open.** Stocks that open far from the last close partly come back during the day (Berkman, Koch,
+  Tuttle and Zhang, "Paying attention", 2012: small investors' buying at the open; Della Corte, Kosowski
+  and Wang, "Market closure and short-term reversal", 2015; a 2026 thesis at the University of Turku finds
+  it from 2011 to 2024). They count the spread as a cost or use small companies, and I found nobody who
+  tried it in heavily traded stocks at the auction's own price.
+- **The close.** Bogousslavsky and Muravyev, "Who trades at the close?" (2023), on 2010 to 2018: the
+  closing auction's price is on average 0.03% away from the last quotes in the largest stocks and 0.08%
+  over all, and that comes back completely by the next morning. The last five minutes' move comes back
+  only by about a fifth.
+
+**A limit order set beforehand** is how a small trader can do it: "buy in the auction, but only if its
+price is below this". It fills only when the auction is pushed far enough, at the auction's own price.
+
+## The rules
+
+**The stocks**, for both: the 1,000 most traded US stocks of the month before, companies that have since
+merged or failed included (docs/NIGHT-AND-DAY.md's list).
+
+### At the open: `open`
+
+At 9:27 each morning, for every stock:
+
+- its **fair open** is its last close (splits and dividends allowed for) moved by as much as SPY has
+  moved since its own last close;
+- its **usual night** is how much its last 20 nights varied, less SPY's (one standard deviation);
+- a limit order to buy in the opening auction **K** usual nights below its fair open, and one to sell short
+  K above it.
+
+What fills is sold (or bought back) in the same day's closing auction. Six versions: **K of 1, 2 and 3**,
+each for every stock, and for only those **with no news of their own** (no story tagged with that stock
+alone between the last close and 9:22).
+
+### At the close: `close`
+
+At 3:49 each afternoon, before the New York Stock Exchange stops taking such orders:
+
+- the stock's price is its last trade before 3:49;
+- its **usual finish** is how much the move from 3:49 to the closing auction varied over its last 20
+  sessions;
+- a limit order to buy in the closing auction **K** usual finishes below that price, and one to sell short K
+  above it.
+
+What fills is sold (or bought back) in the next morning's opening auction. Two versions: **K of 2 and 3**.
+
+### For both
+
+- **An order fills only if the auction's price is beyond its limit**, not merely at it, and gets the
+  auction's price. An auction that traded less than $100,000 of the stock doesn't count.
+- **Each fill is hedged** with the same dollars of SPY the other way, over the same hours, so the result is
+  about the stock and not the market.
+- **A day's money** is split equally among that day's fills, but no fill gets more than a twentieth of it.
+  A day without fills makes nothing and counts.
+
+## Costs
+
+- A hundredth of a percent of the money on every purchase and sale (about what a broker charges for an
+  auction order), the stock's and SPY's alike, and the SEC's and FINRA's fees on every sale.
+- 3% a year for borrowing what's held short overnight.
+- 2023-01-24 is left out: the New York Stock Exchange's opening auctions failed that morning and it
+  cancelled the trades.
+
+## The test
+
+- **Explore: 2023 and 2024.** Eight versions, so one goes on if its average day after costs is above zero at
+  one-sided 0.05 / 8 and both years made money. If several at one auction get there, only the one with the
+  highest t-statistic goes on: they're the same trades.
+- **Check, once: 2020 to 2022, and 2025 to 2026-12-22**, not looked at for this. It passes if its average
+  day after costs is above zero at one-sided 0.05 divided by however many got there (one or two), and each
+  of the two stretches made money.
+- **Described beside it:** before costs; each year; buys and shorts apart; how many fills a day; and
+  every version, whether it got there or not.
+
+`check` refuses to run twice, and nothing can be fetched or explored again after it. A changed rule is a
+new idea, judged on days to come.
+
+## What's known going in
+
+- Professionals watch both auctions closely. What's left for a patient small order could be nothing.
+- A broker holds back money for every open order. A small account couldn't have a thousand of them waiting;
+  it would send only the ones near their limit, which can be seen before the open (from trading before
+  9:30) and before the close (from the exchanges' published imbalances). That's not modeled here.
+- Two years of mornings with dozens of fills each should show an edge of about 0.1% a trade if it's there.
+- 2023 to 2026-11-13 were already used for these stocks' own news (docs/STOCK-NEWS.md): trades that
+  followed or faded a jolt *with* news, from 9:35. Nothing was computed there about auctions, or about
+  moves without news.
+- The bot trades SPY options. If a rule passes, the next step is a paper record on days to come, in shares.
