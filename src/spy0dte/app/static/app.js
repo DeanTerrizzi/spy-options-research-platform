@@ -2335,6 +2335,31 @@ async function refreshSwing() {
   drawSwing(data.research, data.desk);
   drawShares(data.shares);
   drawWider(data.wider);
+  drawMonthEnd(data.month_end);
+}
+
+// 10-year Treasuries held for a month's last three trading days, on paper from December 2026
+function drawMonthEnd(m) {
+  const v = m && m.verdict;
+  const trades = m ? m.trades : [];
+  $("sw-month-sub").textContent = !m ? ""
+    : v ? `Judged once, on ${longDay(v.judged, { month: "long", day: "numeric", year: "numeric" })}: ${v.verdict}. ${v.words}`
+    : `IEF, a fund of 7- to 10-year Treasuries, bought three trading days before a month's last and sold on the last, both at 3:56 PM. Judged once, at its ${m.judge}th month: ${plural(trades.length, "month")} so far.`;
+  $("sw-month-empty").classList.toggle("hidden", trades.length > 0);
+  $("sw-month-table").classList.toggle("hidden", !trades.length);
+  if (m) {
+    $("sw-month-next").textContent = m.open
+      ? `Bought on paper ${swingDay(m.open.bought.day)} at ${m.open.bought.price.toFixed(2)}, to be sold ${swingDay(m.open.sells)}.`
+      : `The next is bought on paper ${swingDay(m.next.buys)} and sold ${swingDay(m.next.sells)}.`;
+  }
+  const note = (text) => el("span", { class: "flag below", text });
+  fill($("sw-month-rows"), trades.slice().reverse().map((t) => el("tr", {},
+    el("td", { class: "strong nowrap", text: longDay(`${t.month}-01`, { month: "long", year: "numeric" }) }),
+    el("td", { class: "nowrap" }, swingDay(t.bought.day), note(`at ${t.bought.price.toFixed(2)}`)),
+    el("td", { class: "nowrap" }, swingDay(t.sold.day), note(`at ${t.sold.price.toFixed(2)}`)),
+    el("td", { class: `num strong ${tone(t.pct)}`, text: pct(t.pct) }),
+    el("td", { class: `num ${tone(t.dollars)}`, text: money(t.dollars) }),
+  )));
 }
 
 // The shares desk: nine rules that buy SPY after a fall, kept in $10,000 of shares each
@@ -5688,7 +5713,7 @@ const TOUR = [
   { view: "kinds", title: "Big & ordinary days: who wins when",
     text: () => "Every strategy sorted by the days it makes money on: SPY's biggest days, the ordinary rest, both, or neither, at real option prices since 2023. The evening run adds each new day, and \"New days\" shows only the days since this page began, the honest test of where a strategy belongs. Click a strategy for its own page." },
   { view: "swing", title: "Swing trades: held for days",
-    text: () => "Published rules for trades held for days, tested on SPY's years of history against holding as long at random. The swing desk keeps seven on paper at the real recorded prices of the option each would have bought, the shares desk nine that buy SPY after a fall, in $10,000 of its shares each, from November 23, and the wider desk thirteen in SPY, QQQ, IWM and DIA from December 23, judged over about four years. Nothing here trades yet." },
+    text: () => "Published rules for trades held for days, tested on SPY's years of history against holding as long at random. The swing desk keeps seven on paper at the real recorded prices of the option each would have bought, the shares desk nine that buy SPY after a fall, in $10,000 of its shares each, from November 23, and the wider desk thirteen in SPY, QQQ, IWM and DIA from December 23, judged over about four years. Below them, Treasuries held for the end of each month, the one rule that passed its check. Nothing here trades yet." },
   { view: "research", title: "Exit lab and Conditions: research",
     text: () => "Two pages for digging. The Exit lab replays every entry with other targets, stops, holding times and trailing stops, on the recorded days and over years of minutes; Conditions shows when trades have worked, by everything known at the entry, and by the time of day over the years. Both are for exploring: a finding counts only once a full backtest confirms it." },
   { view: "learning", title: "Machine learning",

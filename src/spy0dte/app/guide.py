@@ -605,7 +605,9 @@ _ENTRIES: tuple[dict, ...] = (
         "12/20/2030: whether the rules that buy after a fall, and the rules that buy on fixed "
         "dates, kept in $10,000 of shares of SPY, QQQ, IWM and DIA each from 12/23/2026, beat "
         "holding the same fund as long at random after costs (the Swing trades page). Nothing "
-        "trades on it.",
+        'trades on it. "Treasuries at the month\'s end", once only, at its 60th month (November '
+        "2031): whether 10-year Treasuries held for a month's last three trading days still "
+        "beat Treasury bills after costs, on paper from 12/28/2026 (the Swing trades page).",
         "steps": (),
         "titles": (
             "SPY bot (",
@@ -621,6 +623,7 @@ _ENTRIES: tuple[dict, ...] = (
             "SPY bot: SPY's night and the big-day flag",
             "SPY bot: the shares desk",
             "SPY bot: the wider desk",
+            "SPY bot: Treasuries at the month's end",
             "SPY bot: tomorrow's strategies",
             "SPY bot: the week in review",
             "SPY bot: cheaper fills",
@@ -638,6 +641,7 @@ _ENTRIES: tuple[dict, ...] = (
             "event odds",
             "shares desk",
             "wider desk",
+            "treasuries",
         ),
     },
 )

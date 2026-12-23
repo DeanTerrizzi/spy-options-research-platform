@@ -582,6 +582,16 @@ _TERMS: tuple[tuple[str, str, str, str, tuple[str, ...]], ...] = (
         ("wider shares desk",),
     ),
     (
+        "month-end",
+        "Treasuries at the month's end",
+        "Testing honestly",
+        "A paper record from 12/28/2026: $10,000 of IEF, a fund of 7- to 10-year Treasuries, "
+        "bought three trading days before a month's last and sold on the last, less what "
+        "Treasury bills would have earned. Funds that follow a bond index have to buy then. "
+        "Judged once, at its 60th month.",
+        ("IEF", "Treasuries", "month-end rule"),
+    ),
+    (
         "drag",
         "Drag",
         "Testing honestly",

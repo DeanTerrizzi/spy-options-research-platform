@@ -600,6 +600,13 @@ def evening(data_dir: Path, run, tell=None) -> None:
         for trouble in troubles:
             said.problem(trouble)
         said.note(line)
+    with run.step("keep the month-end Treasuries' paper record") as said:
+        from spy0dte import month_end
+
+        line, troubles = month_end.evening(data_dir)  # judged once, at its 60th month
+        for trouble in troubles:
+            said.problem(trouble)
+        said.note(line)
     with run.step("describe every timeframe's patterns") as said:  # the app's card, kept a week
         from spy0dte import timeframes
 
