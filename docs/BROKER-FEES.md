@@ -48,13 +48,13 @@ $10 a month comes to about $460, and Alpaca's option prices, about $99 a month w
 - **The fill can be worse where the commission is free.** Two professors sent the same option orders to six
   brokers with their own money, about 7,000 trades in 2024. The share of the gap between bid and ask they got back
   went from 51.5% (Vanguard) and 40.5% (Fidelity) to 7.2% (Robinhood). The more a broker was paid for its customers'
-  orders, the worse the price. None of the brokers above was among the six. On an ordinary option with a gap of
-  $1.30, the best and the worst would be $1.15 apart a round trip: **as much as the commission saves.**
-- **SPY leaves less room for that.** At the option buyers' 22,626 paper fills so far (to December 22), the option
-  was quoted one cent apart 87% of the time, so there was no price in between to win or lose. The average gap was
-  1.27 cents. On the rest, the best and the worst broker would differ by about $0.35 a round trip at most, averaged
-  over every trade. And the bot's count already assumes the worst fill, the ask and the bid. What no recording can
-  show is how each broker really fills, so the test below still comes first.
+  orders, the worse the price. None of the brokers above was among the six. If the same difference held on the bot's
+  average gap, about $1.30 a contract, it would come to $1.15 a round trip: **as much as the commission saves.**
+- **On SPY it can't be that much.** At the option buyers' 22,626 paper fills so far (to December 22), the option was
+  quoted one cent apart 87% of the time, so there was no price in between to win or lose. That leaves the best and
+  the worst broker about $0.35 a round trip apart at most, averaged over every trade. And the bot's count already
+  assumes the worst fill, the ask and the bid. What no recording can show is how each broker really fills, so the
+  test below still comes first.
 - **Trading a lot costs extra.** A customer who sends 390 or more option orders a day, averaged over a month, is
   counted as a professional, and Alpaca then charges $0.40 a contract. All the strategies together make about 160
   round trips a day, 320 orders, plus the ones that never fill. A handful of strategies wouldn't come close.
