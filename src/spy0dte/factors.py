@@ -68,14 +68,14 @@ TREASURY_URL = ("https://home.treasury.gov/resource-center/data-chart-center/int
 
 def fetch_treasury(data_dir: Path, first: int = FIRST_YEAR, last: int | None = None,
                    get: Callable = _get, log=print) -> int:  # fmt: skip
-    """Each year's daily yields; a past year once, the current one again each time."""
+    """Each year's daily yields; a past year once it's whole, the current one again each time."""
     last = last or date.today().year
     folder = data_dir / TREASURY
     folder.mkdir(parents=True, exist_ok=True)
     kept = 0
     for year in range(first, last + 1):
         path = folder / f"{year}.csv"
-        if path.exists() and year < date.today().year:
+        if path.exists() and year < date.today().year and _whole(path, year):
             continue
         raw = get(TREASURY_URL.format(year=year)).decode()
         if not raw.startswith("Date"):
@@ -84,6 +84,14 @@ def fetch_treasury(data_dir: Path, first: int = FIRST_YEAR, last: int | None = N
         path.write_text(raw)
         kept += 1
     return kept
+
+
+def _whole(path: Path, year: int) -> bool:
+    """Whether a year's yields run to its last weekday: a file kept during the year stops short."""
+    end = date(year, 12, 31)
+    end -= timedelta(days=max(0, end.weekday() - 4))
+    with path.open() as f:
+        return any(_mdY(row["Date"]) >= end for row in csv.DictReader(f))
 
 
 FED_YEAR = "https://www.federalreserve.gov/monetarypolicy/fomchistorical{year}.htm"

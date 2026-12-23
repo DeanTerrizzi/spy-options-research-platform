@@ -117,6 +117,22 @@ def test_without_a_fresh_bill_yield_the_month_waits(tmp_path, monkeypatch):
     assert len(found["trades"]) == 1 and troubles == []
 
 
+def test_a_december_first_booked_in_january_still_gets_its_yields(tmp_path):
+    """The year's file, last fetched in November, is fetched again though the year is over."""
+    folder = tmp_path / me.factors.TREASURY
+    folder.mkdir(parents=True)
+    path, asked = folder / "2025.csv", []
+    path.write_text('Date,"3 Mo"\n11/28/2025,3.9\n')
+
+    def get(url):
+        asked.append(url)
+        return b'Date,"3 Mo"\n12/31/2025,3.6\n12/24/2025,3.7\n11/28/2025,3.9\n'
+
+    for _ in range(2):  # whole after the first time, so it isn't asked for again
+        me.factors.fetch_treasury(tmp_path, first=2025, last=2025, get=get, log=lambda _: None)
+    assert len(asked) == 1 and ff._rate(tmp_path)(date(2025, 12, 26)) == 3.7
+
+
 def test_without_keys_it_says_so(tmp_path, monkeypatch):
     monkeypatch.setattr(me.history, "alpaca_keys", lambda: None)
     found, troubles = me.record(tmp_path, _at(SELL), rate=_bills(3))
@@ -130,7 +146,7 @@ def _found(values: list[float]) -> dict:
 def test_the_verdict_follows_the_plan():
     good = [0.3, 0.1] * 30
     assert me.judge(_found(good), SELL)["verdict"] == "still there"
-    assert me.judge(_found([-0.3, 0.1] * 30), SELL)["verdict"] == "gone"
+    assert me.judge(_found([-0.3, 0.1] * 30), SELL)["verdict"] == "not seen"
     assert me.judge(_found([1.0, -0.95] * 30), SELL)["verdict"] == "unclear"
     later = me.judge(_found(good + [-50.0] * 5), SELL)  # only the first 60 count
     assert later["months"] == 60 and later["verdict"] == "still there"

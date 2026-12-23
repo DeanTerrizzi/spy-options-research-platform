@@ -143,7 +143,7 @@ def judge(found: dict, today: date) -> dict:
     """The one judgment, on the first `JUDGE_MONTHS` months."""
     values = [t["pct"] for t in found["trades"][:JUDGE_MONTHS]]
     mean, se = statistics.fmean(values), statistics.stdev(values) / math.sqrt(len(values))
-    verdict = "still there" if mean > Z * se else "gone" if mean <= 0 else "unclear"
+    verdict = "still there" if mean > Z * se else "not seen" if mean <= 0 else "unclear"
     return {"judged": str(today), "months": len(values), "average": round(mean, 4),
             "low": round(mean - Z * se, 4), "up": sum(v > 0 for v in values),
             "verdict": verdict}  # fmt: skip
@@ -158,7 +158,8 @@ def verdict_words(v: dict) -> str:
             f"Treasury bills, after costs, with {v['up']} up")  # fmt: skip
     return {
         "still there": f"The rule is still there: {made}. That's beyond luck, and small.",
-        "gone": f"The rule is gone: {made}. The paper record is over.",
+        "not seen": f"The rule isn't seen here: {made}. If it still works a little, luck alone "
+        "could do that.",
         "unclear": f"No clear answer: {made}. That's within luck, so it proves nothing either way.",
     }[v["verdict"]]
 
