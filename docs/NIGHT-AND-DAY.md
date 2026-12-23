@@ -87,3 +87,17 @@ changed rule is a new idea, judged on days to come.
   ever computed there about nights against days.
 - The bot trades SPY options. If a rule passes, the next step is a paper record on days to come, in
   shares, not money.
+
+## Settled while building it, before any result (2026-12-22)
+
+- **2,241 stocks** were among the 1,000 most traded of some month since December 2019; 279 of them are
+  on no list of Alpaca's any more. A company that changed its symbol is there once, under its last one.
+- **78 times a stock's prices ended for good** in a month it could be held. All were read by name: three
+  were failed banks (Silicon Valley Bank, Signature, First Republic), counted as a total loss from their
+  last close; the rest merged or changed symbols, and count as sold at their last close.
+- **SPY's dividends** are counted in its nights, as the stocks' are in theirs.
+- **Crossing the spread** (described only) is priced by how much the stock trades a day: half the
+  spread near the close and at 9:31 is 1.7 and 10.4 hundredths of a percent over $500 million, 2.5 and
+  22.4 over $100 million, 2.9 and 36.2 over $30 million, 4.4 and 68 under it.
+- Only the judged result of a rule carries a verdict, and nothing can be fetched or explored again once
+  the check has run.
