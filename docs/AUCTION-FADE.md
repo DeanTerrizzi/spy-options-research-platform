@@ -171,3 +171,40 @@ is explored before anything is checked.
 **The bar** counts all eleven versions tried on these days: one-sided 0.05 / 11, and both years up. The check is
 still one check, on 2020 to 2022 and 2025 to 2026-12-22, for whatever got there in either round, one version an
 auction.
+
+## The second round: some of it comes back, not enough (2026-12-23)
+
+2023 and 2024, 502 sessions, in hundredths of a percent of the money a day:
+
+| Version | After costs | t | Before costs | t | Fills a day | 2023 | 2024 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `miss`, K = 2 | −2.3 | −1.0 | +1.5 | 0.6 | 19 | +0.1 | −4.7 |
+| `miss`, K = 3 | −1.8 | −0.9 | +0.1 | 0.0 | 8 | +0.8 | −4.4 |
+| `miss`, K = 5 | −0.9 | −0.8 | −0.4 | −0.4 | 2 | +1.0 | −2.8 |
+
+- **None got there, and this was the best case.** By the plan that ends it: no slower version is tried.
+- **The closing auction lands very near the last trade:** 0.03% away on average in these stocks, and more than
+  0.10% away one time in 25.
+- **When it's that far, about a quarter comes back** by the next morning's opening auction (23%, give or take 14).
+  The average such miss is 0.15%, so that's 0.035% a fill, against costs of 0.052%. On 2010 to 2018 the paper
+  found that most of it came back.
+- **One fill made two thirds of the +1.5.** First Republic Bank was sold short at the close on the Friday before
+  regulators seized it, and never opened again. The rules count that as the whole price made.
+- **Counted twice,** the second time from the raw files with none of this module's code. K = 3 and K = 5 agree to within
+  0.03. For K = 2 the second count has 0.5, and First Republic, which it had no price for, is the difference.
+
+## What came of it all
+
+**Not found.** None of eleven versions got there, so the check has nothing to judge, and 2020 to 2022 and 2025 to 2026
+weren't looked at.
+
+- **What flattered it, and it still lost.** The hedge fills in the same auction, though an order's fill is known only
+  afterwards. The day's money is split by how many orders filled, which nobody knows beforehand. And a thousand
+  orders wait at once, when a broker wants the money behind each of them.
+- **It says "too small to pay", not "nothing there".** A stock's night varies by about 2.5%, so 502 days can't pin down
+  a few hundredths of a percent. At the very best (one-sided 95%) `miss` with K = 2 made 0.075% a fill before
+  costs, which would leave 0.02%.
+- **For the bot:** nothing. An auction is one of the few places where a small order pays no spread, and even there
+  standing on the other side doesn't pay for itself.
+
+2023 and 2024 are spent for these rules.
