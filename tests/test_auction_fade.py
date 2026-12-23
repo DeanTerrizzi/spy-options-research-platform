@@ -166,6 +166,29 @@ def test_the_close_is_taken_the_other_side_of_until_the_next_open(monkeypatch):
     assert af.at_the_close(market, month, J, 3.0, late, finish) == []
 
 
+def test_the_auctions_own_miss_is_never_waited_for_too_close():
+    o, c = _calm(0.0)
+    c[AT] = 99.85  # 0.15% under its last trade before 4:00
+    market = _market({"DOWN": (o, c)})
+    month, last = _month(market), np.array([100.0])
+
+    def fills(usual: float) -> int:
+        return len(af.at_the_close(market, month, J, 2.0, last, np.array([usual]), af.LEAST_AWAY))
+
+    assert fills(0.0001) == 1  # two usual misses are 0.02%, so the limit waits at 0.10%
+    assert fills(0.0007) == 1 and fills(0.0008) == 0  # 0.14%, 0.16%
+    assert fills(math.nan) == 0  # nothing known of its misses: no order
+    c[AT] = 99.95
+    market = _market({"DOWN": (o, c)})
+    month = _month(market)
+    assert fills(0.0001) == 0
+
+
+def test_the_second_rounds_bar_counts_the_first():
+    assert (af.tried(1), af.tried(2)) == (8, 11)
+    assert set(af.ROUNDS[1]) | set(af.ROUNDS[2]) == set(af.VERSIONS)
+
+
 def test_a_days_money_is_split_with_no_fill_getting_much():
     fill = af.Fill(DAYS[0], "A", 1, 0.02, 0.001)
     assert af.day_result([]) == 0
@@ -242,11 +265,17 @@ def test_the_auctions_and_the_late_prices_are_kept_a_month_at_a_time(tmp_path, m
         assert f["open"][0, J] == 95 and f["close_dollars"][0, J] == 97 * 5000
     late = af.Late(tmp_path, market.stocks, [2])
     assert late.price[0, AT] == 96.5 and np.isnan(late.price[1, AT])
+    assert np.isnan(af.Late(tmp_path, market.stocks, [2], "last").price).all()  # kept apart
+    asked.clear()
+    af.fetch_late(tmp_path, market.stocks, 2, ("k", "s"), get, "last")
+    assert len(asked) == len(MARCH)
+    assert "T20%3A55%3A00Z" in asked[0] and "T20%3A59%3A59Z" in asked[0]  # 3:55 to 4:00 in UTC
+    assert af.Late(tmp_path, market.stocks, [2], "last").price[0, AT] == 96.5
 
 
 def test_only_the_best_version_of_each_auction_goes_on():
     found = {v: {"passes": True, "t": k} for k, v in enumerate(af.VERSIONS)}
-    assert af.finalists(found) == ["open, 3, no news", "close, 3"]
+    assert af.finalists(found) == ["open, 3, no news", "miss, 5"]  # one at the close, not two
     found = {v: {"passes": v == "open, 1", "t": 3.0} for v in af.VERSIONS}
     assert af.finalists(found) == ["open, 1"]
 
@@ -254,7 +283,10 @@ def test_only_the_best_version_of_each_auction_goes_on():
 def test_the_check_runs_once_and_locks_what_it_was_made_from(tmp_path, monkeypatch):
     with pytest.raises(SystemExit, match="explore"):
         af.check(tmp_path)
-    af._keep(tmp_path, "explore.json", {"finalists": []})
+    af._keep(tmp_path, "explore.json", {"finalists": [], "versions": {}})
+    with pytest.raises(SystemExit, match="explore 2"):
+        af.check(tmp_path)
+    af._keep(tmp_path, "explore-2.json", {"finalists": [], "versions": {}})
     assert af.check(tmp_path)["finalists"] == []  # nothing is read: there are no prices here
     with pytest.raises(SystemExit, match="once"):
         af.check(tmp_path)

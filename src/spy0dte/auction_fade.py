@@ -2,14 +2,16 @@
 the owner: "extensive research on this bot ... possibly find an edge"). At the opening and the
 closing auction a small order pays no spread, and some people have to trade whatever the price is.
 `open` waits there with limit orders each morning, far from where a stock should open, and is out
-at the close; `close` does the same at the closing auction and is out at the next open.
+at the close; `close` does the same at the closing auction and is out at the next open. `miss`, the
+second round, goes by the last trade before 4:00: how far the closing auction itself lands off it.
 
 The stocks are night_and_day.py's: the 1,000 most traded of the month before, gone companies
-included. Each fill is hedged with SPY. `explore` runs the eight versions on 2023-2024; `check`
+included. Each fill is hedged with SPY. `explore` runs a round's versions on 2023-2024; `check`
 runs what got there once, on 2020-2022 and 2025-2026. It only measures: nothing here trades.
 
     uv run python -m spy0dte.auction_fade --fetch explore | check
-    uv run python -m spy0dte.auction_fade --explore | --check
+    uv run python -m spy0dte.auction_fade --explore 1 | 2
+    uv run python -m spy0dte.auction_fade --check
 """
 
 from __future__ import annotations
@@ -23,7 +25,7 @@ from collections.abc import Iterable
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
 from datetime import date, datetime, time, timedelta
-from functools import cached_property
+from functools import cached_property, partial
 from pathlib import Path
 
 import numpy as np
@@ -47,11 +49,15 @@ BEFORE_OPEN = time(9, 27)  # SPY's price then is what a stock's fair open goes b
 NEWS_BY = time(9, 22)  # a story takes five minutes to be of use, as the bot's do
 # At 3:49 the closing orders go in: the New York Stock Exchange stops taking them at 3:50.
 LATE = time(15, 45), time(15, 48, 59)  # where its last price before then is looked for
+LAST = time(15, 55), time(15, 59, 59)  # and before 4:00, for `miss`
+LEAST_AWAY = 0.001  # `miss` never waits closer than this: in and out cost about half of it
 LEFT_OUT = (date(2023, 1, 24),)  # NYSE's opening auctions failed and it cancelled the trades
+WINDOWS = {"late": LATE, "last": LAST}
 BATCH = 300  # symbols a request
 
-OPEN, CLOSE = "open", "close"
-# Each version: the auction, how many usual moves away the limits are, only stocks without news.
+OPEN, CLOSE, MISS = "open", "close", "miss"
+AUCTION = {OPEN: OPEN, CLOSE: CLOSE, MISS: CLOSE}
+# Each version: the rule, how many usual moves away the limits are, only stocks without news.
 VERSIONS = {
     "open, 1": (OPEN, 1.0, False),
     "open, 2": (OPEN, 2.0, False),
@@ -61,7 +67,13 @@ VERSIONS = {
     "open, 3, no news": (OPEN, 3.0, True),
     "close, 2": (CLOSE, 2.0, False),
     "close, 3": (CLOSE, 3.0, False),
+    "miss, 2": (MISS, 2.0, False),
+    "miss, 3": (MISS, 3.0, False),
+    "miss, 5": (MISS, 5.0, False),
 }
+ROUNDS = {1: [v for v in VERSIONS if VERSIONS[v][0] != MISS],
+          2: [v for v in VERSIONS if VERSIONS[v][0] == MISS]}  # fmt: skip
+EXPLORED = {1: "explore.json", 2: "explore-2.json"}
 
 
 def _path(data_dir: Path, name: str) -> Path:
@@ -112,10 +124,11 @@ def fetch_auctions(data_dir: Path, stocks: nd.Stocks, k: int, keys=None, get=Non
                         close_dollars=table[3])  # fmt: skip
 
 
-def fetch_late(data_dir: Path, stocks: nd.Stocks, k: int, keys=None, get=None) -> None:
-    """Each stock's last price before 3:49 on every day of a month, for the month's own stocks and
-    the next month's (which look back into it)."""
-    path = _month_file(data_dir, "late", stocks.months[k].key)
+def fetch_late(data_dir: Path, stocks: nd.Stocks, k: int, keys=None, get=None,
+               what: str = "late") -> None:  # fmt: skip
+    """Each stock's last price before 3:49 (or, for "last", before 4:00) on every day of a month,
+    for the month's own stocks and the next month's (which look back into it)."""
+    path, window = _month_file(data_dir, what, stocks.months[k].key), WINDOWS[what]
     if path.exists():
         return
     keys = in_play._keys(keys)
@@ -131,7 +144,7 @@ def fetch_late(data_dir: Path, stocks: nd.Stocks, k: int, keys=None, get=None) -
             continue  # it closes at 1 PM: there's no 3:49
         for n in range(0, len(symbols), BATCH):
             query = in_play._query(symbols[n : n + BATCH], "1Min",
-                                   *(in_play._at(d, t) for t in LATE))  # fmt: skip
+                                   *(in_play._at(d, t) for t in window))  # fmt: skip
             for page in in_play.bars_pages(query, keys, get):
                 for s, bars in page.items():
                     if bars:  # in order, so the last page's last bar stands
@@ -174,8 +187,10 @@ def fetch(data_dir: Path, spans: list[tuple[date, date]], keys=None, get=None, l
     fetch_spy(data_dir, spans, keys, get)
     log("  SPY kept")
     ks = nd.traded_months(stocks, spans)
-    jobs = [(fetch_auctions, k) for k in ks]
-    jobs += [(fetch_late, k) for k in sorted({m for n in ks for m in (n - 1, n)})]
+    jobs: list[tuple] = [(fetch_auctions, k) for k in ks]
+    for what in WINDOWS:
+        back = sorted({m for n in ks for m in (n - 1, n)})
+        jobs += [(partial(fetch_late, what=what), k) for k in back]
     done, lock = [0], threading.Lock()
 
     def one(job) -> None:
@@ -396,9 +411,10 @@ def beyond(price: float, fair: float, away: float) -> int:
 
 
 def at_the_close(market: Market, month: Month, j: int, away: float, late: np.ndarray,
-                 finish: np.ndarray) -> list[Fill]:  # fmt: skip
+                 finish: np.ndarray, least: float = 0.0) -> list[Fill]:  # fmt: skip
     """The fills of an afternoon's limit orders, out at the next open. `late` is each stock's
-    price at 3:49 that day and `finish` how much its last minutes usually vary."""
+    price at 3:49 that day (or its last before 4:00), `finish` how much the auction usually varies
+    from it, and `least` the closest a limit waits."""
     p, column = month.prices, month.prices.columns[j]
     days = market.stocks.raw.days
     spy = p.night("SPY", j)
@@ -410,7 +426,8 @@ def at_the_close(market: Market, month: Month, j: int, away: float, late: np.nda
         price = p.close[s][j]
         if not month.close_dollars[i, j] >= LEAST_DOLLARS:
             continue
-        side = beyond(price, late[i], away * finish[i])
+        # A stock with too few sessions behind it has no usual, so no order (NaN stays NaN).
+        side = beyond(price, late[i], np.maximum(away * finish[i], least))
         if side and (made := p.night(s, j)) is not None:
             cost = _fees(price, p.close["SPY"][j]) + (borrowed if side < 0 else 0.0)
             out.append(Fill(days[column], s, side, side * (made - spy), cost))
@@ -418,13 +435,15 @@ def at_the_close(market: Market, month: Month, j: int, away: float, late: np.nda
 
 
 class Late:
-    """The 3:49 prices, and how much the move from there to the closing auction usually varies."""
+    """The prices at 3:49 (or, for "last", the last before 4:00), and how much the move from there
+    to the closing auction usually varies."""
 
-    def __init__(self, data_dir: Path, stocks: nd.Stocks, months: Iterable[int]) -> None:
+    def __init__(self, data_dir: Path, stocks: nd.Stocks, months: Iterable[int],
+                 what: str = "late") -> None:  # fmt: skip
         shape = (len(stocks.raw.symbols), len(stocks.raw.days))
         self.price = np.full(shape, np.nan)
         for k in sorted({m for n in months for m in (n - 1, n)}):
-            path = _month_file(data_dir, "late", stocks.months[k].key)
+            path = _month_file(data_dir, what, stocks.months[k].key)
             if path.exists():
                 with np.load(path) as f:
                     rows = [stocks.row[str(s)] for s in f["symbols"]]
@@ -463,7 +482,7 @@ def run(data_dir: Path, spans: list[tuple[date, date]], z: float,
                     nd.load_candles(_path(data_dir, "spy-all.npz")),
                     {date.fromisoformat(d): p for d, p in before.items()})  # fmt: skip
     ks = nd.traded_months(stocks, spans)
-    late = Late(data_dir, stocks, ks)
+    late, last = (Late(data_dir, stocks, ks, what) for what in WINDOWS)
     days = stocks.raw.days
     mornings = [(days[c - 1], days[c]) for k in ks for c in stocks.months[k].columns]
     news = with_news(data_dir, mornings, new_names(data_dir))
@@ -477,12 +496,13 @@ def run(data_dir: Path, spans: list[tuple[date, date]], z: float,
                 continue  # the data's last day has no morning after it
             day = days[column]
             for v in versions:
-                auction, away, quiet = VERSIONS[v]
-                if auction == OPEN:
+                rule, away, quiet = VERSIONS[v]
+                if rule == OPEN:
                     got = at_the_open(market, month, j, away, news[day] if quiet else frozenset())
                 else:
-                    got = at_the_close(market, month, j, away, late.price[rows, column],
-                                       late.finish[rows, column])  # fmt: skip
+                    by, least = (last, LEAST_AWAY) if rule == MISS else (late, 0.0)
+                    got = at_the_close(market, month, j, away, by.price[rows, column],
+                                       by.finish[rows, column], least)  # fmt: skip
                 fills[v][day] = got
     return {v: judged(fills[v], spans, z) for v in versions}
 
@@ -530,27 +550,34 @@ def finalists(found: dict) -> list[str]:
     """The versions that got there, one an auction: the one with the highest t-statistic."""
     out = []
     for auction in (OPEN, CLOSE):
-        there = [v for v in VERSIONS if VERSIONS[v][0] == auction and found[v]["passes"]]
+        there = [v for v in found if AUCTION[VERSIONS[v][0]] == auction and found[v]["passes"]]
         if there:
             out.append(max(there, key=lambda v: found[v]["t"]))
     return out
 
 
-def explore(data_dir: Path) -> dict:
+def tried(of: int) -> int:
+    """How many versions had been tried on the exploring years by the end of a round."""
+    return sum(len(ROUNDS[r]) for r in ROUNDS if r <= of)
+
+
+def explore(data_dir: Path, of: int = 1) -> dict:
+    """A round's versions on the exploring years, its bar counting the rounds before it."""
     _still_open(data_dir)
-    z = statistics.NormalDist().inv_cdf(1 - 0.05 / len(VERSIONS))
+    z = statistics.NormalDist().inv_cdf(1 - 0.05 / tried(of))
     years = [(date(y, 1, 1), date(y, 12, 31)) for y in (2023, 2024)]
-    found = run(data_dir, years, z)
-    return _keep(data_dir, "explore.json", {"finalists": finalists(found), "versions": found})
+    found = run(data_dir, years, z, ROUNDS[of])
+    return _keep(data_dir, EXPLORED[of], {"finalists": finalists(found), "versions": found})
 
 
 def check(data_dir: Path) -> dict:
     """The versions that got there, once, on the years kept apart."""
     if _file(data_dir, "check.json").exists():
         raise SystemExit("Already checked: a check runs once (data/research/auction-fade).")
-    if not _file(data_dir, "explore.json").exists():
-        raise SystemExit("Run --explore first.")
-    chosen = json.loads(_file(data_dir, "explore.json").read_text())["finalists"]
+    if not all(_file(data_dir, name).exists() for name in EXPLORED.values()):
+        raise SystemExit("Run --explore 1 and --explore 2 first.")
+    rounds = [json.loads(_file(data_dir, name).read_text()) for name in EXPLORED.values()]
+    chosen = finalists({v: r["versions"][v] for r in rounds for v in r["finalists"]})
     kept = {"run": str(datetime.now(ET).date()), "finalists": chosen}
     if not chosen:
         return _keep(data_dir, "check.json", kept)
@@ -566,7 +593,7 @@ def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     parser.add_argument("--data", type=Path, default=Path("data"))
     parser.add_argument("--fetch", choices=("explore", "check"))
-    parser.add_argument("--explore", action="store_true")
+    parser.add_argument("--explore", type=int, choices=tuple(ROUNDS))
     parser.add_argument("--check", action="store_true")
     args = parser.parse_args()
     if args.fetch:
@@ -574,7 +601,7 @@ def main() -> None:
         fetch(args.data, [EXPLORE] if args.fetch == "explore" else list(CHECK),
               log=lambda line: print(line, flush=True))  # fmt: skip
     if args.explore:
-        print(json.dumps(explore(args.data), indent=1))
+        print(json.dumps(explore(args.data, args.explore), indent=1))
     if args.check:
         print(json.dumps(check(args.data), indent=1))
 
