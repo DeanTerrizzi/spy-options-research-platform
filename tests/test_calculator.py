@@ -144,7 +144,8 @@ def _kept_days(tmp_path) -> None:
     )
     _keep(tmp_path, once_a_day.DAYS, D2, {"names": ["orb-30"], "trades": [[0, 5, 9, 999.0]]})
     _keep(tmp_path, day_kinds.DAYS, D2, {"names": ["vwap-pullback", "orb-30"],
-                                         "trades": [[1, 5, 9, 25.0]]})  # fmt: skip
+                                         "trades": [[1, 5, 9, 25.0]],
+                                         "exits": str(day_kinds.SEEDED)})  # fmt: skip
     _keep(tmp_path, day_kinds.DAYS, "2026-11-16", {"none": True})
 
 

@@ -1216,7 +1216,11 @@ trading code a night; `sorts.json` keeps each evening's groups, so a row says wh
 than `MIN_TRADES` on either kind: not sorted. The days after `SEEDED` are kept apart (`fresh`, the
 page's "New days"): the years before were looked at many times. The app's page (`view-kinds`,
 `/api/day-kinds`) only reads the summary. It describes days gone (a day's kind is known only
-after the close) and changes no trade.
+after the close) and changes no trade. Every day through `SEEDED` is replayed at `SEEDED`'s exits
+(`exits_day`), and its file says so (`exits`). From 2026-11-25 to 12-22 the nightly catch-up
+replayed 741 of them at their own day's exits, the old scalping ones, so this page and the
+calculator showed the years far too low (−$482,709 for −$185,973 on those days). A file without
+the stamp isn't read, and once_a_day's replay stands until the day is replayed again.
 
 ## Every pair of indicators
 

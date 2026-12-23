@@ -89,6 +89,34 @@ def test_a_day_kept_here_comes_before_once_a_days(tmp_path):
     assert dk.to_replay(tmp_path, [early, late], "newer", None) == [late, early]
 
 
+def test_the_years_are_replayed_at_seededs_exits_not_their_own_days(tmp_path, monkeypatch):
+    from spy0dte import exits
+
+    asked = []
+    monkeypatch.setattr(exits, "in_force", lambda data_dir, day: asked.append(day) or {"a": {}})
+    long_ago, late = date(2024, 3, 18), dk.SEEDED + timedelta(days=3)
+    for day in (long_ago, dk.SEEDED, late):
+        assert dk.exits_for(tmp_path, day, ["a", "b"]) == {"a": {}, "b": None}
+    assert asked == [dk.SEEDED, dk.SEEDED, late]
+
+
+def test_a_day_replayed_at_its_own_days_exits_gives_way_to_once_a_days(tmp_path):
+    # From 2026-11-25 to 12-22 the years were replayed at the wrong exits: those files don't say
+    # which they traded, so once_a_day's replay stands until the day is replayed again.
+    early, late = dk.SEEDED - timedelta(days=1), dk.SEEDED + timedelta(days=3)
+    for path in (once_a_day._path(tmp_path, early), dk._path(tmp_path, early)):
+        path.parent.mkdir(parents=True, exist_ok=True)
+    once_a_day._path(tmp_path, early).write_text(json.dumps({"trades": [], "version": "old"}))
+    here = {"trades": [], "version": "new"}
+    dk._path(tmp_path, early).write_text(json.dumps(here))
+    assert dk.kept(tmp_path, early)["version"] == "old"
+    assert dk.to_replay(tmp_path, [early], "new", None) == [early]
+    dk._path(tmp_path, early).write_text(json.dumps(here | {"exits": str(dk.SEEDED)}))
+    assert dk.kept(tmp_path, early)["version"] == "new"
+    dk._path(tmp_path, late).write_text(json.dumps(here))  # each day after trades its own exits
+    assert dk.kept(tmp_path, late)["version"] == "new"
+
+
 def test_it_remembers_when_a_strategy_changed_group(tmp_path):
     def evening(through, groups):
         found = {
@@ -131,6 +159,7 @@ def test_the_evening_step_replays_what_it_lacks_and_keeps_the_summary(tmp_path, 
             path = dk._path(data_dir, day)
             path.parent.mkdir(parents=True, exist_ok=True)
             path.write_text(json.dumps({"day": str(day), "names": names, "version": "v1",
+                                        "exits": str(dk.exits_day(day)),
                                         "trades": [[0, 5, 9, pnl], [1, 5, 9, -pnl]]}))  # fmt: skip
         return []
 

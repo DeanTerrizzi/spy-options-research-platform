@@ -61,20 +61,32 @@ def _path(data_dir: Path, day: date) -> Path:
 
 def kept(data_dir: Path, day: date) -> dict | None:
     """The day as kept here, else once_a_day's own replay of it (through `SEEDED`), for whatever
-    code it was kept; None if neither has it."""
-    for path in (_path(data_dir, day), once_a_day._path(data_dir, day) if day <= SEEDED else None):
-        found = _read(path) if path else None
-        if isinstance(found, dict) and ("trades" in found or found.get("none")):
-            return found
+    code it was kept; None if neither has it. A day through `SEEDED` counts here only if it says
+    it traded `SEEDED`'s exits: from 2026-11-25 to 12-22 such days were replayed at the exits of
+    their own day, which for the years before 2026-10-28 are the old scalping ones."""
+    here = _read(_path(data_dir, day))
+    if isinstance(here, dict) and (
+        here.get("none")
+        or ("trades" in here and (day > SEEDED or here.get("exits") == str(SEEDED)))
+    ):
+        return here
+    found = _read(once_a_day._path(data_dir, day)) if day <= SEEDED else None
+    if isinstance(found, dict) and ("trades" in found or found.get("none")):
+        return found
     return None
 
 
+def exits_day(day: date) -> date:
+    """The day whose exits `day` is replayed at: `SEEDED` for every day up to it, as once_a_day.py
+    replayed them, and each day after at its own."""
+    return max(day, SEEDED)
+
+
 def exits_for(data_dir: Path, day: date, names: list[str]) -> dict[str, dict | None]:
-    """The exits each strategy trades `day` with: those of `SEEDED` up to it, as once_a_day.py
-    replayed them, and those in force on the day after it."""
+    """The exits each strategy trades `day` with: those in force on its `exits_day`."""
     from spy0dte import exits
 
-    found = exits.in_force(data_dir, min(day, SEEDED) if day <= SEEDED else day)
+    found = exits.in_force(data_dir, exits_day(day))
     return {n: found.get(n) for n in names}
 
 
@@ -107,7 +119,8 @@ def replay(data_dir: Path, todo: list[date], names: list[str], log=print,
                 log(f"  {day}: {found['error']}")
                 continue
             kept_as = found or {"day": str(day), "none": True}  # can't be replayed: not again
-            _path(data_dir, day).write_text(json.dumps(kept_as | {"version": current}))
+            stamp = {"version": current, "exits": str(exits_day(day))}
+            _path(data_dir, day).write_text(json.dumps(kept_as | stamp))
     return troubles
 
 

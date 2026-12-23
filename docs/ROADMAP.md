@@ -242,16 +242,16 @@ Each one written down before looking, judged walk-forward, confirmed on years no
       trade's loss at the strategies' own exits, and all of it at the exits traded now, which were chosen
       partly from the same days. Without a commission the trades still lose $1.44, or about break even.
       It's no edge, but it's the largest saving found, if another broker fills as well.
-    - **Waiting for the owner's word: small-holder buyouts** ("odd-lot" tender offers), read about and not
-      tested. When a company offers to buy back some of its shares, the SEC's Rule 13e-4 lets it take
-      everyone with fewer than 100 shares in full before it cuts the others back. So buying 99 shares below
+    - **Turned down: small-holder buyouts** ("odd-lot" tender offers), read about and not tested. The owner
+      said no on 2026-12-23, so this isn't to be raised again. When a company offers to buy back some of its
+      shares, the SEC's Rule 13e-4 lets it take everyone with fewer than 100 shares in full before it cuts the others back. So buying 99 shares below
       the offer and selling them to the company is one of the few trades where being small is the advantage.
       Buying before an offer's deadline and tendering made about 9% a trade on offers of 1962 to 2001, and
       [nothing any more on 2000 to 2015](https://ideas.repec.org/a/kap/rqfnac/v56y2021i4d10.1007_s11156-020-00935-4.html).
       Those abstracts don't say what a holder of under 100 shares makes, who isn't cut back. Expect little: listed
       companies make a few of these a quarter, one trade is 99 shares, tastytrade charges $50 to take part, and
       an offer can be changed or called off. The SEC's filings could answer it, but its site asks programs
-      for a contact address, which is the owner's to give. If they say yes, the plan comes first, as always.
+      for a contact address, which was the owner's to give.
 
 ## Step 4: real money, carefully (only once the bar is met)
 
