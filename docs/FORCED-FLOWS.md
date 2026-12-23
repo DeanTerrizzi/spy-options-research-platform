@@ -1,0 +1,100 @@
+# Forced flows: trades someone has to make
+
+The owner, 2026-12-22: "let's do some extensive research on this bot and see how we can improve it
+and possibly find an edge."
+
+This is the plan, written and committed before anything in it was computed. The code is
+`src/spy0dte/forced_flows.py`. It only measures: nothing here trades.
+
+## Why this, and why it's different
+
+Every study so far asked whether SPY's own candles, options, news or order book tell where it goes
+next. None did. This one starts from the other end: **who has to trade, at a known time, whatever the
+price?** A pension fund that must hold 60% stocks and 40% bonds has to sell stocks after they've
+risen more than bonds, and buy them after they've fallen. A bond index fund has to buy the month's
+new Treasuries on the last day of the month. Trades like that push prices for a while, and anyone who
+knows they're coming can be there first. That's a reason for an edge, not just a pattern.
+
+Two such flows are published, with rules simple enough to use exactly as written and decades of days
+behind them. Neither has ever been looked at in this project.
+
+## 1. Rebalancing (`rebalancing`)
+
+**The source:** Harvey, Mazzoleni and Melone, "The Unintended Consequences of Rebalancing" (NBER
+working paper 33554, 2025; read in its version of January 14, 2026). On 1997-09-10 to 2023-03-17 they
+find that when their signals say stocks are overweight by one standard deviation, the S&P 500 falls
+about 16 hundredths of a percent the next day, and that trading on it made 10.2% a year with a Sharpe
+ratio of 1.11 (the S&P's own was 0.35).
+
+**The rule, as published** (their section 4 and appendix B; nothing tuned):
+
+1. Pretend portfolios of 60% S&P 500 and 40% 10-year Treasury notes, whose weights drift each day
+   with the two returns.
+2. **Threshold:** 26 of them, each put back to 60/40 the day after its stock weight has drifted at
+   least δ from 60%, for δ = 0%, 0.1%, ... 2.5%. The signal is the average drift of the 26.
+3. **Calendar:** one more, put back to 60/40 on each month's last trading day. Its signal is its drift.
+4. **The position** held over the next day is the average of two parts:
+   - minus the Threshold signal divided by 1.5%;
+   - for the calendar: on each of a month's last five trading days, minus the sign of the Calendar
+     signal; on a new month's first trading day, plus the sign it had four trading days before; zero
+     on every other day.
+5. A position of +0.5 is half the account long stocks and the same amount short Treasuries, and the
+   other way round when it's minus.
+
+**First, is the code right?** On the paper's own days, from the S&P 500's closes (Cboe) and the
+10-year note's daily return worked out from the Treasury's own 10-year yield (as the paper's
+long-history table does it). The check doesn't run unless this gives a Sharpe ratio between 0.8 and
+1.4 and, in the paper's regression without its extra controls, coefficients within two standard errors
+of its long-history table's (Threshold −0.37, Calendar in the last week −0.26).
+
+**The check, once:** 2023-03-20 to 2026-12-22, the days after the paper's data.
+- **Traded for real prices:** SPY and IEF (the 7-10 year Treasury fund). Each day's signal is worked
+  out from the 3:55 PM prices, every return being from one 3:55 PM to the next (12:55 on a half day),
+  and the position is changed at the next minute's first price, a cent a share worse.
+- **Costs:** the SEC's and FINRA's fees on every sale, half a percent a year on whatever is held
+  short, and what the money would have earned in 3-month Treasury bills on whatever is held long. SPY's
+  and IEF's dividends count, paid when short.
+- **It passes** if its average day after costs is above zero at one-sided 97.5% (two ideas are
+  checked here, so 0.05 / 2), and both halves of the days made money.
+- **Described beside it, not judged:** SPY alone (no Treasury leg), each half of the signal, each
+  year, and the same days without the ten best.
+
+**When in the day:** the paper says nothing about it, and it decides whether an option that expires
+the same day can use it. Explored on 2016-01-04 to 2023-03-17 with SPY's minutes: SPY's move in each of
+four parts of the next day against the position: overnight (3:56 PM to the open), the first hour, the
+middle (10:30 to 3:30), and the last part (3:30 to 3:56). A part whose link with the position is above
+zero at one-sided 0.05 / 4 is looked at once on the days after 2023-03-17, at 0.05 divided by however
+many get there.
+
+## 2. Treasuries at the end of the month (`month-end`)
+
+**The source:** Hartley and Schwarz, "Predictable End-of-Month Treasury Returns" (2019). On 1990 to
+2018, 10-year Treasuries earned about 0.25% over cash in the last three trading days of a month, which
+is all they earned over cash: the rest of the month gave nothing. They put it down to index funds and
+insurers buying at month-end. Sharpe ratio about 1 after costs.
+
+**The rule:** buy at the close three trading days before the month's last (so it's held for the last
+three days), sell at the month's last close.
+
+**The check, once:** January 2019 to November 2026 (95 months), the days after the paper's data.
+- **Traded for real prices:** IEF, bought and sold at 3:56 PM's first price, a cent a share worse
+  each way, with the fees on the sale, less what the money would have earned in Treasury bills.
+- **It passes** if its average month is above zero at one-sided 97.5%, and both halves of the months
+  made money.
+- **Described beside it:** TLT (20 years and over), the rest of each month held the same way, each year.
+
+## What's known going in
+
+- The rebalancing authors say in a footnote that their results through 2025 "become even stronger".
+  So its days to the end of 2025 aren't unknown to the world, only to this project. 2026 is.
+- It's a kind of reversal, and this project has already described SPY's bounces after bad days and
+  weeks on 2023-2026 (docs/MARKET-FACTORS.md, docs/SWING-IDEAS.md). The rule itself was never computed.
+- The month-end effect was already smaller in 2015-2018 than before.
+- Published edges fade once they're known. A pass here says it hasn't yet.
+- Both would need shares, and the first needs selling short: things the bot doesn't trade. If one
+  passes, the next step is a paper record on days to come, not money.
+
+## Judged once
+
+`check` refuses to run twice, and keeps what it found in data/research/forced-flows/check.json. A
+changed rule is a new idea, judged on days to come.
