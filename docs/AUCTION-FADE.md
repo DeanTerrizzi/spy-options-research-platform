@@ -188,6 +188,9 @@ auction.
 - **When it's that far, about a quarter comes back** by the next morning's opening auction (23%, give or take 14).
   The average such miss is 0.15%, so that's 0.035% a fill, against costs of 0.052%. On 2010 to 2018 the paper
   found that most of it came back.
+- **No corner of it clearly pays** (looked at afterwards, so described only). Stocks listed on the New York Stock
+  Exchange gave back 39% (give or take 15), or 0.057%, about what a fill costs, and Nasdaq's 17% (25). In 2023 it was
+  44%, or 0.066%, and in 2024 it was 8%, or 0.012%.
 - **One fill made two thirds of the +1.5.** First Republic Bank was sold short at the close on the Friday before
   regulators seized it, and never opened again. The rules count that as the whole price made.
 - **Counted twice,** the second time from the raw files with none of this module's code. K = 3 and K = 5 agree to within
