@@ -324,11 +324,11 @@ def biggest(prints: list[dict] | None) -> float:
     return float(best["p"]) if best and best.get("p") else float("nan")
 
 
-def fetch_auctions(symbols: list[str], first: date, last: date, keys=None,
-                   get=None) -> dict[str, dict[date, tuple[float, float]]]:  # fmt: skip
-    """{symbol: {day: (opening auction's price, closing auction's)}}."""
+def auction_prints(symbols: list[str], first: date, last: date, keys=None,
+                   get=None) -> dict[str, dict[date, dict[str, list[dict]]]]:  # fmt: skip
+    """{symbol: {day: its opening ("o") and closing ("c") auctions' prints}}."""
     keys, get = in_play._keys(keys), get or history._alpaca_get
-    out: dict[str, dict[date, tuple[float, float]]] = {}
+    out: dict[str, dict[date, dict[str, list[dict]]]] = {}
     for k in range(0, len(symbols), in_play.DAILY_BATCH):
         query = {"symbols": ",".join(symbols[k : k + in_play.DAILY_BATCH]), "feed": "sip",
                  "start": in_play._stamp(in_play._at(first, time(4))), "limit": 10_000,
@@ -338,16 +338,21 @@ def fetch_auctions(symbols: list[str], first: date, last: date, keys=None,
             data = in_play._get_retrying(url, keys, get, clock.sleep)
             for symbol, days in (data.get("auctions") or {}).items():
                 mine = out.setdefault(symbol, {})
-                for d in days:
-                    day = date.fromisoformat(d["d"])
-                    now = biggest(d.get("o")), biggest(d.get("c"))
-                    was = mine.get(day, (math.nan, math.nan))  # a day can be split over two pages
-                    mine[day] = tuple(w if math.isnan(n) else n
-                                      for n, w in zip(now, was, strict=True))  # fmt: skip
+                for d in days:  # a day can be split over two pages
+                    day = mine.setdefault(date.fromisoformat(d["d"]), {"o": [], "c": []})
+                    for end in ("o", "c"):
+                        day[end] += d.get(end) or []
             if not (token := data.get("next_page_token")):
                 break
             query["page_token"] = token
     return out
+
+
+def fetch_auctions(symbols: list[str], first: date, last: date, keys=None,
+                   get=None) -> dict[str, dict[date, tuple[float, float]]]:  # fmt: skip
+    """{symbol: {day: (opening auction's price, closing auction's)}}."""
+    return {s: {d: (biggest(a["o"]), biggest(a["c"])) for d, a in days.items()}
+            for s, days in auction_prints(symbols, first, last, keys, get).items()}  # fmt: skip
 
 
 def _auctions_path(data_dir: Path, key: tuple[int, int]) -> Path:

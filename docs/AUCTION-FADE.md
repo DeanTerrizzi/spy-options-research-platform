@@ -93,6 +93,23 @@ What fills is sold (or bought back) in the next morning's opening auction. Two v
 `check` refuses to run twice, and nothing can be fetched or explored again after it. A changed rule is a
 new idea, judged on days to come.
 
+## Settled while building
+
+2026-12-23, after the plan was committed and before any price was fetched or any result computed:
+
+- **"Usual" needs at least 15** of a stock's last 20 sessions; with fewer there's no order.
+- **Bad prints.** An auction price outside the day's own range (by more than 0.1%) is an error in the data.
+  An order never fills on it, and where a trade has to get out there, the daily candle's price is used.
+- **Half days** (the market closes at 1 PM): no `close` orders, since the 3:49 rule has no meaning there. The
+  news for the next morning counts from 1 PM.
+- **A company that changed its symbol** keeps one line: the news filed under its old symbol counts for the
+  new one.
+- **A stock that never opened again** after `close` bought or shorted it counts as docs/NIGHT-AND-DAY.md
+  settled: paid out at its last price when it merged, a total loss for the three banks that failed.
+- **Not modeled, and each only flatters:** a stock down 10% can't be sold short at the going bid that day
+  and the next (the SEC's Rule 201), some shorts can't be borrowed at all, and our own order would move a
+  small auction a little.
+
 ## What's known going in
 
 - Professionals watch both auctions closely. What's left for a patient small order could be nothing.
