@@ -607,7 +607,10 @@ _ENTRIES: tuple[dict, ...] = (
         "holding the same fund as long at random after costs (the Swing trades page). Nothing "
         'trades on it. "Treasuries at the month\'s end", once only, at its 60th month (November '
         "2031): whether 10-year Treasuries held for a month's last three trading days still "
-        "beat Treasury bills after costs, on paper from 12/28/2026 (the Swing trades page).",
+        "beat Treasury bills after costs, on paper from 12/28/2026 (the Swing trades page). "
+        '"The switching account", once only, at its 500th day (about the end of 2028): whether '
+        "switching each month to the ten strategies that did best lately beats not switching, and "
+        "makes money, on paper from 1/4/2027 (the Strategies page).",
         "steps": (),
         "titles": (
             "SPY bot (",
@@ -624,6 +627,7 @@ _ENTRIES: tuple[dict, ...] = (
             "SPY bot: the shares desk",
             "SPY bot: the wider desk",
             "SPY bot: Treasuries at the month's end",
+            "SPY bot: the switching account",
             "SPY bot: tomorrow's strategies",
             "SPY bot: the week in review",
             "SPY bot: cheaper fills",
@@ -642,6 +646,7 @@ _ENTRIES: tuple[dict, ...] = (
             "shares desk",
             "wider desk",
             "treasuries",
+            "switching account",
         ),
     },
 )

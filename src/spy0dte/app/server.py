@@ -1210,6 +1210,17 @@ def candle_test(data_dir: Path) -> dict:
     return _candles[key]
 
 
+def switching_account(data_dir: Path) -> dict | None:
+    """The switching account's record (switching.py), as the evening run last kept it: None
+    until it has."""
+    from spy0dte import switching
+
+    try:
+        return switching.card(data_dir)
+    except (OSError, ValueError, KeyError):  # a damaged file mustn't take the page down
+        return None
+
+
 def past_winners(data_dir: Path) -> dict | None:
     """Whether picking past winners would have worked over the minute history
     (winners.py), as the nightly run last kept it: None until it has, or once the tested
@@ -1310,6 +1321,7 @@ def strategies(data_dir: Path) -> dict:
         if candles
         else None,
         "winners": past_winners(data_dir),
+        "switching": switching_account(data_dir),
         "premium": sellers_premium(data_dir),
         "overlap": overlap_map(data_dir),
     }

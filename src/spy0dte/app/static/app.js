@@ -4265,6 +4265,46 @@ function drawCandlesCheck(c) {
   box.textContent = `Candles: each strategy's entries were also replayed on ${plural(c.days, "day")} of minute candles (${span}), following SPY to the strategy's own exit: ${grades}; ${c.left_out} can't be replayed from candles. An option needs SPY to go its way by about ${needs}¢ a trade to pay for itself.${checked}${alike}${fresh} It can rule entries out; it can't prove a profit.`;
 }
 
+// The switching account: each month the ten strategies that did best lately, on paper.
+function drawSwitching(s) {
+  $("switching-card").classList.toggle("hidden", !s);
+  if (!s) return;
+  const t = s.totals, v = s.verdict;
+  const dated = { month: "long", day: "numeric", year: "numeric" };
+  const monthOf = (m, more = {}) => longDay(`${m}-01`, { month: "long", ...more });
+  $("switching-sub").textContent = v
+    ? `Judged once, on ${longDay(v.judged, dated)}. ${v.words}`
+    : `Each month, the ${s.top} strategies that made the most over the ${s.memory} trading days before it. Judged once, at its ${s.judge.days}th day: ${plural(t.days, "day")} so far.`;
+  $("switching-table").classList.toggle("hidden", !t.days);
+  $("switching-empty").classList.toggle("hidden", t.days > 0);
+  $("switching-next").textContent = t.months.length
+    ? `${monthOf(t.months[0].month)}'s ${s.top} are chosen. The first day is ${longDay(s.since, dated)}.`
+    : `The first ${s.top} are chosen the evening before ${longDay(s.since, dated)}, its first day.`;
+  const result = (mine, average) => el("td", { class: "num" },
+    el("span", { class: `strong ${tone(mine)}`, text: money(mine) }),
+    el("span", { class: "flag below", text: `${s.top} average ones: ${money(average)}` }));
+  const row = (name, m) => el("tr", {},
+    el("td", { class: "strong nowrap", text: name }),
+    el("td", { class: "num", text: String(m.days) }),
+    el("td", { class: "num muted", text: String(m.quiet) }),
+    result(m.switching, m.average),
+    result(m.switching_all, m.average_all),
+  );
+  const months = t.months.filter((m) => m.days).reverse();
+  fill($("switching-rows"), [
+    ...(months.length > 1 ? [row("In all", t)] : []),
+    ...months.map((m) => row(monthOf(m.month, { year: "numeric" }), m)),
+  ]);
+  const last = t.months[t.months.length - 1];
+  const names = !last ? "" : Object.entries(last.by).map(([n, x]) => (last.days ? `${n} ${money(x)}` : n)).join(", ");
+  $("switching-note").textContent = [
+    last ? `${monthOf(last.month)}'s ${s.top}: ${names}.` : "",
+    t.days ? `Its worst fall so far, sitting out the quiet days: ${money(-t.worst_drop)}.` : "",
+    s.left_out ? `${plural(s.left_out, "day")} left out, when the paper trader didn't start most of the strategies.` : "",
+    "One contract a trade, from the bot's own paper fills. It changes nothing about how the bot trades. Over the past years, following recent winners didn't beat luck, so the likeliest answer is \u201cunclear\u201d.",
+  ].filter(Boolean).join(" ");
+}
+
 // Whether picking past winners would have worked: the picker's rule over the minute history.
 function drawWinners(w) {
   const card = $("winners-card");
@@ -4587,6 +4627,7 @@ async function refreshStrategies() {
   drawCandlesCheck(data.candles);
   drawOverlap(data.overlap);
   drawWinners(data.winners);
+  drawSwitching(data.switching);
   drawPremium(data.premium);
   const LIMIT = 14;
   const names = state.chipsOpen ? state.trading : state.trading.slice(0, LIMIT);

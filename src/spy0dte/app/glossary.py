@@ -592,6 +592,16 @@ _TERMS: tuple[tuple[str, str, str, str, tuple[str, ...]], ...] = (
         ("IEF", "Treasuries", "month-end rule"),
     ),
     (
+        "switching-account",
+        "Switching account",
+        "Testing honestly",
+        "A paper account from 1/4/2027 that switches each month to the ten strategies that made "
+        "the most over the last 120 trading days. One version opens nothing after the 9:45 flag on "
+        "days it calls quiet, the other trades every day. Each is judged once against ten "
+        "average ones, at the 500th day.",
+        ("switching", "recent winners", "adaptive"),
+    ),
+    (
         "drag",
         "Drag",
         "Testing honestly",

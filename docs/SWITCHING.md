@@ -29,21 +29,25 @@ Does switching each month to the strategies that have done best lately beat not 
 - **A day counts** when the paper trader started that day with at least nine in ten of the month's list. Any other
   day is left out for both sides, and the record says so. A chosen strategy that didn't start counts as zero.
 
-Kept beside it, described only: the same ten without sitting out, and ten average strategies without sitting out.
-Whether sitting out quiet days pays is the flag's own test (docs/BIG-DAYS.md, use 2), judged there and not here.
+**Two versions are kept and judged:** *quiet days sat out*, as above, and *every day*, the same ten without
+sitting out against ten average strategies without sitting out. Whether sitting out quiet days pays by itself is the
+flag's own test (docs/BIG-DAYS.md, use 2), judged there and not here.
 
 ## Judged once
 
 At the **500th day counted** (about the end of December 2028), on those 500 days alone. If that many haven't come by
 December 31, 2029, it's judged then on what there is, as long as that's 250 days.
 
-Two averages are taken, each with its 95% range (one-sided 0.025):
+For each version two averages are taken, each with its range at one-sided 0.0125 (0.025, shared between the two
+versions):
 
 1. **The account:** what it made a day.
 2. **The gap:** the account less ten average strategies, a day.
 
 Each range is counted twice, by day and by month (the ten stay the same all month, so its days aren't separate
 tries), and the wider one is used.
+
+Each version gets one of these:
 
 - **It works:** both ranges are above zero, and both averages are above zero in each half of the days.
 - **Switching helps, but it doesn't pay:** the gap passes that test and the account doesn't.
@@ -69,8 +73,19 @@ those same years, which flatters both sides.
 - **The day it switches matters a lot, which is a sign of luck.** From January 2024 to September 25, 2026 the ten
   lost $5,512 switching on the first of the month, and $18,865 switching every 21 trading days.
 - **"Unclear" is the likeliest end.** The gap swings by about $800 a day and the account by about $1,400. Over 500
-  days the gap would have to average about $70 a day, and the account about $120, to be beyond luck. The past
-  averages were $50 and $58. If those are real, the account's part passes about one time in six.
+  days the gap would have to average about $80 a day, and the account about $140, to be beyond luck. The past
+  averages were $50 and $58. If those are real, the account's part passes about one time in ten.
+- **The account with quiet days sat out will often be idle.** The flag calls about 30% of days quiet, set on the
+  year before, and after a stormy stretch it does so for weeks: 14 of its first 28 days live, 13 of the 16 from
+  December 1 to 22, 2026. And on 2023 to November 13, 2026 the days it calls quiet lost less than the rest
+  (-$91 a day against -$209, all strategies after 9:47).
 - **Why keep it, then?** It costs nothing, it's the fair way to test the owner's idea, and a large effect would show.
 
 About six of the ten stay from one month to the next.
+
+## Changed on December 23, 2026, before the first day
+
+The plan as first committed judged only the version with quiet days sat out. A dry run of the code on December's days
+showed how many the flag calls quiet, which would have left the question about switching with few days to answer
+it. So the version that trades every day is judged too, and the bar went from one-sided 0.025 to 0.0125 for each. The
+dry run also showed December's results for both versions. Neither was dropped or favored for them.

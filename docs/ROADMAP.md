@@ -252,6 +252,11 @@ Each one written down before looking, judged walk-forward, confirmed on years no
       companies make a few of these a quarter, one trade is 99 shares, tastytrade charges $50 to take part, and
       an offer can be changed or called off. The SEC's filings could answer it, but its site asks programs
       for a contact address, which was the owner's to give.
+18. Strategies that change with the market (2026-12-23, the owner: "No one strategy is ever going to last
+    forever"). Following recent winners month by month didn't beat luck on 2024 to 2026, eight ways. Its fair
+    test is on days to come: **the switching account** (docs/SWITCHING.md), on paper from January 4, 2027,
+    switches each month to the ten best of the last 120 trading days, and is judged once at its 500th day,
+    about the end of 2028.
 
 ## Step 4: real money, carefully (only once the bar is met)
 

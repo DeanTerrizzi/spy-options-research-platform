@@ -794,6 +794,26 @@
           <p class="table-note hidden" id="winners-note"></p>
         </section>
 
+        <section class="card flush hidden" id="switching-card" aria-labelledby="switching-title">
+          <div class="card-head padded">
+            <div>
+              <h2 id="switching-title"><span data-term="switching-account">The switching account</span></h2>
+              <div class="muted small" id="switching-sub"></div>
+            </div>
+          </div>
+          <table class="table" id="switching-table">
+            <thead><tr>
+              <th>Month</th><th class="num">Days</th>
+              <th class="num" title="Days the 9:45 flag called quiet: the account opened nothing after it">Quiet ones</th>
+              <th class="num" title="The month's ten strategies, opening nothing after 9:45 on a quiet day; below it, ten average strategies sitting out the same hours">Sitting those out</th>
+              <th class="num" title="The month's ten strategies trading every day; below it, ten average strategies trading every day">Trading every day</th>
+            </tr></thead>
+            <tbody id="switching-rows"></tbody>
+          </table>
+          <div id="switching-empty" class="empty hidden"><div class="empty-title">No day booked yet</div><div id="switching-next"></div></div>
+          <p class="table-note" id="switching-note"></p>
+        </section>
+
         <section class="card flush hidden" id="premium-card" aria-labelledby="premium-title">
           <div class="card-head padded">
             <div>

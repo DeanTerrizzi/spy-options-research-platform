@@ -1222,6 +1222,25 @@ replayed 741 of them at their own day's exits, the old scalping ones, so this pa
 calculator showed the years far too low (−$482,709 for −$185,973 on those days). A file without
 the stamp isn't read, and once_a_day's replay stands until the day is replayed again.
 
+## The switching account
+
+`switching.py` (2026-12-23, the owner: "refine our best strategies to where they change with the market over
+time. No one strategy is ever going to last forever"; docs/SWITCHING.md, its plan written first) keeps a paper
+account that switches each month:
+- **The choice:** before a month's first day, the ten strategies that made the most over the last 120 replayed
+  days (day_kinds.py), from those the paper trader trades. It uses only days before the month and never changes.
+- **A day** is counted once from the paper fills, set against ten average strategies of the month's list. Two
+  versions (`VERSIONS`): quiet days (big_days' flag) sat out from when the flag was made, and every day. The second
+  was added, and the bar made stricter, on 12/23, before the first day.
+- **Judged once** (`judge`), at the 500th day from 2027-01-04, each version at one-sided 0.0125, by day and by
+  month, the wider range used. The owner is told ("SPY bot: the switching account"); the verdict is kept
+  (data/history/switching-verdict.json) and never redone. Don't change the rule or the judgment meanwhile.
+- **Known going in:** on 2024 to 2026 eight ways of following recent winners didn't beat luck, and which day of
+  the month it switches moved the result by $13,000. Judge it on days to come only.
+
+The evening step "keep the switching account's paper record"; a card on the Strategies page (`/api/strategies`).
+It changes no trade.
+
 ## Every pair of indicators
 
 `pair_combos.py` (2026-11-14, the owner: "combine a 2 indicator combination for every combination

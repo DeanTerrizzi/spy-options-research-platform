@@ -1543,6 +1543,15 @@ month more than Treasury bills over 95 months, about half of it in 2019 and 2020
 2021. On $10,000 that's $5 to $15 a month, while a single month swings by about $66. It's judged once,
 at its 60th month (November 2031).
 
+**The switching account** (from January 4, 2027, docs/SWITCHING.md, `src/spy0dte/switching.py`) tests
+strategies that change with the market. Before each month it switches to the ten strategies that made
+the most over the last 120 trading days replayed at real option prices, one contract a trade, counted
+from the bot's own paper fills. One version opens nothing after the 9:45 flag on days it calls quiet;
+the other trades every day. Each is set against ten average strategies trading the same hours, and
+judged once, at the 500th day (about the end of 2028), each at one-sided 0.0125. The plan says going in
+that "unclear" is the likeliest answer: on 2024 to 2026 following recent winners didn't beat luck. The
+Strategies page shows it. Nothing trades on it.
+
 ### Do option sellers get paid?
 
 The candle test covers the strategies that buy options. The ones that sell them (the nine
@@ -2056,6 +2065,7 @@ These apply whatever the strategy wants:
 | `src/spy0dte/far_options.py` | The One's options lead: ThetaData's end-of-day prices of SPY's monthly expirations, and selling month-out puts and spreads every day at those prices (none beat holding SPY on 2023-2024) |
 | `src/spy0dte/forced_flows.py` | Trades somebody has to make: funds rebalancing, and Treasuries at the month's end, tested on the years after their papers (docs/FORCED-FLOWS.md) |
 | `src/spy0dte/month_end.py` | The month-end Treasuries' paper record, kept by the evening run and judged once |
+| `src/spy0dte/switching.py` | The switching account: each month's ten best strategies lately, on paper from January 2027 and judged once |
 | `src/spy0dte/night_and_day.py` | Overnight and daytime patterns in the 1,000 most traded stocks, at real auction prices (docs/NIGHT-AND-DAY.md), and the list of stocks a new study should take |
 | `src/spy0dte/auction_fade.py` | Taking the other side in the opening and closing auctions (docs/AUCTION-FADE.md) |
 | `src/spy0dte/published_patterns.py` | Which of 207 published stock patterns went on working after their papers came out (docs/PUBLISHED-PATTERNS.md) |

@@ -607,6 +607,13 @@ def evening(data_dir: Path, run, tell=None) -> None:
         for trouble in troubles:
             said.problem(trouble)
         said.note(line)
+    with run.step("keep the switching account's paper record") as said:
+        from spy0dte import switching
+
+        line, troubles = switching.evening(data_dir)  # judged once, at its 500th day
+        for trouble in troubles:
+            said.problem(trouble)
+        said.note(line)
     with run.step("describe every timeframe's patterns") as said:  # the app's card, kept a week
         from spy0dte import timeframes
 
