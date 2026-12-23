@@ -121,3 +121,53 @@ new idea, judged on days to come.
   followed or faded a jolt *with* news, from 9:35. Nothing was computed there about auctions, or about
   moves without news.
 - The bot trades SPY options. If a rule passes, the next step is a paper record on days to come, in shares.
+
+## The first round: nothing got there (2026-12-23)
+
+2023 and 2024, 502 sessions, in hundredths of a percent of the money a day:
+
+| Version | After costs | t | Before costs | t | Fills a day | 2023 | 2024 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `open`, K = 1 | −3.3 | −1.6 | +1.3 | 0.7 | 244 | −3.7 | −2.8 |
+| `open`, K = 2 | −6.0 | −2.2 | −1.6 | −0.6 | 70 | −8.2 | −3.9 |
+| `open`, K = 3 | −7.1 | −2.1 | −3.3 | −1.0 | 30 | −10.4 | −3.7 |
+| `open`, K = 1, no news | −2.0 | −0.9 | +2.6 | 1.3 | 200 | −3.0 | −1.0 |
+| `open`, K = 2, no news | −2.8 | −1.0 | +1.2 | 0.4 | 47 | −4.4 | −1.3 |
+| `open`, K = 3, no news | −2.2 | −0.8 | 0.0 | 0.0 | 14 | −3.5 | −0.8 |
+| `close`, K = 2 | −2.4 | −1.4 | +2.6 | 1.5 | 67 | −1.1 | −3.6 |
+| `close`, K = 3 | 0.0 | 0.0 | +2.2 | 1.5 | 13 | −1.0 | +1.0 |
+
+- **At the open,** the thousand most traded stocks open about where they should. Of a gap of 1% beyond the
+  market's, about 0.01% comes back by the close. The bigger the gap, the worse it did to stand against it.
+- **The one lean the papers predict** is there before costs: shorting what opened too high, with no news, made
+  0.08% a fill (t 2.8 for K = 1). Costs are 0.046%, and half of a two-sided rule picked after seeing it is no
+  finding.
+- **At the close,** limits set at 3:49 caught mostly ten minutes of ordinary movement, which doesn't come back.
+- **The figures were counted twice,** the second time straight from the raw files with none of this module's
+  code. They agree to within 0.06.
+
+## Second round: the auction's own miss (planned 2026-12-23, before its prices were fetched)
+
+The first round's `close` isn't what the paper measured. Its finding is about how far the auction lands from the
+last price **before 4:00**: 85% to 110% of that comes back by 9:45 the next morning, half of it within 20
+minutes, against 19% of the last five minutes' own move. A limit set at 3:49 can't tell the two apart.
+
+**The rule, `miss`:**
+
+- A stock's price is its last trade before 4:00.
+- Its **usual miss** is how much the closing auction's price varied around that, over its last 20 sessions.
+- Buy in the closing auction when its price is more than **K** usual misses below the last trade, and sell short when
+  it's as far above. Never closer than **0.10%**, since getting in and out costs about half of that.
+- Out in the next morning's opening auction.
+- Three versions: **K of 2, 3 and 5**. Everything else (the stocks, the hedge, the smallest auction, the split of the
+  day's money, the costs, the days left out) as in the first round.
+
+**This is the best case, not a way to trade yet.** The order would have to go in during the last seconds, sent by a
+program to the stock's own exchange, where a limit order still waiting at 4:00 takes part in the closing auction. It
+needs a broker that lets a customer choose the exchange. If the best case doesn't pay, nothing slower will, and
+this is over. If it does, a version with its limits set at 3:59, which can also fill during the last minute,
+is explored before anything is checked.
+
+**The bar** counts all eleven versions tried on these days: one-sided 0.05 / 11, and both years up. The check is
+still one check, on 2020 to 2022 and 2025 to 2026-12-22, for whatever got there in either round, one version an
+auction.
