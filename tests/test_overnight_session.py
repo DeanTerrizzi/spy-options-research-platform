@@ -68,6 +68,16 @@ def test_each_day_is_kept_once_with_its_parts_counted(tmp_path):
     assert len(asked) == before + 2 * (o.REACH - 1)  # only the days not kept yet are asked for
 
 
+def test_a_night_not_over_yet_is_left_for_the_evening(tmp_path):
+    get, _ = alpaca([et(FRIDAY, 8), et(FRIDAY, 17), et(date(2026, 12, 6), 21, 5), et(MONDAY, 2)])
+    for now in (et(MONDAY, 0, 45), et(MONDAY, 9, 45)):  # Alpaca is 15 minutes behind
+        o.keep(tmp_path, MONDAY, Said(), keys=("k", "s"), get=get, now=now)
+        assert not o.path_of(tmp_path, MONDAY).exists()
+        assert o.path_of(tmp_path, FRIDAY).exists()  # an evening missed is still caught up
+    o.keep(tmp_path, MONDAY, Said(), keys=("k", "s"), get=get, now=et(MONDAY, 9, 46))
+    assert o.path_of(tmp_path, MONDAY).exists()
+
+
 def test_a_night_without_spy_trades_is_said_once_23_hour_trading_is_on(tmp_path):
     get, _ = alpaca([et(FRIDAY, 17), et(MONDAY, 8)])  # after hours and before the open only
     said = Said()

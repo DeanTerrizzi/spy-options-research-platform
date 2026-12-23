@@ -24,7 +24,7 @@ from __future__ import annotations
 
 import argparse
 import csv
-from datetime import date, datetime, time
+from datetime import date, datetime, time, timedelta
 from pathlib import Path
 
 from spy0dte.models import ET
@@ -46,6 +46,11 @@ def span(day: date) -> tuple[datetime, datetime]:
     from spy0dte.holidays import last_close
 
     return last_close(day), datetime.combine(day, OPEN, tzinfo=ET)
+
+
+def over(day: date, now: datetime) -> bool:
+    """Whether `day`'s night has ended and Alpaca has all of it."""
+    return now >= span(day)[1] + timedelta(minutes=DELAY)
 
 
 def path_of(data_dir: Path, day: date) -> Path:
@@ -114,11 +119,15 @@ def words(day: date, rows: list[list]) -> str:
     return f"{day:%a %m/%d}: SPY {said} minutes"
 
 
-def keep(data_dir: Path, today: date, said=None, keys=None, get=None) -> str:
+def keep(data_dir: Path, today: date, said=None, keys=None, get=None,
+         now: datetime | None = None) -> str:  # fmt: skip
     """The evening step: each trading day up to `today` within `REACH` not yet kept, fetched and
-    saved; what was kept, in words. With `said` (the run's step), a missing key or a night
+    saved; what was kept, in words. A night not over by `now` waits (a run by hand after midnight
+    must not keep the half of it there is). With `said` (the run's step), a missing key or a night
     without SPY trades from `NIGHTS_FROM` is said as a problem."""
     from spy0dte import history, holidays
+
+    now = now or datetime.combine(today, time(16, 5), tzinfo=ET)  # an ordinary evening
 
     keys = keys or history.alpaca_keys()
     if keys is None:
@@ -127,7 +136,7 @@ def keep(data_dir: Path, today: date, said=None, keys=None, get=None) -> str:
         return "no Alpaca keys"
     days, d = [], today if holidays.is_trading_day(today) else holidays.previous_trading_day(today)
     for _ in range(REACH):
-        if not path_of(data_dir, d).exists():
+        if not path_of(data_dir, d).exists() and over(d, now):
             days.append(d)
         d = holidays.previous_trading_day(d)
     kept, quiet = [], []
@@ -149,8 +158,6 @@ def morning(data_dir: Path, now: datetime | None = None, keys=None, get=None) ->
     """The night so far, fetched before the bot starts, for the app's Today page: the trading
     day's span to `DELAY` minutes ago, into data/overnight/morning/DAY.csv. The evening keeps the
     whole day apart (`keep`), so this never stands in for it."""
-    from datetime import timedelta
-
     from spy0dte import history, holidays
 
     now = (now or datetime.now(ET)).astimezone(ET)
