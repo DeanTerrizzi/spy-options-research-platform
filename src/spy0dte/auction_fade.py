@@ -420,6 +420,7 @@ def at_the_close(market: Market, month: Month, j: int, away: float, late: np.nda
     spy = p.night("SPY", j)
     if spy is None or history.early_close(days[column]) or days[column + 1] in LEFT_OUT:
         return []
+    # One of the two is short overnight: the stock, or SPY behind a stock that was bought.
     borrowed = BORROW * (days[column + 1] - days[column]).days / 365
     out = []
     for i, s in enumerate(month.names):
@@ -429,7 +430,7 @@ def at_the_close(market: Market, month: Month, j: int, away: float, late: np.nda
         # A stock with too few sessions behind it has no usual, so no order (NaN stays NaN).
         side = beyond(price, late[i], np.maximum(away * finish[i], least))
         if side and (made := p.night(s, j)) is not None:
-            cost = _fees(price, p.close["SPY"][j]) + (borrowed if side < 0 else 0.0)
+            cost = _fees(price, p.close["SPY"][j]) + borrowed
             out.append(Fill(days[column], s, side, side * (made - spy), cost))
     return out
 

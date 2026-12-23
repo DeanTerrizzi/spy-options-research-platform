@@ -134,17 +134,22 @@ new idea, judged on days to come.
 | `open`, K = 1, no news | −2.0 | −0.9 | +2.6 | 1.3 | 200 | −3.0 | −1.0 |
 | `open`, K = 2, no news | −2.8 | −1.0 | +1.2 | 0.4 | 47 | −4.4 | −1.3 |
 | `open`, K = 3, no news | −2.2 | −0.8 | 0.0 | 0.0 | 14 | −3.5 | −0.8 |
-| `close`, K = 2 | −2.4 | −1.4 | +2.6 | 1.5 | 67 | −1.1 | −3.6 |
-| `close`, K = 3 | 0.0 | 0.0 | +2.2 | 1.5 | 13 | −1.0 | +1.0 |
+| `close`, K = 2 | −2.9 | −1.7 | +2.6 | 1.5 | 67 | −1.6 | −4.2 |
+| `close`, K = 3 | −0.2 | −0.1 | +2.2 | 1.5 | 13 | −1.2 | +0.8 |
+
+*(December 23, after the audit: the code had charged for borrowing only a stock sold short, not SPY, which is short
+overnight behind every stock that's bought. Charging it, as the plan says, took 0.1 to 0.5 more off each version at the
+close, here and in the second round. None got there before or after.)*
 
 - **At the open,** the thousand most traded stocks open about where they should. Of a gap of 1% beyond the
   market's, about 0.01% comes back by the close. The bigger the gap, the worse it did to stand against it.
 - **The one lean the papers predict** is there before costs: shorting what opened too high, with no news, made
   0.08% a fill (t 2.8 for K = 1). Costs are 0.046%, and half of a two-sided rule picked after seeing it is no
   finding.
-- **At the close,** limits set at 3:49 caught mostly ten minutes of ordinary movement, which doesn't come back.
-- **The figures were counted twice,** the second time straight from the raw files with none of this module's
-  code. They agree to within 0.06.
+- **At the close,** limits set at 3:49 caught mostly ten minutes of ordinary movement. Only about 8% of that comes
+  back by the next morning (give or take 3).
+- **The figures were counted twice.** The research auditor counted every version of both rounds again, straight from
+  the raw files with its own code. Every average after costs came within 0.04 (before SPY's borrowing was added).
 
 ## Second round: the auction's own miss (planned 2026-12-23, before its prices were fetched)
 
@@ -172,29 +177,35 @@ is explored before anything is checked.
 still one check, on 2020 to 2022 and 2025 to 2026-12-22, for whatever got there in either round, one version an
 auction.
 
-## The second round: some of it comes back, not enough (2026-12-23)
+## The second round: nothing got there either (2026-12-23)
 
 2023 and 2024, 502 sessions, in hundredths of a percent of the money a day:
 
 | Version | After costs | t | Before costs | t | Fills a day | 2023 | 2024 |
 | --- | --- | --- | --- | --- | --- | --- | --- |
-| `miss`, K = 2 | −2.3 | −1.0 | +1.5 | 0.6 | 19 | +0.1 | −4.7 |
-| `miss`, K = 3 | −1.8 | −0.9 | +0.1 | 0.0 | 8 | +0.8 | −4.4 |
-| `miss`, K = 5 | −0.9 | −0.8 | −0.4 | −0.4 | 2 | +1.0 | −2.8 |
+| `miss`, K = 2 | −2.8 | −1.2 | +1.5 | 0.6 | 19 | −0.4 | −5.2 |
+| `miss`, K = 3 | −2.0 | −1.0 | +0.1 | 0.0 | 8 | +0.6 | −4.6 |
+| `miss`, K = 5 | −1.0 | −0.9 | −0.4 | −0.4 | 2 | +0.9 | −2.9 |
 
 - **None got there, and this was the best case.** By the plan that ends it: no slower version is tried.
 - **The closing auction lands very near the last trade:** 0.03% away on average in these stocks, and more than
   0.10% away one time in 25.
-- **When it's that far, about a quarter comes back** by the next morning's opening auction (23%, give or take 14).
-  The average such miss is 0.15%, so that's 0.035% a fill, against costs of 0.052%. On 2010 to 2018 the paper
-  found that most of it came back.
-- **No corner of it clearly pays** (looked at afterwards, so described only). Stocks listed on the New York Stock
-  Exchange gave back 39% (give or take 15), or 0.057%, about what a fill costs, and Nasdaq's 17% (25). In 2023 it was
-  44%, or 0.066%, and in 2024 it was 8%, or 0.012%.
+- **When it's that far, standing against it made less than it costs.** A fill made 0.020% by the next morning's
+  opening auction, give or take 0.018, and getting in and out costs 0.058%. (That leaves out First Republic, below.)
+- **Something does come back, but less than the paper found.** Over every miss, large and small, it's 27% (give or
+  take 9). Of those over 0.10% it's 23% (14), which could be luck, and 12% (14) without the ones over 0.5%. On 2010 to
+  2018 the paper found that most of it came back. It measures from the middle of the last quotes to the middle at
+  9:45, though. The last trade used here sits at the bid or the ask, and that noise makes the share look smaller.
+- **No corner of it clearly pays** (looked at afterwards, so described only). In stocks listed on the New York Stock
+  Exchange a fill made 0.053% (give or take 0.021), a little under its cost, and in Nasdaq's nothing (0.032). In 2023 it
+  made 0.042% (0.028), and in 2024 0.004% (0.024). The listings are today's: one miss in ten, mostly of companies gone
+  since, is in neither.
+- **The rare, large misses did best,** also looked at afterwards. 112 auctions landed 0.5% or more away, one every
+  four or five sessions among the thousand stocks. A fill there made 0.98% on average and 0.34% in the middle. Counted
+  by day that's within luck: t 1.9, the best of five limits looked at, and 1.5 without Silvergate, a failed bank then
+  trading near $2. Catching them would take an order waiting in each of the thousand stocks, every evening.
 - **One fill made two thirds of the +1.5.** First Republic Bank was sold short at the close on the Friday before
   regulators seized it, and never opened again. The rules count that as the whole price made.
-- **Counted twice,** the second time from the raw files with none of this module's code. K = 3 and K = 5 agree to within
-  0.03. For K = 2 the second count has 0.5, and First Republic, which it had no price for, is the difference.
 
 ## What came of it all
 
@@ -204,10 +215,11 @@ weren't looked at.
 - **What flattered it, and it still lost.** The hedge fills in the same auction, though an order's fill is known only
   afterwards. The day's money is split by how many orders filled, which nobody knows beforehand. And a thousand
   orders wait at once, when a broker wants the money behind each of them.
-- **It says "too small to pay", not "nothing there".** A stock's night varies by about 2.5%, so 502 days can't pin down
-  a few hundredths of a percent. At the very best (one-sided 95%) `miss` with K = 2 made 0.075% a fill before
-  costs, which would leave 0.02%.
+- **It says "not seen to pay", not "nothing there".** A stock's night varies by about 2.5%, so 502 days can't pin down
+  a few hundredths of a percent. At the very best (one-sided 95%), a fill made 0.07% to 0.09% before costs with K = 2,
+  0.09% to 0.11% with K = 3 and 0.16% to 0.20% with K = 5, all above the 0.058% it costs. So these days can't rule an
+  edge out, least of all in the rare, large misses. They only show none.
 - **For the bot:** nothing. An auction is one of the few places where a small order pays no spread, and even there
-  standing on the other side doesn't pay for itself.
+  standing on the other side wasn't seen to pay.
 
 2023 and 2024 are spent for these rules.

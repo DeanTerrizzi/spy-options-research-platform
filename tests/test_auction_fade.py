@@ -157,7 +157,9 @@ def test_the_close_is_taken_the_other_side_of_until_the_next_open(monkeypatch):
     assert down.gross == pytest.approx(99 / 96 - 1)
     assert over.gross == pytest.approx(1 - 103 / 104)
     nights = (DAYS[AT + 1] - DAYS[AT]).days
-    assert over.cost - down.cost == pytest.approx(af.BORROW * nights / 365, abs=1e-6)
+    spy = month.prices.close["SPY"][J]
+    for fill, price in ((down, 96.0), (over, 104.0)):  # SPY is what's short behind a bought stock
+        assert fill.cost - af._fees(price, spy) == pytest.approx(af.BORROW * nights / 365)
     # Nothing on a half day, or the evening before the morning NYSE's auctions failed.
     monkeypatch.setattr(af, "LEFT_OUT", (DAYS[AT + 1],))
     assert af.at_the_close(market, month, J, 3.0, late, finish) == []

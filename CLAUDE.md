@@ -1347,8 +1347,10 @@ failed: take it for any new stock study.
 - **Auction fade** (`auction_fade.py`, docs/AUCTION-FADE.md): limit orders waiting on the other side
   of the opening and closing auctions, hedged with SPY: eight versions, then a second round of three
   by the last trade before 4:00, the best case. None was a finalist. The closing auction lands 0.03%
-  from the last trade on average; when it's more than 0.10% away, about a quarter comes back by the
-  next open (0.035%, against costs of 0.052%).
+  from the last trade on average. Standing against one more than 0.10% away made 0.020% a fill by the
+  next open (give or take 0.018), against costs of 0.058%. Misses of 0.5% or more did best (112 in two
+  years, 0.98% a fill), but by day that's within luck (t 1.9) and it was looked at afterwards: a rule on
+  them needs its own plan, and to pass the explore, before any look at the unspent years.
 
 Neither trades anything. 2023-2024 are spent for these rules.
 
