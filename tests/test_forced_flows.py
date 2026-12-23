@@ -205,6 +205,13 @@ def test_the_check_waits_for_the_replication_and_runs_once(tmp_path, monkeypatch
         ff.check(tmp_path)
 
 
+def test_what_the_check_was_made_from_stays_as_it_was(tmp_path):
+    ff._keep(tmp_path, "check.json", {"run": "2026-12-23"})
+    for step in (ff.fetch, ff.replicate, ff.explore):
+        with pytest.raises(SystemExit, match="stays as it was"):
+            step(tmp_path)
+
+
 def test_a_check_judges_both_ideas_and_keeps_them(tmp_path, monkeypatch):
     days = [d for k in range(200) if (d := date(2026, 1, 5) + timedelta(days=k)).weekday() < 5]
     rng = np.random.default_rng(5)
@@ -215,6 +222,12 @@ def test_a_check_judges_both_ideas_and_keeps_them(tmp_path, monkeypatch):
     got = ff.check(tmp_path)
     assert got["rebalancing"]["n"] == len(days) - 6
     assert got["month-end"]["n"] == 5 and set(got["parts"]) == {"overnight"}
+    # Only what's judged carries a verdict.
+    assert {k for k, v in got.items() if isinstance(v, dict) and "passes" in v} == {
+        "rebalancing", "month-end"}  # fmt: skip
+    assert "passes" in got["parts"]["overnight"]
+    assert not any("passes" in v for v in got["described"].values())
+    assert "passes" not in got["month-end"]["rest_of_month"]
     pair, before = got["rebalancing"]["total"], got["described"]["before costs"]["total"]
     assert pair < before  # costs only ever take away
     assert json.loads((tmp_path / ff.FOLDER / "check.json").read_text())["run"] == got["run"]

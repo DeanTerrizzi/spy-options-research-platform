@@ -65,6 +65,7 @@ SLIP = 0.01
 BORROW = 0.005  # a year, on what's held short
 IDEAS = 2  # judged in this study
 Z = statistics.NormalDist().inv_cdf(1 - 0.05 / IDEAS)
+Z_PARTS = statistics.NormalDist().inv_cdf(1 - 0.05 / len(PARTS))  # exploring them, and checking
 SHARPE_NEAR = (0.8, 1.4)
 PAPER_THRESHOLD, PAPER_THRESHOLD_SE = -0.3685, 0.1103  # their Table 4, 1997-2023
 PAPER_CALENDAR, PAPER_CALENDAR_SE = -0.2569, 0.0670
@@ -180,6 +181,7 @@ def _minutes(data_dir: Path, symbol: str, day: date) -> list:
 def fetch(data_dir: Path, keys=None, get=None, log=print) -> None:
     """Each fund's day at the prices the rules use, from the saved minutes, or Alpaca's for the
     days not saved, with its dividends."""
+    _still_open(data_dir)
     keys = keys or history.alpaca_keys()
     if keys is None:
         raise SystemExit("No Alpaca keys: run  uv run spy0dte-history --alpaca-keys")
@@ -357,6 +359,7 @@ def like_theirs(threshold: np.ndarray, calendar: np.ndarray) -> dict:
 
 def replicate(data_dir: Path) -> dict:
     """The rule and its regression on the paper's own days (kept in replicate.json)."""
+    _still_open(data_dir)
     days, s, b = _decades(data_dir)
     left = _left(days)
     ends = [n == 0 for n in left]
@@ -465,6 +468,11 @@ def judged(values: Sequence[float], z: float = Z) -> dict:
         "halves": [round(h, 4) for h in halves], "up": sum(v > 0 for v in values),
         "passes": bool(mean - z * se > 0 and min(halves) > 0),
     }  # fmt: skip
+
+
+def described(values: Sequence[float]) -> dict:
+    """The same numbers for what's only described: no verdict on it."""
+    return {k: v for k, v in judged(values).items() if k != "passes"}
 
 
 def _fall(values: Sequence[float]) -> float:
@@ -590,10 +598,15 @@ def _read(data_dir: Path, name: str) -> dict | None:
     return json.loads(path.read_text()) if path.exists() else None
 
 
+def _still_open(data_dir: Path) -> None:
+    if _read(data_dir, "check.json") is not None:
+        raise SystemExit("The check has run: what it was made from stays as it was.")
+
+
 def explore(data_dir: Path) -> dict:
     """The time of day, on the days before the paper's data ended (kept in explore.json)."""
-    z = statistics.NormalDist().inv_cdf(1 - 0.05 / len(PARTS))
-    found = {p: judged(v, z) for p, v in by_part(data_dir, EXPLORE).items()}
+    _still_open(data_dir)
+    found = {p: judged(v, Z_PARTS) for p, v in by_part(data_dir, EXPLORE).items()}
     found["finalists"] = [p for p in PARTS if found[p]["low"] > 0]
     _keep(data_dir, "explore.json", found)
     return found
@@ -632,23 +645,24 @@ def check(data_dir: Path) -> dict:
     for name in ("both", "threshold", "calendar"):
         for leg in ("pair", "stocks"):
             v = r[name][leg]
-            found["described"][f"{name}, {leg}"] = judged(v) | {"sharpe": round(sharpe(v), 2),
-                                                                "years": yearly(v)}  # fmt: skip
+            found["described"][f"{name}, {leg}"] = described(v) | {
+                "sharpe": round(sharpe(v), 2), "years": yearly(v)}  # fmt: skip
     gross = r["before costs"]
-    found["described"]["before costs"] = judged(gross) | {"sharpe": round(sharpe(gross), 2),
-                                                          "years": yearly(gross)}  # fmt: skip
+    found["described"]["before costs"] = described(gross) | {
+        "sharpe": round(sharpe(gross), 2), "years": yearly(gross)}  # fmt: skip
     if finalists := times["finalists"]:
-        z = statistics.NormalDist().inv_cdf(1 - 0.05 / len(finalists))
         parts = by_part(data_dir, CHECK)
-        found["parts"] = {p: judged(parts[p], z) for p in finalists}
-        found["parts_described"] = {p: judged(parts[p], z) for p in PARTS}
+        found["parts"] = {p: judged(parts[p], Z_PARTS) for p in finalists}
     for symbol in ("IEF", "TLT"):
         m = month_end(data_dir, symbol)
         by_year: dict[str, float] = {}
         for month, v in zip(m["months"], m["last"], strict=True):
             by_year[month[:4]] = round(by_year.get(month[:4], 0.0) + v, 2)
-        found["month-end" if symbol == "IEF" else "month-end, TLT"] = judged(m["last"]) | {
-            "years": by_year, "rest_of_month": judged(m["rest"])}  # fmt: skip
+        beside = {"years": by_year, "rest_of_month": described(m["rest"])}
+        if symbol == "IEF":
+            found["month-end"] = judged(m["last"]) | beside
+        else:
+            found["described"]["month-end, TLT"] = described(m["last"]) | beside
     _keep(data_dir, "check.json", found)
     return found
 

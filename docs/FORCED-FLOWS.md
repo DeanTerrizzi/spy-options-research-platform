@@ -72,7 +72,7 @@ the same day can use it. Explored on 2016-01-04 to 2023-03-17 with SPY's minutes
 four parts of the next day against the position: overnight (3:56 PM to the open), the first hour, the
 middle (10:30 to 3:30), and the last part (3:30 to 3:56). A part whose link with the position is above
 zero at one-sided 0.05 / 4 is looked at once on the days after 2023-03-17, at 0.05 divided by however
-many get there.
+many get there. *(Made stricter the same night, before the check: at 0.05 / 4, the bar it passed.)*
 
 ## 2. Treasuries at the end of the month (`month-end`)
 
@@ -101,6 +101,26 @@ three days), sell at the month's last close.
 - Published edges fade once they're known. A pass here says it hasn't yet.
 - Both would need shares, and the first needs selling short: things the bot doesn't trade. If one
   passes, the next step is a paper record on days to come, not money.
+
+## Before the check: the audit (2026-12-22, 11:37 PM)
+
+The replication and the time of day have run, and the research auditor has been through the study. It
+found no peeking and the rules as the paper gives them. What it asked for, all done before the check:
+
+- **Only the part of the day that got there is looked at** on the later days. The code would have
+  worked out all four.
+- **What the check is made from is locked** once it has run.
+- **Only what's judged carries a verdict:** the rebalancing rule, the part of the day that got there,
+  and the month's end in IEF.
+- **The bar for the part of the day is stricter:** 0.05 / 4, as when it was explored, not 0.05 / 1.
+- **A pass for a part of the day is a link, not a trade.** No costs are taken off it, its position
+  comes from the 10-year yield and not from IEF, and the average move behind it is small: about 0.04% of
+  SPY for a full position. Most of its total on the exploring years came in 2020.
+- **A fail won't mean there's no edge.** With about 3.8 years of days and costs of about 2% a year,
+  the rebalancing rule would pass only one time in four if it were as strong as in the replication, and
+  two in five if as strong as in the paper. The test is honest about luck, and slow.
+- Two of SPY's dividends (March 2016 and June 2018) are missing from Alpaca's records. They touch two
+  nights of the time-of-day explore, and putting them in changes nothing.
 
 ## Judged once
 
