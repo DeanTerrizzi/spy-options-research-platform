@@ -209,8 +209,8 @@ auction.
 
 ## What came of it all
 
-**Not found.** None of eleven versions got there, so the check has nothing to judge, and 2020 to 2022 and 2025 to 2026
-weren't looked at.
+**Not found.** None of eleven versions got there, so the check, run once on December 23, had nothing to judge, and 2020
+to 2022 and 2025 to 2026 weren't looked at.
 
 - **What flattered it, and it still lost.** The hedge fills in the same auction, though an order's fill is known only
   afterwards. The day's money is split by how many orders filled, which nobody knows beforehand. And a thousand
