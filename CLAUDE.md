@@ -1367,9 +1367,9 @@ docs/BROKER-FEES.md (2026-12-23) is arithmetic, not a test. The option buyers' 1
 lost $0.98 each, and tastytrade's fees are $1.24 a round trip. With no commission (Alpaca, about
 $0.08) the same trades about break even (+$0.18, t 0.1), and at Interactive Brokers' $2.09 they lose
 $1.83. It's no edge, but it's the largest sure improvement found. Paper trades keep paying
-tastytrade's fees, and the bar for real money doesn't move. When it's time to write order code, put
-the choice of broker to the owner again first. The recommendation is one without commissions, once
-small real fills at two brokers have been set side by side.
+tastytrade's fees, and the bar for real money doesn't move. The owner chose to stay with tastytrade
+for now (2026-10-25): don't raise it again before it's time to write order code, and then put the
+choice to them first, with small real fills at two brokers set side by side.
 
 ## The roadmap
 

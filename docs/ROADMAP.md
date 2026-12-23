@@ -243,8 +243,9 @@ Each one written down before looking, judged walk-forward, confirmed on years no
 ## Step 4: real money, carefully (only once the bar is met)
 
 - Order code for tastytrade first, then IBKR (the owner asked for both on 2026-10-07). Before writing
-  either, choose the broker again: at one contract a trade IBKR's fees are the dearest compared, and a
-  broker without commissions would save about $1.16 a round trip (docs/BROKER-FEES.md, 2026-12-23).
+  either, the owner decides on the broker again (they chose to stay with tastytrade for now on
+  2026-10-25): at one contract a trade IBKR's fees are the dearest compared, and a broker without
+  commissions would save about $1.16 a round trip (docs/BROKER-FEES.md, 2026-12-23).
 - The smallest size, the owner's two limits, a kill switch, and every fill checked against
   the broker each evening.
 - A month at the smallest size, compared with paper on the same days.

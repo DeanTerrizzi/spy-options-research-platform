@@ -53,11 +53,12 @@ day, and an ordinary day swings by $6,700. That's nothing you could tell from lu
 
 ## What to do with it
 
-- **Nothing now.** Paper trades go on paying tastytrade's fees. That's the harder test, and the results stay
-  comparable. The bar for real money (docs/ROADMAP.md, the app's Ready for real money page) doesn't move.
-- **When a strategy does meet the bar**, the order code should be written for a broker with no commission first.
-  Before choosing, send the same one-contract order to two brokers a few dozen times and compare the prices. That
-  costs little and answers the first catch for SPY.
+- **Nothing now.** The owner chose on October 25 to stay with tastytrade for now, and that stands. Paper trades go on
+  paying its fees. That's the harder test, and the results stay comparable. The bar for real money
+  (docs/ROADMAP.md, the app's Ready for real money page) doesn't move.
+- **When a strategy does meet the bar**, the broker is worth deciding again before any order code is written, with
+  these figures at hand. The fair test then is to send the same one-contract order to two brokers a few dozen times
+  and compare the prices. That costs little and answers the first catch for SPY.
 - **Interactive Brokers**, the second broker the owner had in mind, is the dearest here for one contract at a time,
   because of its $1 minimum an order.
 
