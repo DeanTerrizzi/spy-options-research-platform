@@ -126,3 +126,56 @@ found no peeking and the rules as the paper gives them. What it asked for, all d
 
 `check` refuses to run twice, and keeps what it found in data/research/forced-flows/check.json. A
 changed rule is a new idea, judged on days to come.
+
+# Results (2026-12-22, 11:40 PM)
+
+**In short:** one of the three passed. Holding Treasuries for a month's last three trading days still
+earns a little more than cash, as published, but less each year. The rebalancing rule, the one with
+the bigger promise, has stopped paying since its paper's data ended, and its last-half-hour footprint in
+SPY went with it. **Nothing here gives the bot a direction for SPY.**
+
+| | Judged on | A day, or month, after costs | t | Both halves up | Verdict |
+| --- | --- | --- | --- | --- | --- |
+| Rebalancing, SPY against IEF | 944 days | −$0.15 on $25,000 | −0.1 | no | **failed** |
+| Its move from 3:30 to 3:56 PM | 930 days | +0.001% | 0.5 | no | **failed** |
+| Treasuries at the month's end (IEF) | 95 months | +0.146% | 2.2 | yes | **passed** |
+
+## Was the code right?
+
+On the paper's own days (1997-09-10 to 2023-03-17) the rule made 8.4% a year with a Sharpe ratio of
+0.88 (the paper: 10.2% and 1.11), and the regression's two coefficients came out at −0.41 and −0.20 (the
+paper's: −0.37 and −0.26). Read the other way, its appendix gives signals further from the paper's own
+table (a day-to-day correlation of 0.73 against 0.61), so that reading was dropped, on the signals alone.
+
+## Rebalancing: it worked, and then it stopped
+
+- **By year, after costs, on $25,000:** 2023 +$663, 2024 +$221, 2025 −$303, 2026 −$723.
+- **Before any cost** it made $1,656 in all (Sharpe ratio 0.3), $1,077 of it in 2023. The authors' note that
+  the results grew stronger through 2025 doesn't show here.
+- **The two halves of the signal:** the calendar half +$685, all from before 2025; the drift half −$922.
+- **SPY alone,** without the Treasury leg: +$166. Nothing the bot could lean on.
+- **When in the day:** on 2016 to early 2023 the push came in the last half hour (t 3.4). On the days
+  since, it isn't there (t 0.5).
+- **What this doesn't say:** the days are few for an edge this size (it would have passed one time in
+  four to two in five). It says there's no sign of it left, not that there never was one.
+
+## Treasuries at the month's end: a small thing that holds up
+
+- **Bought at 3:56 PM three trading days before a month's last, sold at 3:56 PM on the last:** +0.146% a
+  month beyond Treasury bills after costs, 54 of 95 months up. On $10,000 that's about $15 a month.
+- **It's those days and not others.** Moved up to 15 sessions earlier or 5 later, the same three-day hold
+  never did as well. Three days at random lost 0.04%. The rest of each month lost 0.34%.
+- **It isn't a few lucky months:** without the three best and the three worst it's 0.142%. The middle
+  month made 0.114%.
+- **It's shrinking:** 0.30% a month in 2019-2020, 0.13% in 2021-2022, 0.10% in 2023-2024 and 0.06% since.
+  2026 is down (−1.0% in all). So the honest guess for the months ahead is nearer 0.05% to 0.10%.
+- **TLT** (20 years and over, described) made +0.19%, with a much bumpier ride (t 1.4).
+- **Chance:** with three things judged here, at least one would pass by luck about 6 times in 100. This
+  one had the paper's 28 years behind it first.
+
+## What to do with it
+
+It isn't for the bot: it trades SPY options, and a move of a tenth of a percent in Treasuries is smaller than
+what an option on them costs to trade. For money sitting idle it's a real, small extra: the fund for three
+days a month, Treasury bills for the rest. The next step is the one the plan named, a paper record on the
+months to come.
