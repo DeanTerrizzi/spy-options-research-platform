@@ -94,6 +94,8 @@ def test_the_run_judges_the_months_since_each_paper(tmp_path):
     # The one named has half of the bar to itself; the other two share the other half.
     assert rows[pp.NAMED]["bar"] == round(pp.bar(0.025), 2)
     assert rows["Faded"]["bar"] == round(pp.bar(0.0125), 2)
+    assert rows[pp.NAMED]["passes the shared bar"]
+    assert rows["Faded"]["until"] == "2025-12-31" and found["end before December 2025"] == {}
 
 
 def test_a_pattern_with_too_few_months_isnt_judged(tmp_path):
@@ -104,6 +106,17 @@ def test_a_pattern_with_too_few_months_isnt_judged(tmp_path):
     _save(tmp_path, text, dict.fromkeys(pp.FILES, v), days)
     found = pp.run(tmp_path)
     assert found["too few months"] == ["Late"] and found["judged"] == 1
+    assert found["end before December 2025"] == {pp.NAMED: "2014-12-31"}
+
+
+def test_a_pattern_too_short_to_judge_still_counts_against_the_bar(tmp_path):
+    days, rng = _ends(1990, 2014), random.Random(1)
+    v = {n: [rng.gauss(0.5, 1) for _ in days] for n in (pp.NAMED, "Long", "Late")}
+    text = _list(pp.NAMED, "Long", year=2005) + _list("Late", year=2012).removeprefix(HEADER)
+    _save(tmp_path, text, dict.fromkeys(pp.FILES, v), days)
+    rows = {r["name"]: r for r in pp.run(tmp_path)["patterns"]}
+    assert set(rows) == {pp.NAMED, "Long"}
+    assert rows["Long"]["bar"] == round(pp.bar(0.0125), 2)  # shared by Long and Late
 
 
 def test_files_are_fetched_once(tmp_path):

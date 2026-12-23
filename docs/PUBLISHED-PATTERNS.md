@@ -9,7 +9,7 @@ This is the plan, written and committed before any return in it was looked at. T
 ## Why this
 
 This project has tested published ideas one at a time, and most fail. The study before this one
-(docs/NIGHT-AND-DAY.md) found its pattern at about a sixth of the size its paper reported. So before
+(docs/NIGHT-AND-DAY.md) found its pattern too small to tell from nothing, and losing after costs. So before
 building another one, this asks the question of all of them at once: **which stock patterns went on
 making money after their papers came out, in companies big enough to trade cheaply?** Whatever is left
 is where an edge could still be. If nothing is left, that's worth knowing too.
@@ -43,7 +43,7 @@ Its authors never saw them, so they can't have been fitted to. A pattern **survi
   has the clearest reason: people who want the dividend have to buy before a day known long ahead. It was
   also the steadiest in its own paper (t of 16), and a study of German stocks found it still there after
   2013.
-- **Half shared by the other 211** (0.025 / 211 each). By luck alone, about one time in forty even one of
+- **Half shared by the other 211** (0.025 / 211 each). By luck alone, about one time in thirty even one of
   them would pass.
 
 ## What's described beside it
@@ -68,3 +68,19 @@ first, on this project's own prices, with real costs, and judged at the end on d
 - These are long-and-short portfolios of hundreds of stocks. A small account can copy the bought side in
   fractions of shares; selling hundreds short is harder.
 - None of this is about SPY's options. It would be a second thing for the bot to do, in shares.
+
+## Settled before it ran (2026-12-23, after the research auditor's review)
+
+- **The shared bar is divided by all 211 others**, the few with too few months to judge included. (The code
+  had divided by the ones it judged, a slightly lower bar.)
+- **Dividend months weren't picked blind.** A search found nothing on how they did in the US after 2013, but
+  what's generally said of these patterns may have colored the choice. So they're set against the shared
+  bar as well as their own, and it's said if they pass only the easier one.
+- **Not every pattern runs to December 2025:** fourteen of those judged stop earlier (the ones made of
+  options in January 2023, one in 2013). Each result says where its months end.
+- **"Bigger stocks" isn't "easy to trade".** It leaves out only the smallest companies, and most of these
+  papers count every company alike. The figure by size is the nearer one to what a small account could
+  trade, so it's shown beside every survivor.
+- **"Could be rebuilt here"** goes by what the dataset says a pattern is made of, which is too generous (some
+  need the number of shares sold short, or how many exist). A survivor is checked by hand before
+  anything is built.

@@ -149,7 +149,8 @@ def run(data_dir: Path) -> dict:
             left_out.append(p.name)
             continue
         row = {"name": p.name, "title": p.title, "authors": p.authors, "year": p.year,
-               "made of": p.made_of, "every": p.every, "rebuildable": p.rebuildable}  # fmt: skip
+               "made of": p.made_of, "every": p.every, "rebuildable": p.rebuildable,
+               "until": str(max(months[BIGGER][p.name]))}  # fmt: skip
         for v in FILES:
             own = [m for d, m in months[v][p.name].items() if p.sample[0] <= d.year <= p.sample[1]]
             late = [m for d, m in sorted(months[v][p.name].items()) if d >= max(
@@ -159,15 +160,19 @@ def run(data_dir: Path) -> dict:
                 "since 2016": told(late) if len(late) >= LEAST else None,
             }
         rows.append(row)
-    others = sum(r["name"] != NAMED for r in rows)
+    # Shared by every other pattern looked at, those with too few months to judge included.
+    shared = bar(SHARE / max(1, len(found) - 1))
     for r in rows:
-        r["bar"] = round(bar(SHARE if r["name"] == NAMED else SHARE / others), 2)
-        r["survives"] = survives(r[BIGGER], r[BY_SIZE], r["bar"])
+        z = bar(SHARE) if r["name"] == NAMED else shared
+        r["bar"] = round(z, 2)
+        r["survives"] = survives(r[BIGGER], r[BY_SIZE], z)
+        r["passes the shared bar"] = survives(r[BIGGER], r[BY_SIZE], shared)
     rows.sort(key=lambda r: -r[BIGGER]["t"])
     return {
         "run": str(datetime.now(ET).date()),
         "judged": len(rows),
         "too few months": left_out,
+        "end before December 2025": {r["name"]: r["until"] for r in rows if r["until"] < "2025-12"},
         "survivors": [r["name"] for r in rows if r["survives"]],
         "typical": {v: _typical(rows, v) for v in FILES},
         "patterns": rows,
