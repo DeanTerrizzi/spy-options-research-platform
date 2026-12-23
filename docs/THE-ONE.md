@@ -355,8 +355,10 @@ exploring years only:
 - **Stocks in play** (the same authors' 2024 rule for single stocks: each morning the 20 stocks
   trading most above their usual first five minutes, bought or sold short as their first five
   minutes broke out, with a stop a tenth of a typical day's range away, out at 4 PM). Tested on
-  the US stocks Alpaca lists, the delisted ones too, from their own minutes. It lost on every
-  month of 2023-2024: -$46,852 on the $25,000 account, 7,941 trades, 7% of them winners. Two
+  the US stocks Alpaca lists, from their own minutes. (Corrected 2026-12-23: this said "the delisted
+  ones too". Alpaca's list has some of those, but leaves out most companies that merged or failed:
+  27 of 35 checked by name, docs/NIGHT-AND-DAY.md. The result below is for the stocks it had.) It
+  lost on every month of 2023-2024: -$46,852 on the $25,000 account, 7,941 trades, 7% of them winners. Two
   things did it. The stop is so tight that the breakout's own minute reached it in most trades,
   and a minute's candle can't show whether that came before or after the entry (counted against
   us, as the bot's tests always do). And a cent a share each way is a big share of so small a

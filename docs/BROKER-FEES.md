@@ -30,7 +30,7 @@ clearing house and the regulators charge everyone.
 
 **How sure is it that this isn't an edge?** At Alpaca's fees the strategies together make $29 on an average
 day, and an ordinary day swings by $6,700. That's nothing you could tell from luck (t 0.1). 59 of the
-106 option buyers would have been ahead over the four years instead of 39, and still none beyond luck.
+105 option buyers would have been ahead over the four years instead of 39, and still none beyond luck.
 
 ## The catches
 

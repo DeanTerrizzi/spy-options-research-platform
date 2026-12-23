@@ -750,10 +750,11 @@ was looked at) come from Alpaca split-adjusted (`fetch_markets`) into the minute
 folder beside SPY's, out of the safe copy; an idea trading them (`Momentum.symbols`) gives each
 an equal share of the account, and `forward` fetches them nightly. Tests never reach Alpaca
 (`fetch_markets` takes `keys` and `get`). `in_play.py` tested the published stocks-in-play
-day-trading rule the same way (every US-listed stock Alpaca knows, delisted ones too, as
-traded, into `history/alpaca/stocks/`, out of the safe copy; the assets list comes from Alpaca's
-paper trading API, a read and never an order): it failed on the exploring years, so it was
-never written down. `far_options.py` (the owner's "focus on options") keeps ThetaData's
+day-trading rule the same way (every US-listed stock on Alpaca's list, as traded, into
+`history/alpaca/stocks/`, out of the safe copy; the list comes from Alpaca's paper trading API, a
+read and never an order, and leaves out most companies that merged or failed since: 27 of 35 checked,
+so a new stock study takes night_and_day.py's list instead): it failed on the exploring years, so
+it was never written down. `far_options.py` (the owner's "focus on options") keeps ThetaData's
 end-of-day prices of SPY's monthly expirations (data/thetadata/eod/) and sells month-out
 spreads or puts daily (`Sale`): none beat holding SPY on 2023-2024. `indicator_search.py` ("the best
 indicator") searched 67,248 indicator rules, setups and exits on the exploring years; its best is

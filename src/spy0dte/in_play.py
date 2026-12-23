@@ -22,11 +22,13 @@ Fills here are pessimistic, as the simulated broker's: a stop order fills at its
 the minute's open if that's past it, a cent a share worse (`SLIP`); a stop the entry's own minute
 reached counts as hit; and the fees on every sale (the_one.share_fee). Half days aren't traded.
 
-The stocks are the US-listed ones Alpaca knows, delisted ones too (so the test isn't only of the
-survivors): listed on NYSE, Nasdaq or NYSE American, a symbol of letters, and not a fund by its
-name (`stock`). Prices are as traded, not adjusted for splits since, so the $5 and the cent are
-what they were then. They come from Alpaca with the owner's keys (as the minute history's), into
-the minute history's Alpaca folder (`FOLDER`, out of the safe copy: Alpaca has them again):
+The stocks are the US-listed ones on Alpaca's list, active or not: listed on NYSE, Nasdaq or NYSE
+American, a symbol of letters, and not a fund by its name (`stock`). That list leaves out most
+companies that have since merged or failed (found 2026-12-22: 27 of 35 checked by name), so this was
+partly a test of the survivors; night_and_day.py adds them. Prices are as traded, not adjusted for
+splits since, so the $5 and the cent are what they were then. They come from Alpaca with the owner's
+keys (as the minute history's), into the minute history's Alpaca folder (`FOLDER`, out of the safe
+copy: Alpaca has them again):
 - assets.json: the stocks;
 - daily-FIRST-LAST.npz: every stock's daily candles (`fetch_daily`);
 - opening/DAY.csv: the first 5 minutes of every stock that's a candidate within the 14 days
@@ -159,7 +161,7 @@ def _keys(keys):
 
 
 def fetch_assets(data_dir: Path, keys=None, get=None) -> list[dict]:
-    """The stocks Alpaca lists, active and delisted, kept in ASSETS."""
+    """The stocks Alpaca lists, active or not, kept in ASSETS (most merged ones are missing)."""
     keys, get = _keys(keys), get or history._alpaca_get
     found = []
     for status in ("active", "inactive"):
@@ -530,7 +532,7 @@ def fetch(data_dir: Path, first: date, last: date, keys=None, get=None, log=prin
     earlier, for the look back)."""
     keys = _keys(keys)
     if not (data_dir / ASSETS).exists():
-        log(f"Stocks: {len(fetch_assets(data_dir, keys, get))} listed, delisted ones too.")
+        log(f"Stocks: {len(fetch_assets(data_dir, keys, get))} listed.")
     daily = fetch_daily(data_dir, first - timedelta(days=30), last, keys, get, log)
     passes, _, atr = candidates(daily)
     wanted = {d: s for d, s in to_fetch(daily, passes).items() if d <= last}

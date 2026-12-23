@@ -31,7 +31,9 @@ money after the real bid and ask and fees?
 - **News:** every story on Alpaca's news feed (Benzinga's), with the symbols it's tagged with
   (`fetch_news`, data/history/news-stocks/, out of the safe copy: Alpaca has it again). A story is
   known only from 5 minutes after it's published (news_history.DELAY), never earlier.
-- **The stocks:** every listed stock's daily candles from Alpaca, as traded (in_play.py's), and the
+- **The stocks:** every listed stock's daily candles from Alpaca, as traded (in_play.py's; corrected
+  2026-12-23: its list leaves out most companies that have since merged or failed, 27 of 35 checked
+  by name in docs/NIGHT-AND-DAY.md, so their news was never tested here), and the
   minutes 9:30 to 4 PM of every stock with news that day (`fetch_minutes`,
   data/history/alpaca/news-stocks/).
 - **The options:** ThetaData's bid and ask by the minute for each of those stocks, the nearest
