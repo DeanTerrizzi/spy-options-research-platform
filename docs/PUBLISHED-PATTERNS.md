@@ -84,3 +84,62 @@ first, on this project's own prices, with real costs, and judged at the end on d
 - **"Could be rebuilt here"** goes by what the dataset says a pattern is made of, which is too generous (some
   need the number of shares sold short, or how many exist). A survivor is checked by hand before
   anything is built.
+
+## What came of it (2026-12-23)
+
+**None of the 212 is an edge this account could take.** It ran once; 207 had enough months to judge.
+
+### The typical pattern
+
+The middle one of the 207, per month, before any costs:
+
+| | In its paper's years | After publication | Since 2016 | t over 2 after publication |
+| --- | --- | --- | --- | --- |
+| As published | 0.61% | 0.24% | 0.18% | 52 of 207 |
+| Bigger stocks | 0.41% | 0.17% | 0.14% | 30 of 207 |
+| By size | 0.36% | 0.10% | 0.05% | 21 of 207 |
+
+In stocks big enough to trade cheaply, most of what a paper finds is gone once it's out. What's left, a
+twentieth to a sixth of a percent a month, is about what trading both sides costs (0.1% to 0.3%).
+
+### Dividend months, the one named beforehand: gone
+
+It made 0.28% a month in bigger stocks in its paper's years, and −0.01% since 2014 (t −0.15; 0.07% as
+published). The clearest reason of them all didn't keep it alive.
+
+### The four that passed, and why none is an edge here
+
+| | Paper | Bigger stocks since | t | Since 2016 | By size since 2016 |
+| --- | --- | --- | --- | --- | --- |
+| Stocks about to pay a dividend, by yield (`DivYieldST`) | 1979 | 0.40% | 5.5 | 0.08% (t 0.5) | −0.25% |
+| Analysts raising their forecasts (`AnalystRevision`) | 1984 | 0.44% | 5.2 | 0.09% (t 0.7) | 0.35% (t 1.4) |
+| Going on after an earnings jump (`AnnouncementReturn`) | 1996 | 0.50% | 4.9 | 0.15% (t 1.0) | 0.38% (t 1.5) |
+| Puts dearer than calls (`SmileSlope`) | 2011 | 0.62% | 4.2 | 0.55% (t 2.7) | 0.82% (t 3.7) |
+
+- **The first three passed on their old years.** Their papers came out 30 to 47 years ago, and about four fifths
+  of what they made since came in the first half of that time. In bigger stocks, none of the three is beyond
+  luck over the last ten years.
+- **`SmileSlope` still looks alive** (its data stops in January 2023), but there's a known catch. When a stock is
+  hard to borrow, the fee for selling it short shows up in its options: puts look dear and calls cheap. A 2025 paper
+  (Muravyev, Pearson and Pollet, Journal of Financial Economics) finds that option prices say nothing about
+  the next returns of stocks that are easy to borrow. What looks like profit is mostly the fee the short
+  seller would pay, which these returns leave out.
+
+### Close, but not beyond luck
+
+With 207 looked at, a few land near the bar by chance, so these are named and not claimed: profitable companies
+(gross profits against assets, 2013: 0.91% a month, t 3.3; since 2016 0.87%, t 2.7), six-month momentum
+(1993: 1.08%, t 2.9) and cheap stocks by book value (1980: 0.62%, t 3.5). All three are slow, re-made every
+three to twelve months. Funds sell something close to the first two for about 0.15% a year, which is a way to
+invest, not an edge for a bot.
+
+Well-known ones that made about nothing in bigger stocks after publication: buying the last month's losers, the
+52-week high, residual momentum, and stocks that did well in the same month of the last five years. Industry
+momentum made 0.22%, within luck.
+
+### What it means for the bot
+
+- Copying published stock patterns isn't where the edge is. The best evidence there is, 212 patterns over decades,
+  says what's left is about the size of the costs.
+- What could still pay has to be nearly free to trade, or have somebody on the other side who must trade.
+  That's what docs/FORCED-FLOWS.md and docs/AUCTION-FADE.md look at.

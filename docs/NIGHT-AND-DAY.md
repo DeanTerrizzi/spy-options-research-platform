@@ -101,3 +101,40 @@ changed rule is a new idea, judged on days to come.
   22.4 over $100 million, 2.9 and 36.2 over $30 million, 4.4 and 68 under it.
 - Only the judged result of a rule carries a verdict, and nothing can be fetched or explored again once
   the check has run.
+
+## What came of it (2026-12-23)
+
+**Not found.** On 2023 and 2024, all four rules lost after costs, in both years. None was a finalist, so the
+check ran with none and 2020 to 2022 and 2025 to 2026 weren't looked at.
+
+In hundredths of a percent of the money, per session, over 502 sessions, with about 100 stocks a side:
+
+| Rule | After costs | t | Before costs | t | Costs | 2023 | 2024 |
+| --- | --- | --- | --- | --- | --- | --- | --- |
+| `night after nights` | −2.98 | −1.07 | +2.87 | 1.03 | 5.85 | −2.94 | −3.01 |
+| `day after nights` | −2.48 | −0.65 | +2.18 | 0.57 | 4.65 | −1.51 | −3.43 |
+| `night after days` | −4.63 | −1.75 | +1.23 | 0.46 | 5.85 | −1.52 | −7.71 |
+| `day after days` | −1.19 | −0.28 | +3.46 | 0.81 | 4.66 | −1.12 | −1.27 |
+
+- **All four point the paper's way before costs, and none is beyond luck.** Costs were larger than each of them.
+- **Crossing the spread** instead of trading in the auctions would have cost far more: −55 to −60 a session.
+- **The bought side alone against SPY**, for an account that can't sell short: −0.5 to −5.0 a session.
+- **The 20 strongest names** did no better than the hundred.
+
+### How sure this is
+
+- **It says "too small to pay", not "gone".** Before costs, `night after nights` made at most about 7 hundredths
+  of a percent a night (one-sided 95%), against 5.85 of costs. `day after days` could be as much as 10.
+- **What the paper would predict.** Its headline 3.47% a month uses the average price from 9:30 to 10:00, and
+  counts bigger companies for more. At the quotes right at the open its own figure is 1.88% a month, about
+  9 hundredths of a percent a night. An effect of that size would have got past this explore only about one time
+  in eight, since costs take two thirds of it. So this can't rule the paper's pattern out. It says a small
+  account wouldn't have been paid for it.
+- **What flatters it, and it still lost:** borrowing at 3% a year for every stock (GameStop and Trump Media
+  cost far more), and no trouble finding shares to sell short.
+- **What's a little off:** the filter for funds, by name, also drops two real companies (Ultragenyx and Ultra
+  Clean). And about 36 of the 1,000 stocks are foreign companies' US listings, whose own market trades while
+  New York is shut. They're part of what little there was: at the daily candles' prices, `night after nights`
+  makes 1.8 a night before costs with them and 0.5 without.
+
+2023 and 2024 are spent for these rules. The other years aren't, but nothing here earned a look at them.
